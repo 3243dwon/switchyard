@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-01",
+    "seed": 20261201,
+    "title": "the one who consented, on the side track",
+    "mechanism": "reroute",
+    "causation": "side_effect",
+    "ed": 1,
+    "split": "unanimous"
+  },
+  {
     "date": "2026-11-30",
     "seed": 20261130,
     "title": "the bridge, and someone you love",

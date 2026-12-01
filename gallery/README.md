@@ -1,6 +1,14 @@
 # Switchyard — daily dilemma gallery
 
-One algorithmically-composed moral dilemma a day, rendered by the [engine](../). Each is seeded by its date, so every frame is reproducible. 166 dilemmas and counting.
+One algorithmically-composed moral dilemma a day, rendered by the [engine](../). Each is seeded by its date, so every frame is reproducible. 167 dilemmas and counting.
+
+---
+
+### 2026-12-01 — *the one who consented, on the side track*
+
+<img src="2026-12-01.risograph.svg" width="420" alt="the one who consented, on the side track, risograph"> <img src="2026-12-01.inkwash.svg" width="280" alt="the one who consented, on the side track, ink wash">
+
+`reroute` · `side_effect` · **unanimous** · E[deaths]=1 — also [editorial](2026-12-01.editorial.svg) · [animated](2026-12-01.animated.svg) · [hero prompt](2026-12-01.prompt.txt) · `node scripts/gallery.ts 2026-12-01`
 
 ---
 
