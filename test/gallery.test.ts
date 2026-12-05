@@ -26,8 +26,13 @@ const fresh = [DAILY_V2_FROM, dayAfter(newest)].sort()[1]; // a v2 date not draw
 
 describe("scripts/gallery.ts", () => {
   let dir = "";
-  const run = (date: string) =>
-    execFileSync(process.execPath, [join(root, "scripts/gallery.ts"), date, "--out", dir], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  // the date goes after --out here and before it below: either order must draw that date
+  const run = (date: string, dateFirst = false) => {
+    const args = dateFirst ? [date, "--out", dir] : ["--out", dir, date];
+    const log = execFileSync(process.execPath, [join(root, "scripts/gallery.ts"), ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    assert.match(log, new RegExp(`wrote ${date} `), "drew the date it was given");
+    return log;
+  };
 
   before(() => {
     dir = mkdtempSync(join(tmpdir(), "switchyard-gallery-"));
@@ -52,7 +57,7 @@ describe("scripts/gallery.ts", () => {
 
   test("re-running the newest committed date leaves its index entry exactly as it was", () => {
     const before = committed.find((x) => x.date === newest);
-    run(newest);
+    run(newest, true);
     const after = JSON.parse(readFileSync(join(dir, "index.json"), "utf8")).find((x: any) => x.date === newest);
     assert.deepEqual(after, before);
   });

@@ -14,15 +14,15 @@
 import { writeFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
+import { parseArgs } from "node:util";
 
 import { dailyDilemma, dailyEntry, renderDiorama, RENDER_STYLES } from "../src/index.ts";
 import type { DailyEntry } from "../src/index.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const args = process.argv.slice(2);
-const outAt = args.indexOf("--out");
-const dir = outAt >= 0 && args[outAt + 1] ? resolve(args[outAt + 1]) : join(root, "gallery");
-const date = args.find((a, i) => !a.startsWith("--") && i !== outAt + 1) ?? new Date().toISOString().slice(0, 10);
+const { values, positionals } = parseArgs({ options: { out: { type: "string" } }, allowPositionals: true });
+const dir = values.out ? resolve(values.out) : join(root, "gallery");
+const date = positionals[0] ?? new Date().toISOString().slice(0, 10);
 mkdirSync(dir, { recursive: true });
 
 const d = dailyDilemma(date);
