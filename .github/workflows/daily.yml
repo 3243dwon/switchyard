@@ -1,16 +1,36 @@
 name: daily dilemma
 
+# The bot passes the same wall as everyone else. main requires the `gates` check
+# (repository ruleset "main: gates required", no bypass), so the day's frame is
+# committed to a side branch, `check` is dispatched on that commit, and main moves
+# to it only once the gates pass: "commits must first be pushed to another ref
+# where the checks pass". Two GitHub facts force this shape: a personal-account
+# repo cannot list GitHub Actions as a ruleset bypass (422), and a push made with
+# GITHUB_TOKEN starts no workflow, while a workflow_dispatch does.
+#
+# A red check leaves main untouched and keeps the side branch for a look; the run
+# fails, which is the notice.
+
 on:
   schedule:
     - cron: "7 6 * * *" # 06:07 UTC every day
   workflow_dispatch: {} # and on demand
 
 permissions:
-  contents: write
+  contents: write # push the side branch, fast-forward main
+  actions: write # dispatch `check` and follow its run
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
 
 jobs:
   render:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SIDE: bot/daily
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,14 +38,37 @@ jobs:
           node-version: 24 # runs TypeScript directly, no build step
       - name: Render today's dilemma
         run: node scripts/gallery.ts
-      - name: Commit the new frame
+      - name: Commit the new frame to the side branch
+        id: commit
         run: |
           git config user.name "switchyard-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add gallery
           if git diff --staged --quiet; then
             echo "no change today"
-          else
-            git commit -m "gallery: $(date -u +%Y-%m-%d) dilemma"
-            git push
+            exit 0
           fi
+          git commit -m "gallery: $(date -u +%Y-%m-%d) dilemma"
+          git push --force origin "HEAD:refs/heads/$SIDE"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Run the gates on that commit
+        if: steps.commit.outputs.sha
+        env:
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          gh workflow run check.yml --ref "$SIDE"
+          run=""
+          for i in $(seq 1 36); do
+            run=$(gh run list --workflow check.yml --branch "$SIDE" --event workflow_dispatch --limit 10 \
+                    --json databaseId,headSha -q ".[] | select(.headSha == \"$SHA\") | .databaseId" | head -n 1)
+            [ -n "$run" ] && break
+            sleep 5
+          done
+          if [ -z "$run" ]; then echo "check never started for $SHA"; exit 1; fi
+          echo "check run $run on $SHA"
+          gh run watch "$run" --exit-status --interval 15
+      - name: Move main to the checked commit
+        if: steps.commit.outputs.sha
+        run: |
+          git push origin "HEAD:refs/heads/main" # a fast-forward; refused if main moved meanwhile
+          git push origin --delete "$SIDE"
