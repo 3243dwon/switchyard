@@ -1,24 +1,32 @@
 name: daily dilemma
 
-# The bot passes the same wall as everyone else. main requires the `gates` check
-# (repository ruleset "main: gates required", no bypass), so the day's frame is
-# committed to a side branch, `check` is dispatched on that commit, and main moves
-# to it only once the gates pass: "commits must first be pushed to another ref
-# where the checks pass". Two GitHub facts force this shape: a personal-account
-# repo cannot list GitHub Actions as a ruleset bypass (422), and a push made with
-# GITHUB_TOKEN starts no workflow, while a workflow_dispatch does.
+# The bot passes the same wall as everyone else. main requires `gates` (repository
+# ruleset "main: gates required", no bypass, source pinned to GitHub Actions), so
+# the bot runs the kitchen gates on its own commit, here, and records the result
+# as the commit status `gates` before main moves to that commit.
 #
-# A red check leaves main untouched and keeps the side branch for a look; the run
-# fails, which is the notice.
+# Why a status and not the `check` workflow: a personal-account repo cannot list
+# GitHub Actions as a ruleset bypass (422); a push or pull request made with
+# GITHUB_TOKEN starts no workflow; and a check from a workflow_dispatch run does
+# not satisfy a ruleset's required check. A commit status recorded by this job
+# does, and the pin means only a workflow can record it, never a personal token.
+#
+# Red gates leave main untouched and fail the run, which is the notice. To redraw
+# a day whose run failed: Actions → daily dilemma → Run workflow, with its date.
 
 on:
   schedule:
     - cron: "7 6 * * *" # 06:07 UTC every day
-  workflow_dispatch: {} # and on demand
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Draw this date instead of today (YYYY-MM-DD, UTC)"
+        required: false
+        default: ""
 
 permissions:
-  contents: write # push the side branch, fast-forward main
-  actions: write # dispatch `check` and follow its run
+  contents: write # push the frame's commit, fast-forward main
+  statuses: write # record `gates` on that commit
 
 concurrency:
   group: daily
@@ -27,48 +35,45 @@ concurrency:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     env:
       GH_TOKEN: ${{ github.token }}
       SIDE: bot/daily
+      DATE: ${{ inputs.date }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24 # runs TypeScript directly, no build step
-      - name: Render today's dilemma
-        run: node scripts/gallery.ts
-      - name: Commit the new frame to the side branch
+      - name: Render the day's dilemma
+        run: |
+          day="${DATE:-$(date -u +%Y-%m-%d)}"
+          node scripts/gallery.ts "$day" # refuses anything that is not a YYYY-MM-DD date
+          echo "DAY=$day" >> "$GITHUB_ENV"
+      - name: Commit the new frame
         id: commit
         run: |
           git config user.name "switchyard-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add gallery
           if git diff --staged --quiet; then
-            echo "no change today"
+            echo "no change for $DAY"
             exit 0
           fi
-          git commit -m "gallery: $(date -u +%Y-%m-%d) dilemma"
-          git push --force origin "HEAD:refs/heads/$SIDE"
+          git commit -m "gallery: $DAY dilemma"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Run the gates on that commit
+        if: steps.commit.outputs.sha
+        uses: 3243dwon/kitchen@v1 # the same gates `check` runs on a pull request
+      - name: Record gates on the commit and move main to it
         if: steps.commit.outputs.sha
         env:
           SHA: ${{ steps.commit.outputs.sha }}
         run: |
-          gh workflow run check.yml --ref "$SIDE"
-          run=""
-          for i in $(seq 1 36); do
-            run=$(gh run list --workflow check.yml --branch "$SIDE" --event workflow_dispatch --limit 10 \
-                    --json databaseId,headSha -q ".[] | select(.headSha == \"$SHA\") | .databaseId" | head -n 1)
-            [ -n "$run" ] && break
-            sleep 5
-          done
-          if [ -z "$run" ]; then echo "check never started for $SHA"; exit 1; fi
-          echo "check run $run on $SHA"
-          gh run watch "$run" --exit-status --interval 15
-      - name: Move main to the checked commit
-        if: steps.commit.outputs.sha
-        run: |
+          git push --force origin "HEAD:refs/heads/$SIDE" # a status needs the commit on GitHub
+          gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$SHA" \
+            --raw-field state=success --raw-field context=gates \
+            --raw-field description="gates passed in the daily run" \
+            --raw-field target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null
           git push origin "HEAD:refs/heads/main" # a fast-forward; refused if main moved meanwhile
           git push origin --delete "$SIDE"
