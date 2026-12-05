@@ -120,7 +120,7 @@ renderDiorama(d, { style: "inkwash" });    // 水墨 hanging scroll: ink pools i
 
 ## Daily gallery
 
-[`gallery/`](gallery/) is the storefront. A GitHub Action ([`daily.yml`](.github/workflows/daily.yml)) seeds one dilemma from each date, renders every style, rebuilds a contact-sheet, and commits the frame to a side branch; it runs the same `check` as a pull request on that commit and moves `main` only when the gates pass, because `main` requires them of everyone, the bot included — so the repo grows its own art, one dilemma a day, with zero effort. Every frame is reproducible from its date:
+[`gallery/`](gallery/) is the storefront. A GitHub Action ([`daily.yml`](.github/workflows/daily.yml)) seeds one dilemma from each date, renders every style, rebuilds a contact-sheet, and commits the frame; it runs the same gates as a pull request on that commit and moves `main` only when they pass, because `main` requires them of everyone, the bot included — so the repo grows its own art, one dilemma a day, with zero effort. Every frame is reproducible from its date:
 
 ```bash
 node scripts/gallery.ts                         # today
