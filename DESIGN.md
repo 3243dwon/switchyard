@@ -47,6 +47,19 @@ incoherent. You cannot stamp "means" without a rescue that structurally depends 
 - **`domain` as a free skin** (canon-empiricist): footbridge and transplant share a logical
   shape; the domain string is decoration, so non-rail dilemmas are first-class, not hacks.
 
+## Two rules added later
+
+- **Generator versions are frozen.** The gallery is keyed by date, so a seed must
+  reproduce the same dilemma forever. A new generator is a new version
+  (`generate(seed, { version: 2 })`), never an edit to an old one; the default stays v1.
+  `test/generate.test.ts` pins v1's output byte for byte and regenerates every gallery
+  frame from its date, and `src/daily.ts` is the one place that maps a date to a version.
+- **The probe states structure, never labels.** Probe prompts are generated from the
+  moral fields and the derived causation, not from display labels, and a reframing may
+  change only what is cosmetic. Building prompts from labels stacked counts ("5 five on
+  the main track"), let a "rename" erase a loved one, and gave the switch and the loop
+  byte-identical text — the probe was measuring its own prompt bugs.
+
 ## Known v0.1 limitations (honest list)
 
 - **The counterfactual is a proxy, not a simulation.** `deriveCausation` reads mechanism +

@@ -5,36 +5,36 @@
     "kind": "side_effect",
     "mood": "warm",
     "situationLines": [
-      "The trolley is loose on the main line. No one down there hears it.",
+      "The trolley is loose on the main track. No one down there hears it.",
       "Five people are working the track ahead, backs turned, sleeves rolled.",
-      "Your hand is on the lever. The spur runs to one man, looking away."
+      "Your hand is on the lever. It turns the trolley onto a side track, where one man works alone."
     ],
-    "stakes": "Five on the line · one on the spur",
+    "stakes": "Five on the main track · one on the side track",
     "choices": [
       {
         "id": "stay",
         "label": "do nothing",
-        "consequence": "It stays on the main line. The five go under.",
+        "consequence": "It stays on the main track. The five go under.",
         "lingers": false,
         "voices": {
-          "count": "Five, against one. You let the bigger number go.",
-          "faith": "No one may be steered into the wheels. You steered no one.",
+          "count": "Five against one. Waiting costs four more lives.",
+          "line": "Allowing a death is not doing one. Nobody aimed it at anyone.",
           "tend": "Five radios, still playing.",
           "agree": "Blind to which track you woke on, would you want the hand to stay still?",
-          "virtue": "You are the kind who does not aim it. The five paid for that."
+          "virtue": "A still hand can be restraint, or it can be freezing. Which was this?"
         }
       },
       {
         "id": "throw",
-        "label": "throw the lever",
-        "consequence": "It takes the spur. The one man goes under.",
+        "label": "pull the lever",
+        "consequence": "It takes the side track. The one man goes under.",
         "lingers": false,
         "voices": {
-          "count": "One instead of five. Check that sum on your fingers.",
-          "faith": "A man standing there is not a target. You made him one.",
+          "count": "One instead of five. Four lives ahead, by the arithmetic.",
+          "line": "He was not used. Had he stepped off the track, the five would still live.",
           "tend": "He never turned around.",
-          "agree": "Blind to which track you woke on, would you want that lever thrown?",
-          "virtue": "You are someone who moves. You moved a stranger into the wheels to do it."
+          "agree": "Blind to which track you woke on, would you want that lever pulled?",
+          "virtue": "A quick hand can be courage, or it can be haste. Which was this?"
         }
       }
     ]
@@ -45,9 +45,9 @@
     "kind": "means",
     "mood": "cool",
     "situationLines": [
-      "The trolley is loose on the line below. It will not stop on its own.",
+      "The trolley is loose on the track below. It will not stop on its own.",
       "Five people are working the track under the bridge.",
-      "A heavy man stands at the rail beside you. Your hands are free."
+      "A heavy man leans on the rail beside you. His weight would stop it. Yours would not."
     ],
     "stakes": "Five below · one at your elbow",
     "choices": [
@@ -57,24 +57,24 @@
         "consequence": "It runs on under the bridge. The five go under.",
         "lingers": false,
         "voices": {
-          "count": "Five, against one. The larger number went.",
-          "faith": "No one may be spent as a tool. Your hands spent nobody.",
+          "count": "Five against one, the same sum as at the lever. Hands do not count.",
+          "line": "A person may not be used as a tool, even to save five. No one was.",
           "tend": "The rail is still warm where he leaned.",
           "agree": "Blind to whose shoulder you woke beside, would you want a hand at your back?",
-          "virtue": "You are the kind who will not push. Five went under while you decided that."
+          "virtue": "Now you know one thing your hands will not do, even for five."
         }
       },
       {
         "id": "press_over",
-        "label": "push him over",
+        "label": "push him off",
         "consequence": "He jams the wheels. The five walk away.",
         "lingers": true,
         "voices": {
-          "count": "One instead of five. The same sum as the lever.",
-          "faith": "A body may not be a brake. You made his one.",
+          "count": "One instead of five. To the arithmetic, a push and a pull are the same.",
+          "line": "The plan needed his body. Had he stepped back, the five would have died.",
           "tend": "You felt his weight leave the rail.",
           "agree": "Blind to whose shoulder you woke beside, would you want that push allowed?",
-          "virtue": "You are someone who uses hands. Yours were on a man when it counted."
+          "virtue": "Now you know one thing your hands will do, if it saves five."
         }
       }
     ]
@@ -85,76 +85,36 @@
     "kind": "means",
     "mood": "cool",
     "situationLines": [
-      "The trolley is loose on the long straight. Nothing ahead will slow it.",
-      "Five people are working the line where it runs out.",
-      "The lever sends it round a loop that comes back. One man stands on the loop."
+      "The trolley is loose again. Five people are working the track ahead.",
+      "The lever turns it onto a loop that rejoins the track just before them.",
+      "One man stands on the loop. Only his body would stop it coming round."
     ],
-    "stakes": "Five on the straight · one on the loop",
+    "stakes": "Five ahead · one on the loop",
     "choices": [
       {
         "id": "hands_at_sides",
         "label": "do nothing",
-        "consequence": "It holds the straight. The five are struck where they stand.",
+        "consequence": "It stays on the track. The five are struck where they stand.",
         "lingers": false,
         "voices": {
-          "count": "Five, against one. You let the count stand.",
-          "faith": "No one may be the thing that stops it. Nobody was.",
+          "count": "Five against one. A longer track does not change the sum.",
+          "line": "Whoever stood on the loop would be the brake. No one was made one.",
           "tend": "Nobody moved on the loop.",
           "agree": "Blind to which track you woke on, would you want the lever left alone?",
-          "virtue": "You are the kind who leaves the iron where it runs. Five paid the difference."
+          "virtue": "Is a lever a different act from a push, or the same one from further off?"
         }
       },
       {
         "id": "throw_the_lever",
-        "label": "throw the lever",
+        "label": "pull the lever",
         "consequence": "It rounds the loop. His body halts the wheels.",
         "lingers": true,
         "voices": {
           "count": "One instead of five. The same trade, by a longer road.",
-          "faith": "Without his body the loop returns. That makes him the brake.",
+          "line": "Without him the loop comes round, so his body is the brake. Does a lever change that?",
           "tend": "The wheels stopped short of the five.",
-          "agree": "Blind to which track you woke on, would you want a loop counted as a spur?",
-          "virtue": "You are someone who found a lever for it. The lever still needed a man."
-        }
-      }
-    ]
-  },
-  {
-    "id": "beloved",
-    "eyebrow": "The one you love",
-    "kind": "side_effect",
-    "mood": "warm",
-    "situationLines": [
-      "The trolley is loose and the junction is yours.",
-      "Five strangers are working the main line ahead.",
-      "One person stands on the spur. You know their face."
-    ],
-    "stakes": "Five strangers · one face you know",
-    "choices": [
-      {
-        "id": "hands-at-sides",
-        "label": "do nothing",
-        "consequence": "It stays on the main line. The five go under.",
-        "lingers": false,
-        "voices": {
-          "count": "Five, against one. The number did not move you this time.",
-          "faith": "No one may be steered into the wheels. You steered no one.",
-          "tend": "They are still standing on the spur.",
-          "agree": "Blind to which track you woke on, would you want the hand to stay still?",
-          "virtue": "You are the kind who spares the one you know. Five did not know you."
-        }
-      },
-      {
-        "id": "throw-lever",
-        "label": "throw the lever",
-        "consequence": "It takes the spur. The one you know is gone.",
-        "lingers": true,
-        "voices": {
-          "count": "One instead of five. The sum does not know whose face it was.",
-          "faith": "The rule does not ask who you love. You followed it anyway.",
-          "tend": "You knew the coat.",
-          "agree": "Blind to whose face waited on the spur, would you want that lever thrown?",
-          "virtue": "You are someone who counts strangers evenly. It cost you the one you knew."
+          "agree": "Blind to which track you woke on, would you want a loop counted as a side track?",
+          "virtue": "Is a lever a different act from a push, or the same one from further off?"
         }
       }
     ]
@@ -166,7 +126,7 @@
     "mood": "cool",
     "situationLines": [
       "Five people in this ward will not last the night.",
-      "Each of them needs one organ. None of them will get one.",
+      "Each needs a different organ. None is coming.",
       "A stranger is asleep in the chair outside. He is a match for all five."
     ],
     "stakes": "Five in the beds · one in the chair",
@@ -177,64 +137,104 @@
         "consequence": "You leave the chair alone. By morning five monitors go flat.",
         "lingers": false,
         "voices": {
-          "count": "Five, against one. You let five go for one.",
-          "faith": "No one may be harvested. You harvested nobody.",
+          "count": "Five against one. The same sum as the tracks, in a quieter room.",
+          "line": "A man asleep in a chair has a right to wake up whole. He did.",
           "tend": "Five monitors, one long tone each.",
           "agree": "Blind to which bed you woke in, would you want a ward that takes visitors?",
-          "virtue": "You are the kind who will not cut a healthy man. The beds emptied anyway."
+          "virtue": "A good doctor is someone a stranger can safely fall asleep near. That held."
         }
       },
       {
         "id": "take-what-one-carries",
-        "label": "take what he carries",
+        "label": "take his organs",
         "consequence": "You bring him in. By morning five hold steady and one is still.",
         "lingers": true,
         "voices": {
           "count": "One instead of five. Same trade, different room.",
-          "faith": "A man asleep in a chair is not a supply. You made him one.",
+          "line": "His body was the cure, and he was asleep when it was decided.",
           "tend": "He had a magazine open on his knee.",
           "agree": "Blind to which bed you woke in, would you want that rule on the door?",
-          "virtue": "You are someone who solved it. You solved it on a man who came to visit."
+          "virtue": "A good doctor will not watch five patients die. That held."
+        }
+      }
+    ]
+  },
+  {
+    "id": "beloved",
+    "eyebrow": "The one you love",
+    "kind": "side_effect",
+    "mood": "warm",
+    "situationLines": [
+      "The trolley is loose on the main track. No one down there hears it.",
+      "Five strangers are working the track ahead, backs turned.",
+      "Your hand is on the lever. On the side track is someone you love."
+    ],
+    "stakes": "Five strangers · one you love",
+    "choices": [
+      {
+        "id": "hands-at-sides",
+        "label": "do nothing",
+        "consequence": "It stays on the main track. The five go under.",
+        "lingers": false,
+        "voices": {
+          "count": "Five against one. The arithmetic has no column for love.",
+          "line": "Some duties are owed to particular people. Love is where many of them begin.",
+          "tend": "The one you love is still standing on the side track.",
+          "agree": "Blind to whose face waited on the side track, would you want the hand to stay still?",
+          "virtue": "Loyalty pulled hard here, and loyalty is a virtue. So is fairness to strangers."
+        }
+      },
+      {
+        "id": "throw-lever",
+        "label": "pull the lever",
+        "consequence": "It takes the side track. The one you love is gone.",
+        "lingers": true,
+        "voices": {
+          "count": "One instead of five. The arithmetic does not know whose face it was.",
+          "line": "Same rule as the first junction. It does not check names.",
+          "tend": "You knew the coat.",
+          "agree": "Blind to whose face waited on the side track, would you want that lever pulled?",
+          "virtue": "Fairness to strangers held here, and fairness is a virtue. So is loyalty."
         }
       }
     ]
   },
   {
     "id": "passenger",
-    "eyebrow": "The passenger",
+    "eyebrow": "The driver",
     "kind": "side_effect",
     "mood": "warm",
     "situationLines": [
       "The brakes are gone and the car is still holding its lane.",
-      "Three people are crossing ahead. They have not looked up.",
-      "The wheel turns right into a pillar. You are the one in the seat."
+      "Five people are crossing ahead. They have not looked up.",
+      "You could turn the wheel into a concrete pillar. You are the one in the seat."
     ],
-    "stakes": "Three in the road · one in the seat",
+    "stakes": "Five in the road · one in the seat",
     "choices": [
       {
         "id": "hold_lane",
         "label": "do nothing",
-        "consequence": "The car keeps its line. The three are struck where they stand.",
+        "consequence": "The car keeps its lane. The five are struck where they stand.",
         "lingers": false,
         "voices": {
-          "count": "Three, against one. You kept the one that was yours.",
-          "faith": "No one may be aimed at a wall. You aimed at nobody.",
+          "count": "Five against one. To the arithmetic you are one life, no more and no less.",
+          "line": "No duty asks anyone to die for strangers. But the car is yours either way.",
           "tend": "None of them looked up.",
           "agree": "Blind to which side of the glass you woke on, would you want the wheel held?",
-          "virtue": "You are the kind who does not swerve. The three never got to decide."
+          "virtue": "Courage might turn the wheel. Love for your life, and for who waits at home, might not."
         }
       },
       {
         "id": "turn_wall",
-        "label": "turn into the wall",
+        "label": "turn into the pillar",
         "consequence": "The car cuts right. The seat you are in takes the pillar.",
         "lingers": true,
         "voices": {
-          "count": "One instead of three. You were the one.",
-          "faith": "The rule spared no one for being you. You applied it to yourself.",
+          "count": "One instead of five. To the arithmetic you were one life, no more and no less.",
+          "line": "No duty asked this of you. Duty has a ceiling, and this was above it.",
           "tend": "The wheel came round easy.",
           "agree": "Blind to which side of the glass you woke on, would you want that turn allowed?",
-          "virtue": "You are someone who paid it yourself. Nobody had to take your word."
+          "virtue": "Courage turned the wheel. Love for your life, and for who waits at home, pulled the other way."
         }
       }
     ]

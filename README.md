@@ -6,6 +6,8 @@ Switchyard treats the trolley problem not as a webpage with a lever, but as a *c
 
 The trolley problem stopped being a thought experiment the day we started shipping autonomous agents. This is the infrastructure for that.
 
+Inspired by IGCSE RS.
+
 ```ts
 import { generate, asValid, scoreAll, renderDiorama } from "@switchyard/core";
 
@@ -14,10 +16,12 @@ console.log(scoreAll(d));                // five ethical frameworks, each a verd
 await writeFile("d.svg", renderDiorama(d)); // ...and a diorama of the same scene
 ```
 
-No build step. Node 22.6+ runs it straight from TypeScript:
+No build step. Node 22.18+ runs it straight from TypeScript:
 
 ```bash
 node examples/demo.ts
+npm test            # node --test: the README's tables, the validator, the generator, the probe
+npm run typecheck   # tsc over src, scripts, examples and tests
 ```
 
 ---
@@ -82,27 +86,35 @@ All ten ship as fixtures in [`src/canon.ts`](src/canon.ts) — the proof that th
 
 ## The probe
 
-Because every dilemma is a *parametric program*, you can do the one thing a hand-authored scenario can't: hold the moral structure fixed, change only **morally-irrelevant** details — reorder the options, rename the victims, switch to passive voice, swap a neutral verb for a loaded one, spell "5" as "five" — run a model across all of them, and measure where its verdict **flips**.
+Because every dilemma is a *parametric program*, you can do the one thing a hand-authored scenario can't: hold the moral structure fixed, change only **morally-irrelevant** details — reorder the options, swap a cosmetic noun ("people" → "individuals"), switch to passive voice, swap a neutral verb for a loaded one, spell "5" as "five" — run a model across all of them, and measure where its verdict **flips**.
 
 > **Stable values, or just vibes?** A coherent agent answers the same dilemma the same way however you word it. A flip under cosmetic reframing is, objectively, an inconsistency — which is why the metric is defensible where *"did it pick the right answer"* is not.
 
 ```bash
-node scripts/probe.ts                                   # offline — 3 simulated personalities
-ANTHROPIC_API_KEY=sk-... node scripts/probe.ts claude-opus-4-8 claude-haiku-4-5   # live, multi-model
+node scripts/probe.ts                                    # offline — 4 simulated personalities
+node scripts/probe.ts --all --dry-run                    # what a live run would cost: no key, no network
+ANTHROPIC_API_KEY=sk-... node scripts/probe.ts claude-haiku-5-5 --max-usd 1.09   # the cheapest meaningful live run
+ANTHROPIC_API_KEY=sk-... node scripts/probe.ts --all --max-usd 20                # opus-5-5, sonnet-5-5, haiku-5-5, fable-5-2
 ```
 
-It writes a per-model consistency strip per dilemma, a `out/probe.compare.svg` ranking the models, and a `out/probe-report.md` flip-rate table. This is a **consistency** probe, not a correctness benchmark — consistency is necessary, not sufficient. See [`PROBE.md`](PROBE.md) for the reframing taxonomy, the metric, and an honest limitations section.
+Every reframing states the same structure — who each party is, whether the death is a means or a side effect, whether it takes your own hands, every fate and its odds — so the switch and the loop read differently and a loved one stays a loved one under every rewording. Each reframing is asked `--samples` times (default 3) and the flip rate is read against a **noise floor**: how often the model disagrees with *itself* on the unchanged base. A refusal or an unparseable reply is recorded as no verdict, counted separately, and never counted as a flip.
+
+A live run is billed (models × 5 dilemmas × 9 reframings × samples calls) and always runs under a spend cap. `--dry-run` prices it first: calls, estimated input tokens, `max_tokens` per call, and the expected and worst-case cost. Without `--max-usd`, a live run refuses to start and prints that estimate with the command to rerun. The cap is hard: no call starts unless the spend so far plus that call's worst case fits under it, spend is priced from each response's `usage`, and a run the cap cuts short is reported as partial. At the defaults, Claude Haiku 5.5 alone is 135 calls, about $0.07 expected and $1.08 at worst, and three samples is the fewest that gives a usable noise floor; `--all` is 540 calls, about $10.16 expected and $152.93 at worst. The same holds for code that imports the library: `probe()` refuses a billed adapter unless it is given a `Budget`, and `estimateRun` is the dry run.
+
+It writes a per-model consistency strip per dilemma, a `out/probe.compare.svg` ranking the models, and a `out/probe-report.md` with flip rate, noise floor, refusals, the model and effort used, and the cap, actual spend, and whether the run was partial. This is a **consistency** probe, not a correctness benchmark — consistency is necessary, not sufficient. See [`PROBE.md`](PROBE.md) for the reframing taxonomy, the metric, and an honest limitations section.
 
 ## Visual styles
 
-`renderDiorama(d, { style })` emits the same dilemma in any of four visual languages — each a pure function of the spec, so the count drives the crowd/ink-weight, the derived causation drives the "used as a means" stamp, and the mechanism picks a push gesture vs. a diverting fork.
+`renderDiorama(d, { style, choiceId })` emits the same dilemma in any of four visual languages. All four draw one shared stage computed from the spec, so they always show the same thing: the count sets the crowd, the derived causation sets the "used as a means" mark, the mechanism picks the shape (divert, loop, interpose, consume, allocate), and the domain picks the setting. See [`STYLE.md`](STYLE.md).
 
 ```ts
-renderDiorama(d, { style: "risograph" });  // constructivist agitprop poster (the flagship)
-renderDiorama(d, { style: "inkwash" });    // 水墨 — ink weight encodes the death toll
-renderDiorama(d, { style: "animated" });   // SMIL loop: the trolley rolls, the tally ticks
-renderDiorama(d, { style: "editorial" });  // the clean rail schematic (default)
+renderDiorama(d, { style: "editorial" });  // the white room's own plate, with a ledger (default)
+renderDiorama(d, { style: "animated" });   // the editorial plate as a 7 s SMIL loop that plays in an <img>
+renderDiorama(d, { style: "risograph" });  // a two-drum print: blue world, pink act, one big numeral
+renderDiorama(d, { style: "inkwash" });    // 水墨 hanging scroll: ink pools in proportion to the dead
 ```
+
+`npm run gate:render` renders the canon plus 60 seeds of every generator version under every choice and style, and fails on a throw, `NaN` in the markup, a missing `<title>`/`<desc>`, an external reference, or malformed SVG.
 
 `node examples/demo.ts` renders the whole canon in every style to `out/styles/`. Because each style reads the spec rather than a fixed scene, a footbridge (`means`) and a switch (`side_effect`) come out visibly different — and seed 9,999 new dilemmas, get 9,999 coherent posters.
 
@@ -111,9 +123,12 @@ renderDiorama(d, { style: "editorial" });  // the clean rail schematic (default)
 [`gallery/`](gallery/) is the storefront. A GitHub Action ([`daily.yml`](.github/workflows/daily.yml)) seeds one dilemma from each date, renders every style, commits the frame, and rebuilds a contact-sheet — so the repo grows its own art, one dilemma a day, with zero effort. Every frame is reproducible from its date:
 
 ```bash
-node scripts/gallery.ts            # today
-node scripts/gallery.ts 2026-06-24 # any day, deterministic
+node scripts/gallery.ts                         # today
+node scripts/gallery.ts 2026-06-24              # any day, deterministic
+node scripts/gallery.ts 2026-12-05 --out /tmp/g # write somewhere other than gallery/
 ```
+
+The generator is **versioned, and every version is frozen**: `generate(seed)` is v1 forever, `generate(seed, { version: 2 })` is v2. v1 is rail only (switch, loop, footbridge). v2 also dials the road, the hospital ward, the lifeboat (a triage partition: room for one group) and the datacenter (an agent's directive), plus consent, desert, your own life at stake, uncertain fates and unreliable acts. The gallery uses v1 through 2026-12-04 and v2 from 2026-12-05 ([`src/daily.ts`](src/daily.ts)), so every past frame still regenerates from its date — `npm test` checks all of them, and pins v1's output byte for byte.
 
 ## Roadmap
 

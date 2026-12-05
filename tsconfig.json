@@ -9,7 +9,8 @@
     "noUncheckedIndexedAccess": false,
     "esModuleInterop": true,
     "skipLibCheck": true,
+    "erasableSyntaxOnly": true,
     "lib": ["ES2022", "DOM"]
   },
-  "include": ["src", "examples"]
+  "include": ["src", "examples", "scripts", "test"]
 }

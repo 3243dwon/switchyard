@@ -3,7 +3,8 @@
  *   node scripts/veil.ts   then open out/veil.html
  *
  * You write the rules of a society without knowing which life you will be handed,
- * then the veil lifts and you live under your own rules.
+ * then the veil lifts and you live under your own rules. At the end the rules
+ * are switches again: change one and watch whose life changes with it.
  *
  * The veil is real frosted glass — a backdrop-filter, the one place in the whole
  * project where Apple's material language means what it says. You cannot see who
@@ -12,16 +13,26 @@
  * into focus. That is a truer picture of the original position than a black
  * chamber, and it is the only honest reason to reach for the material.
  *
+ * The glass is there from the first screen. The cover is the chamber behind the
+ * veil with the title over it, and pressing Begin (or the chamber) steps into
+ * that picture: the title leaves, the chamber stays, and the veil stays in place
+ * — the same plate, the same frame — through every rule you write, so the reader
+ * never leaves the room until it opens. Reaching for Begin, the glass parts a
+ * little and a bracket moves from life to life behind it: one of them is yours.
+ *
  * The four lives are drawn the same size except the weakest. What differs is the
  * ground under them — a threshold, a frame, a dais. The old build encoded the
  * fortunate as *brighter* (bright: 1.15 against 0.7), which says they are more of
  * a person, and that is the opposite of the chapter's argument.
+ *
+ * Which life a rule decides is not decided here: _modules/story.js holds it
+ * (protects, governingPick, lifeUnder), tested over all 27 rule sets × 4 lives.
  */
 
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { C, MOTION, icon, shell } from "./_design.ts";
+import { C, MOTION, SITE, STORY, icon, shell, railTop, railBottom, endColophon, yard, voiceRow } from "./_design.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "out");
@@ -31,10 +42,12 @@ const DATA = JSON.parse(readFileSync(join(root, "scripts", "_veil.json"), "utf8"
 const mod = (n: string) => readFileSync(join(root, "scripts", "_modules", n + ".js"), "utf8");
 const AUDIO = mod("audio");
 const TRANS = mod("transitions");
+const STORYJS = mod("story");
+const PROGRESSJS = mod("progress");
 
 /* ---- the chamber ---------------------------------------------------------
-   Same band and same glyph as chapter one, so the two chapters finally share a
-   visual vocabulary instead of only sharing class names.                    */
+   Same band and same glyph as chapter one, so the two chapters share a visual
+   vocabulary instead of only sharing class names.                           */
 const PERSON_H = 31;                       // the glyph's own height, in units
 const person = (x: number, base: number, h: number, id?: string) => {
   const s = (h / PERSON_H).toFixed(3);
@@ -67,245 +80,515 @@ const CHAMBER = `<svg id="sy-scene" viewBox="0 400 1280 400" preserveAspectRatio
 <g id="sy-world">${LIVES}</g>
 </svg>`;
 
+/* The glass: two panes over the plate, meeting at a hairline seam. Over the
+   glass, on the cover only, a bracket that moves from life to life: one of
+   the four is yours, and the glass will not say which. */
+const VEIL = `<div id="veil" aria-hidden="true"><div class="vpane"></div><div class="vpane"></div></div>`;
+const PICK = `<div id="vpick" aria-hidden="true"></div>`;
+
+/* The fiction's frame, straight from _story.json; each round's and each life's
+   words stay in _veil.json. Nothing reader-facing is written in this file. */
+const TWO = STORY.two;
+const COPY = {
+  voices: { order: STORY.voices.order, label: STORY.voices.label, short: STORY.voices.short,
+            school: STORY.voices.school, close: STORY.voices.close.two },
+  two: TWO,
+};
+
+const UI = { ...SITE.ui };
+
+/* The cover, as chapter one's: the title over the chamber, and under it the
+   hook, Begin, and the small print. */
+const LEDE = `<p class="b-what line">${TWO.begin.kicker}</p><p class="b-title line" aria-hidden="true">${TWO.begin.title}</p>`;
+const BEGIN = `
+<div class="cover">
+  <p class="b-hook line">${TWO.begin.hook.replace(/(\w+-\w+)/g, `<span class="nw">$1</span>`)}</p>
+  <div class="b-go line"><button class="advance show" type="button" id="beginBtn">${SITE.ui.begin} ${icon("chevron")}</button></div>
+  <p class="b-meta line">${TWO.begin.meta}</p>
+  <div class="b-more line"><p class="b-sub">${TWO.begin.sub}</p><p class="b-note">${TWO.begin.note}</p></div>
+</div>`;
+
+/* the five voices after each rule, built as chapter one builds them */
+const VROW = voiceRow(TWO.play.voicesPrompt);
+
+/* the motion that belongs to the chamber, not the interface */
+const VM = {
+  idle: 1700, /* the cover at rest: the bracket moves to another life this often */
+  hop: 560,   /* reaching for Begin: how long it rests on one life before the next */
+} as const;
+
 const APP = `
 (function(){
-  var ORDER=['count','faith','tend','agree','virtue'];
-  var LABEL={count:'The one who counts',faith:'The one who keeps faith',tend:'The one who tends the wound',agree:'The one who asks what we agreed',virtue:'The one who would be the person worth being'};
-  var CLOSE={count:'It will always reckon in totals and averages. Let it; just never let the sum decide alone.',faith:'There are lines it holds for everyone, the strong and the unborn alike.',tend:'It never stops naming the one face the rule will help or abandon.',agree:'It keeps asking what you would allow if you did not know who you would be. You just answered with your eyes shut.',virtue:'It cares less what world you built than who the building made of you.'};
-  var AVG={served:'You drew the wide middle. The floor you raised when you could not see your feet cost you a little from the top. You rise more slowly than you might have, and you will never watch the ground come up to meet you.',betrayed:'You drew the wide middle of a world built to lift its average high, and it carried you with it. Your ordinary days are richer than they had any right to be. You rarely think about the few they were built on.'};
-  var PROT={equal:1,worstoff:1,desert:0,sum:0};
+  var V=COPY.voices, ORDER=V.order, W=COPY.two, P=W.play, E=W.ending;
+  function $(id){return document.getElementById(id);}
+  var stage=$('stage'),room=$('room'),sceneEl=$('scene'),textEl=$('text'),soundEl=$('sound'),
+      stepEl=$('stepn'),liveEl=$('live'),hintEl=$('hint'),ledeEl=$('lede'),
+      stripSvg=document.querySelector('#progress .yard'),veilEl=null;
+  var A=createAudio({chapter:'veil'}), T=createTransitions(stage);
+  var CHEV=${JSON.stringify(icon("chevron"))}, BACK=${JSON.stringify(icon("back"))};
+  var ri=0, picks=[], started=false, timers=[], phase='', skip=null, turning=null, drawn=null;
+  var hop=null, peek=-1, pickEl=null, WROTE={}, SEL={};
+  /* Progress (_modules/progress.js): the rules so far, one digit per rule, the
+     choice's index, and once the veil lifts the life drawn ("021:stranger").
+     A link to an ending (#rules=…&life=…, plus #try=… for rules switched
+     since) wins over a run saved in this tab. */
+  var PROG=createProgress('switchyard.two'), LIM=DATA.rounds.map(function(r){return r.choices.length;}),
+      HASH=readHash(), RES=null, LIFE=null, TRY=null;
+  function lifeOf(id){ for(var k=0;k<DATA.positions.length;k++) if(DATA.positions[k].id===id) return DATA.positions[k]; return null; }
+  (function(){
+    var h=readDigits(HASH.rules,LIM,LIM.length), l=lifeOf(HASH.life);
+    if(h&&l){ RES=h; LIFE=l; TRY=readDigits(HASH['try'],LIM,LIM.length); return; }
+    var s=String(PROG.load()||'').split(':'), r=readDigits(s[0],LIM,1);
+    if(r){ RES=r; LIFE=r.length===LIM.length?lifeOf(s[1]):null; }
+  })();
+  function digits(sel){ return DATA.rounds.map(function(r){ return String(sel[r.id]); }).join(''); }
+  function savePicks(){ PROG.save(picks.map(function(p){return p.i;}).join('')+(drawn?':'+drawn.pos.id:'')); }
 
-  var stage=document.getElementById('stage'),room=document.getElementById('room'),
-      sceneEl=document.getElementById('scene'),textEl=document.getElementById('text'),
-      beginEl=document.getElementById('begin'),soundEl=document.getElementById('sound'),
-      ticksEl=document.getElementById('ticks'),stepEl=document.getElementById('stepn'),
-      liveEl=document.getElementById('live'),veilEl=null;
-  var A=createAudio(), T=createTransitions(stage);
-  var ri=0, picks=[], started=false, timers=[], phase='', skip=null;
-
+  function fmt(s,o){return String(s).replace(/\\{(\\w+)\\}/g,function(m,k){return o&&o[k]!=null?o[k]:m;});}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
   function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+  /* On one column the voices and the way on arrive below the fold. The room
+     follows what the reader called, so nothing they asked for lands unseen. */
+  var NARROW=window.matchMedia?window.matchMedia('(max-width:899px)'):{matches:false};
+  function follow(el){
+    if(!el||!NARROW.matches||!room) return;
+    var over=el.getBoundingClientRect().bottom-(room.getBoundingClientRect().bottom-16);
+    if(over>0) room.scrollBy({top:over,behavior:T.reduced?'auto':'smooth'});
+  }
+  function later(ms,fn){timers.push(setTimeout(fn,ms));}
   function say(s){ if(liveEl) liveEl.textContent=s; }
   function qs(s){return sceneEl.querySelector(s);}
+  function setPhase(p,n){ phase=p; stage.setAttribute('data-phase',p); var h=UI.hints[p]; hintEl.innerHTML=h?fmt(h,{n:n||3}):''; }
+  function vname(k){ return V.label[k]+'<span class="vs">\\u00a0· '+V.school[k]+'</span>'; }
+  function focusQuiet(el){ if(el&&(!document.activeElement||document.activeElement===document.body||!document.contains(document.activeElement)||textEl.contains(document.activeElement))) el.focus({preventScroll:true}); }
+  function reveal(start){ T.revealLines(textEl,{selector:'.line',stagger:${MOTION.stagger},start:start==null?${MOTION.base}:start}); }
+  /* a selection, {round id: choice index}, as the picks story.js reads */
+  function picksOf(sel){ return DATA.rounds.map(function(r){ return {round:r.id,lean:r.choices[sel[r.id]].lean}; }); }
 
-  function paintTicks(){
-    var t=ticksEl.children;
-    for(var k=0;k<t.length;k++){
-      t[k].className = picks[k] ? (PROT[picks[k]]?'side':'means') : (k===ri&&phase!=='end'?'now':'');
+  /* ---- the rail: the three rules as three junctions of the yard -------- */
+  function paintStrip(){
+    if(stripSvg){
+      var g=stripSvg.querySelectorAll('.yseg');
+      for(var k=0;k<g.length;k++){
+        g[k].setAttribute('data-s',picks[k]?'stay':'');
+        g[k].classList.toggle('now',k===ri&&!picks[k]&&started&&phase!=='end');
+      }
+      stripSvg.classList.toggle('go',picks.length>0);
+      stripSvg.classList.toggle('done',picks.length>=DATA.rounds.length);
     }
-    stepEl.textContent=(Math.min(ri+1,DATA.rounds.length))+' / '+DATA.rounds.length;
+    stepEl.textContent=fmt(P.round,{n:Math.min(ri+1,DATA.rounds.length)});
   }
 
-  function reveal_lines(){ T.revealLines(textEl,{selector:'.line',stagger:${MOTION.stagger},start:40}); }
-
-  function intro(){
-    clearTimers(); phase='intro';
-    var h='<h2 class="title line">Before you are anyone</h2>';
-    DATA.intro.forEach(function(l){h+='<p class="line sit">'+l+'</p>';});
-    h+='<button class="advance" type="button" id="go">Take up the pen <span class="chev">${icon("chevron")}</span></button>';
-    textEl.innerHTML=h; reveal_lines(); paintTicks();
-    timers.push(setTimeout(function(){var g=document.getElementById('go');
-      g.classList.add('show'); g.onclick=function(){A.whoosh();T.between(function(){round(0);});};},
-      40+DATA.intro.length*${MOTION.stagger}+${MOTION.base}));
-    say(DATA.intro.join(' '));
+  /* ---- an advance button, shown when what it answers has arrived. It takes
+     focus only where it is the next thing to read; after a rule the voices
+     come first, so there it waits in its place. ----------------------------- */
+  var nextFn=null;
+  function nextBtn(label){ return '<div class="cc"><button class="advance" type="button" id="next">'+label+' '+CHEV+'</button></div>'; }
+  function showNext(fn,take){
+    nextFn=fn; var w=$('next'); if(!w)return; w.classList.add('show');
+    w.onclick=function(){ if(nextFn){var f=nextFn;nextFn=null;f();} };
+    if(take){ w.focus({preventScroll:true}); follow(w); }
   }
 
-  function round(n){
-    clearTimers(); ri=n; phase='choose';
-    var r=DATA.rounds[n];
-    var h='<h2 class="title line">'+r.title+'</h2>';
-    h+='<p class="line sit">'+r.question+'</p>';
-    h+='<div class="line choices" id="choices"></div>';
-    textEl.innerHTML=h; reveal_lines(); paintTicks();
-    var cw=document.getElementById('choices');
-    r.choices.forEach(function(c,idx){
-      var b=document.createElement('button'); b.className='choice'; b.type='button';
-      b.innerHTML='<span class="dot"></span><span class="lbl">'+c.label+'</span><span class="chev">${icon("chevron")}</span>';
-      b.addEventListener('pointerenter',function(){A.choiceHover(true,false);});
-      b.addEventListener('pointerleave',function(){A.choiceHover(false,false);});
-      b.onclick=function(){choose(c);};
-      cw.appendChild(b);
-    });
-    say(r.title+'. '+r.question);
-  }
-
-  function choose(c){
-    clearTimers(); picks.push(c.lean); phase='voices';
-    A.choiceHover(false,false); A.voice(0,{});
-    paintTicks();
-    var last=ri===DATA.rounds.length-1;
-    var h='<p class="did show">'+c.label+'</p>';
-    h+='<div class="voices" id="voices"></div>';
-    h+='<button class="advance" type="button" id="next">'+(last?'Lift the veil':'Continue')+' <span class="chev">${icon("chevron")}</span></button>';
-    textEl.innerHTML=h;
-    var vbox=document.getElementById('voices'), t=${MOTION.base};
+  /* the reveal's voices: all five, one breath apart, lingering */
+  function voicesInto(vbox,lines,t,opts){
     ORDER.forEach(function(k,idx){
-      var p=document.createElement('div'); p.className='voice';
-      p.innerHTML='<span class="vn">'+LABEL[k]+'</span><span class="vl">'+c.voices[k]+'</span>';
+      if(!lines[k])return;
+      var p=document.createElement('div'); p.className='voice'+(opts.linger?' linger':'');
+      p.innerHTML='<span class="vn">'+V.label[k]+'</span><span class="vl">'+lines[k]+'</span>';
       vbox.appendChild(p);
-      timers.push(setTimeout(function(){p.classList.add('show');A.voice(idx,{});},t));
+      later(t,function(){p.classList.add('show');A.voice(idx,opts.linger?{means:true}:{});follow(p);});
       t+=${MOTION.voice};
     });
-    var go=function(){A.whoosh();T.between(function(){last?lift():round(ri+1);});};
-    timers.push(setTimeout(function(){var nx=document.getElementById('next');
-      nx.classList.add('show');nx.onclick=go;nx.focus({preventScroll:true});},t+120));
-    skip=function(){clearTimers();
-      Array.prototype.forEach.call(document.querySelectorAll('.voice'),function(p){p.classList.add('show');});
-      var nx=document.getElementById('next'); if(nx){nx.classList.add('show');nx.onclick=go;}};
-    room.onclick=function(e){if(e.target.closest&&e.target.closest('button'))return;skip();};
+    return t;
   }
 
-  function dominantLean(){
-    var t={}; picks.forEach(function(l){t[l]=(t[l]||0)+1;});
-    var keys=['equal','worstoff','desert','sum'], best=picks[1]||picks[0], bn=-1;
-    keys.forEach(function(k){if((t[k]||0)>bn){bn=t[k]||0;best=k;}});
-    var leaders=keys.filter(function(k){return (t[k]||0)===bn;});
-    return leaders.length>1 ? (picks[1]||best) : best;   // ties break to the floor you set
+  /* ---- the cover: the chamber, already behind glass, and a bracket that
+     wanders from life to life over it. Reaching for Begin (or the chamber)
+     parts the glass a little and quickens the bracket; pressing either steps
+     into the picture. --------------------------------------------------- */
+  function cover(){
+    setPhase('begin');
+    ledeEl.hidden=false; ledeEl.innerHTML=LEDE;
+    sceneEl.innerHTML=VEIL_SVG+VEIL+PICK; veilEl=$('veil'); pickEl=$('vpick');
+    textEl.className='solo'; textEl.innerHTML=BEGIN;
+    T.revealLines(room,{selector:'.line',stagger:${MOTION.stagger},start:120});
+    var b=$('beginBtn');
+    if(RES){
+      b.innerHTML=(RES.length<LIM.length?fmt(${JSON.stringify(TWO.begin.resume)},{n:RES.length+1}):${JSON.stringify(SITE.ui.toEnding)})+' '+CHEV;
+      var fr=document.createElement('button'); fr.type='button'; fr.id='freshBtn'; fr.className='advance quiet show';
+      fr.textContent=${JSON.stringify(SITE.ui.fresh)}; b.parentNode.appendChild(fr);
+      fr.onclick=function(){ RES=LIFE=TRY=null; PROG.clear(); writeHash({}); fr.parentNode.removeChild(fr);
+        b.innerHTML=${JSON.stringify(SITE.ui.begin)}+' '+CHEV; b.focus({preventScroll:true}); };
+    }
+    b.onclick=begin;
+    sceneEl.onclick=function(){ if(phase==='begin') begin(); };
+    var on=function(){reach(true);}, off=function(){reach(false);};
+    [b,sceneEl].forEach(function(el){ el.addEventListener('pointerenter',on); el.addEventListener('pointerleave',off); });
+    b.addEventListener('focus',on); b.addEventListener('blur',off);
+    wander(${VM.idle});
+    paintStrip();
   }
-
-  function lift(){
-    clearTimers(); phase='reveal'; room.onclick=null; skip=null;
-    var lean=dominantLean();
-    var pos=DATA.positions[Math.floor(Math.random()*DATA.positions.length)];
-    paintTicks();
-
-    // the glass slides apart AND clarifies: it resolves, it is not removed
-    var panes=veilEl?veilEl.querySelectorAll('.vpane'):[];
-    A.whoosh();
-    Array.prototype.forEach.call(panes,function(p,i){
-      if(p.animate){
-        p.animate([{transform:'translateX(0)'},{transform:'translateX('+(i?110:-110)+'%)'}],
-          {duration:${MOTION.veil},easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'});
-        p.animate([{backdropFilter:'blur(16px) saturate(140%)',opacity:1},
-                   {backdropFilter:'blur(0px) saturate(100%)',opacity:0}],
-          {duration:${MOTION.veil},easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'});
-      } else { p.style.display='none'; }
-    });
-    DATA.positions.forEach(function(p){var el=qs('#life-'+p.id);
-      if(el) el.classList.add(p.id===pos.id?'lit':'gone');});
-
-    var rv=DATA.revealVoices[pos.id]||{};
-    var h='<h2 class="title line">The veil lifts</h2>';
-    h+='<p class="born">You are born — '+pos.label+'.</p>';
-    h+='<p class="fate">'+DATA.fate[lean][pos.id]+'</p>';
-    h+='<div class="voices" id="voices"></div>';
-    h+='<button class="advance" type="button" id="see">See what you wrote <span class="chev">${icon("chevron")}</span></button>';
-    textEl.innerHTML=h;
-    textEl.querySelector('.title').classList.add('show');
-    timers.push(setTimeout(function(){textEl.querySelector('.born').classList.add('show');A.voice(2,{means:true});},${MOTION.veil}));
-    timers.push(setTimeout(function(){textEl.querySelector('.fate').classList.add('show');},${MOTION.veil}+${MOTION.base}));
-    var vbox=document.getElementById('voices'), t=${MOTION.veil}+${MOTION.slow};
-    ORDER.forEach(function(k,idx){
-      if(!rv[k])return;
-      var p=document.createElement('div'); p.className='voice linger';
-      p.innerHTML='<span class="vn">'+LABEL[k]+'</span><span class="vl">'+rv[k]+'</span>';
-      vbox.appendChild(p);
-      timers.push(setTimeout(function(){p.classList.add('show');A.voice(idx,{means:true});},t));
-      t+=${MOTION.voice};
-    });
-    timers.push(setTimeout(function(){var s=document.getElementById('see');
-      s.classList.add('show');s.onclick=function(){A.whoosh();T.between(ending);};},t+120));
-    say('The veil lifts. You are born — '+pos.label+'. '+DATA.fate[lean][pos.id]);
-    window.__veil={lean:lean,pos:pos.id};
+  function reach(on){
+    if(phase!=='begin'||started) return;
+    on=!!on&&!T.reduced;
+    if(on) stage.setAttribute('data-reach',''); else stage.removeAttribute('data-reach');
+    wander(on?${VM.hop}:${VM.idle},on);
   }
-
-  function ending(){
-    clearTimers(); phase='end';
-    var lean=window.__veil.lean, posId=window.__veil.pos, prot=PROT[lean], para;
-    if(posId==='fortunate') para=DATA.ending[prot?'sacrifice':'windfall'];
-    else if(posId==='average') para=prot?AVG.served:AVG.betrayed;
-    else para=DATA.ending[prot?'served':'betrayed'];
-
-    stage.classList.add('ended'); room.classList.add('ending');
-    sceneEl.style.display='none';
-    var h='<div class="end"><h2 class="title">What you wrote</h2>';
-    h+='<p class="endline show">'+para+'</p>';
-    h+='<p class="endline last show">'+DATA.ending.close+'</p>';
-    h+='<p class="clead">The same five voices wrote it with you, blind.</p><div class="council">';
-    ORDER.forEach(function(k){h+='<div class="cvoice"><div class="clabel">'+LABEL[k]+'</div><div class="cline">'+CLOSE[k]+'</div></div>';});
-    h+='</div><div class="navrow"><button class="advance show" type="button" id="again">Start over</button>'+
-       '<a class="advance quiet show" href="./">Chapter one: Inside the moment <span class="chev">${icon("chevron")}</span></a></div></div>';
-    textEl.innerHTML=h;
-    document.getElementById('again').onclick=function(){location.reload();};
-    Array.prototype.forEach.call(textEl.querySelectorAll('.clead,.cvoice'),function(el){el.classList.add('show');});
-    say('What you wrote. '+para);
-    ORDER.forEach(function(k,idx){timers.push(setTimeout(function(){A.voice(idx,{ending:true});},240+idx*${MOTION.voice}));});
+  /* the bracket moves every ms, or rests (0); still under reduced motion.
+     On its own it rests after a few hops (T.idle); held under the pointer
+     or the keyboard it keeps moving. */
+  function wander(ms,held){
+    if(hop){ hop.stop(); hop=null; }
+    if(!ms||T.reduced){ placePick(null); return; }
+    hop=T.idle(hopTo,ms,{now:true,limit:held?0:5000}); hop.wake();
+  }
+  /* to a life it is not already on */
+  function hopTo(){
+    var L=DATA.positions, n;
+    if(peek<0) n=Math.floor(Math.random()*L.length);
+    else { n=Math.floor(Math.random()*(L.length-1)); if(n>=peek) n++; }
+    peek=n; placePick(L[n].id);
+  }
+  /* The bracket is drawn over the glass, crisp, where the life's own bracket
+     sits under it; measured each time, so it follows the plate's size. */
+  function placePick(id){
+    if(!pickEl) return;
+    if(id==null){ pickEl.classList.remove('on'); return; }
+    var brk=qs('#life-'+id+' .brk'); if(!brk) return;
+    var r=brk.getBoundingClientRect(), s=sceneEl.getBoundingClientRect();
+    if(!r.width) return;
+    var first=!pickEl.classList.contains('on');
+    if(first) pickEl.style.transition='none';
+    pickEl.style.transform='translate('+Math.round(r.left-s.left)+'px,'+Math.round(r.top-s.top)+'px)';
+    pickEl.style.width=Math.round(r.width)+'px'; pickEl.style.height=Math.round(r.height)+'px';
+    if(first){ void pickEl.offsetWidth; pickEl.style.transition=''; pickEl.classList.add('on'); }
   }
 
   function begin(){
-    if(started)return; started=true;
+    if(started)return;
+    reach(false); wander(0); started=true; sceneEl.onclick=null;
     A.init(); A.setMood('cool');
-    sceneEl.innerHTML=VEIL_SVG+'<div id="veil"><div class="vpane"></div><div class="vpane"></div></div>';
-    veilEl=document.getElementById('veil');
-    sceneEl.classList.remove('in'); void sceneEl.offsetWidth; sceneEl.classList.add('in');
-    beginEl.classList.add('gone');
-    setTimeout(function(){beginEl.style.display='none';},420);
-    intro();
+    T.stepIn(ledeEl);
+    if(RES){            // back into a saved run, or a linked ending
+      RES.forEach(function(x,k){ var r=DATA.rounds[k], c=r.choices[x];
+        picks.push({round:r.id,title:r.title,label:c.label,lean:c.lean,i:x}); });
+      var n=RES.length, life=LIFE, tr=TRY; RES=LIFE=TRY=null;
+      if(n<LIM.length){ T.swap(function(){ round(n); },{out:${MOTION.base - 20}}); return; }
+      if(!life){ lift(); return; }
+      drawn={pos:life,round:lifeUnder(picks,life,DATA).round};
+      picks.forEach(function(p){ WROTE[p.round]=p.i; });
+      settle(life); A.setMood('warm'); paintStrip();
+      T.swap(function(){ ending();
+        if(tr){ DATA.rounds.forEach(function(r,k){ SEL[r.id]=tr[k]; }); paintLives(); }
+        revealEnding(); },{out:${MOTION.base - 20}});
+      return;
+    }
+    T.swap(intro,{out:${MOTION.base - 20}});
   }
 
-  document.getElementById('beginBtn').onclick=begin;
+  function intro(){
+    clearTimers(); setPhase('intro'); textEl.className='';
+    var L=DATA.intro;
+    var h='<div class="ca"><h2 class="title line" id="mtitle" tabindex="-1">'+W.introTitle+'</h2>'+
+      '<p class="line sit lede">'+L[0]+'</p></div><div class="cb">';
+    for(var k=1;k<L.length;k++) h+='<p class="line sit">'+L[k]+'</p>';
+    h+='</div>'+nextBtn(W.introButton);
+    textEl.innerHTML=h; reveal(); paintStrip(); focusQuiet($('mtitle'));
+    later(${MOTION.base}+L.length*${MOTION.stagger}+${MOTION.slow},function(){
+      showNext(function(){ A.whoosh(); turnTo(function(){round(0);}); });
+    });
+    say(L.join(' '));
+  }
+
+  /* between rules the chamber stays put: only the words turn */
+  function turnTo(fn){
+    clearTimers(); skip=null; setPhase('turn');
+    turning=T.turn({keep:true, swap:function(){textEl.innerHTML='';}, done:function(){turning=null;fn();}});
+  }
+
+  function round(n){
+    clearTimers(); ri=n;
+    var r=DATA.rounds[n];
+    setPhase('choose',r.choices.length);
+    var h='<div class="ca">'+(r.lede?'<p class="line change">'+r.lede+'</p>':'')+
+      '<h2 class="title line" id="mtitle" tabindex="-1">'+r.title+'</h2>'+
+      '<p class="line sit lede">'+r.question+'</p></div>'+
+      '<div class="cb low"><div class="line choices" id="choices" role="group" aria-label="'+UI.choices+'"></div></div>';
+    textEl.innerHTML=h; reveal(); paintStrip();
+    var cw=$('choices');
+    r.choices.forEach(function(c,idx){
+      var b=document.createElement('button'); b.className='choice'; b.type='button';
+      b.innerHTML='<span class="dot" aria-hidden="true"></span><span class="lbl">'+c.label+'</span>'+
+        '<kbd class="key" aria-hidden="true">'+(idx+1)+'</kbd><span class="chev" aria-hidden="true">'+CHEV+'</span>';
+      b.addEventListener('pointerenter',function(){ if(phase==='choose')A.choiceHover(true,false);});
+      b.addEventListener('pointerleave',function(){ if(phase==='choose')A.choiceHover(false,false);});
+      b.addEventListener('focus',function(){ if(phase==='choose')A.choiceHover(true,false);});
+      b.addEventListener('blur',function(){ if(phase==='choose')A.choiceHover(false,false);});
+      b.onclick=function(){choose(c,idx,b,r);};
+      cw.appendChild(b);
+    });
+    focusQuiet($('mtitle'));
+    say(r.title+'. '+r.question);
+  }
+
+  /* After a rule: what you wrote, then its name as a card that arrives on its
+     own, then the five voices called up one at a time, then the way on. */
+  function hear(b,c){
+    var k=b.getAttribute('data-k'), idx=+b.getAttribute('data-i');
+    A.voice(idx,{});
+    Array.prototype.forEach.call(textEl.querySelectorAll('.tok'),function(t){ t.setAttribute('aria-pressed',t===b?'true':'false'); });
+    b.classList.add('heard');
+    var sp=$('speech');
+    T.recompose(sp,'<p class="sn">'+vname(k)+'</p><p class="sl">'+c.voices[k]+'</p>',{wash:false});
+    later(${MOTION.base},function(){ follow(sp); });
+  }
+
+  function choose(c,i,btn,r){
+    if(phase!=='choose')return;
+    clearTimers(); setPhase('voices');
+    picks.push({round:r.id,title:r.title,label:c.label,lean:c.lean,i:i}); savePicks();
+    A.choiceHover(false,false); A.voice(0,{});
+    paintStrip();
+    var cw=$('choices');
+    if(cw){ cw.classList.add('decided');
+      Array.prototype.forEach.call(cw.children,function(b){b.classList.add(b===btn?'chosen':'declined');b.setAttribute('aria-disabled','true');}); }
+    var last=ri===DATA.rounds.length-1;
+    var go=function(){ A.whoosh(); if(last) lift(); else turnTo(function(){round(ri+1);}); };
+    var rendered=false;
+    later(T.reduced?0:${MOTION.hold},function(){
+      T.swap(function(){
+        var L=DATA.leans[c.lean]||{};
+        textEl.innerHTML='<div class="ca"><p class="title line">'+r.title+'</p>'+
+          '<p class="did line" id="did" tabindex="-1">'+c.label+'</p>'+
+          '<aside class="fact rise" aria-label="'+esc(P.learnLead)+'"><p class="flead">'+P.learnLead+'</p>'+
+          '<p class="fterm">'+L.name+'</p>'+(L.who?'<p class="fwho">'+L.who+'</p>':'')+
+          '<p class="flearn">'+L.line+'</p></aside></div>'+
+          '<div class="cb">'+VROW+'</div>'+nextBtn(last?W.lastRoundButton:UI.next);
+        Array.prototype.forEach.call(textEl.querySelectorAll('.tok'),function(b){ b.onclick=function(){hear(b,c);}; });
+        T.recompose($('speech'),'');
+        T.revealLines(textEl,{selector:'.line',stagger:0,start:0});
+        T.revealLines(textEl,{selector:'.rise',stagger:${MOTION.stagger},start:T.reduced?0:${MOTION.base}});
+        focusQuiet($('did')); rendered=true;
+        showNext(go,false);
+        say(r.title+'. '+c.label+' '+P.learnLead+': '+L.name+'.');
+      });
+    });
+    skip=function(){ if(!rendered)return; clearTimers();
+      Array.prototype.forEach.call(textEl.querySelectorAll('.rise'),function(p){p.classList.add('show');}); };
+    room.onclick=function(e){if(e.target.closest&&e.target.closest('button,a'))return;if(skip)skip();};
+  }
+
+  /* the drawn life lit on the plate, the others gone */
+  function markLives(pos){
+    DATA.positions.forEach(function(p){var el=qs('#life-'+p.id);
+      if(el) el.classList.add(p.id===pos.id?'lit':'gone');});
+  }
+  /* the plate as the reveal leaves it, at once: for a run resumed at its end */
+  function settle(pos){
+    if(veilEl){ veilEl.classList.add('open');
+      Array.prototype.forEach.call(veilEl.querySelectorAll('.vpane'),function(p){ p.style.display='none'; }); }
+    markLives(pos);
+  }
+
+  function lift(){
+    clearTimers(); room.onclick=null; skip=null; setPhase('voices');
+    A.setMood('warm');                      // the veil parts, and so does the sound
+    var pos=DATA.positions[Math.floor(Math.random()*DATA.positions.length)];
+    var life=lifeUnder(picks,pos,DATA);
+    drawn={pos:pos,round:life.round}; savePicks();
+    picks.forEach(function(p){ WROTE[p.round]=p.i; });
+    paintStrip();
+
+    // The glass slides apart AND clarifies: it resolves, it is not removed.
+    // This is chapter two's one slow reveal, so it uses the whole of its time:
+    // an in-out curve, and the glass stays glass until the last fifth.
+    var panes=veilEl?veilEl.querySelectorAll('.vpane'):[];
+    var dur=T.reduced?1:${MOTION.veil}, EASE='cubic-bezier(.77,0,.175,1)';
+    if(veilEl) veilEl.classList.add('open');
+    Array.prototype.forEach.call(panes,function(p,k){
+      if(p.animate){
+        p.animate([{transform:'translateX(0)'},{transform:'translateX('+(k?104:-104)+'%)'}],
+          {duration:dur,easing:EASE,fill:'forwards'});
+        p.animate([{backdropFilter:'blur(18px) saturate(140%)',webkitBackdropFilter:'blur(18px) saturate(140%)',opacity:1},
+                   {backdropFilter:'blur(0px) saturate(100%)',webkitBackdropFilter:'blur(0px) saturate(100%)',opacity:1,offset:.8},
+                   {backdropFilter:'blur(0px) saturate(100%)',webkitBackdropFilter:'blur(0px) saturate(100%)',opacity:0}],
+          {duration:dur,easing:EASE,fill:'forwards'});
+      } else { p.style.display='none'; }
+    });
+    markLives(pos);
+
+    var rv=DATA.revealVoices[pos.id]||{};
+    T.swap(function(){
+      textEl.innerHTML='<div class="ca"><h2 class="title line" id="mtitle" tabindex="-1">'+W.revealTitle+'</h2>'+
+        '<p class="born" id="born">'+fmt(W.born,{label:pos.label})+'</p>'+
+        '<p class="fate" id="fate">'+life.fate+'</p></div>'+
+        '<div class="cb"><div class="voices" id="voices"></div></div>'+nextBtn(W.seeButton);
+      reveal(0); focusQuiet($('mtitle'));
+      var w=dur*0.7;
+      later(w,function(){$('born').classList.add('show');A.voice(2,{means:true});});
+      later(w+${MOTION.slow},function(){$('fate').classList.add('show');});
+      var t=voicesInto($('voices'),rv,w+${MOTION.slow}*2,{linger:true});
+      var go=function(){ A.whoosh(); setPhase('turn'); turning=T.turn({swap:ending,done:function(){turning=null;revealEnding();}}); };
+      later(t+160,function(){showNext(go);});
+      skip=function(){ clearTimers();
+        Array.prototype.forEach.call(textEl.querySelectorAll('.voice,.born,.fate'),function(p){p.classList.add('show');});
+        showNext(go,true); };
+      room.onclick=function(e){if(e.target.closest&&e.target.closest('button,a'))return;if(skip)skip();};
+    },{out:dur*0.3});
+    say(W.revealTitle+'. '+fmt(W.born,{label:pos.label})+' '+life.fate);
+  }
+
+  /* ---- the ending: the three rules are switches again. Each column is one
+     rule: its three choices, the lives it decides, and the name for the
+     choice now set. Switching rewrites only what that rule decides. ------- */
+  function paintLives(){
+    var pk=picksOf(SEL), n=0;
+    DATA.rounds.forEach(function(r,k){
+      Array.prototype.forEach.call(textEl.querySelectorAll('input[name="rule'+k+'"]'),function(inp){
+        var on=+inp.value===SEL[r.id]; inp.checked=on; inp.parentNode.classList.toggle('on',on); });
+      var L=DATA.leans[pk[k].lean]||{};
+      T.recompose($('ln'+k),'<p class="nm">'+L.name+'</p><p class="who">'+(L.who||'')+'</p><p class="nl">'+L.line+'</p>');
+      if(SEL[r.id]!==WROTE[r.id]) n++;
+    });
+    DATA.positions.forEach(function(p){ T.recompose($('lf-'+p.id),lifeUnder(pk,p,DATA).fate); });
+    T.recompose($('dpara'),lifeUnder(pk,drawn.pos,DATA).ending);
+    // while the rules are not the ones written, say so: the paragraph still says "You wrote"
+    $('walk').classList.toggle('on',n>0);
+    $('wtext').textContent=fmt(E.walking,{n:n});
+    // the address holds this ending: the rules written, the life drawn, and the rules on screen now
+    writeHash({rules:digits(WROTE),life:drawn.pos.id,'try':n?digits(SEL):null});
+  }
+  function setRule(k,i){
+    if(phase!=='end')return;
+    var r=DATA.rounds[k]; SEL[r.id]=i; paintLives(); A.whoosh();
+    // the lives this rule decides are not in a live region: read them out
+    var pk=picksOf(SEL), msg=[];
+    DATA.positions.forEach(function(p){ if(p.rule===r.id) msg.push(p.name+'. '+lifeUnder(pk,p,DATA).fate); });
+    say(msg.join(' '));
+  }
+  function goBack(){
+    if(phase!=='end')return;
+    var first=-1;
+    DATA.rounds.forEach(function(r,k){ if(first<0&&SEL[r.id]!==WROTE[r.id]) first=k; });
+    if(first<0)return;
+    for(var id in WROTE) SEL[id]=WROTE[id];
+    paintLives(); A.whoosh();
+    var inp=textEl.querySelector('input[name="rule'+first+'"]:checked'); if(inp) inp.focus({preventScroll:true});
+  }
+
+  function ending(){
+    clearTimers(); setPhase('end'); room.onclick=null; skip=null;
+    SEL={}; for(var id in WROTE) SEL[id]=WROTE[id];
+    // the plate as it was left: your life bracketed, the others empty
+    var s=qs('#sy-scene'), plate=s?s.outerHTML:'';
+    sceneEl.innerHTML=''; textEl.className='ending';
+    var h='<div class="end"><h2 class="end-title" id="etitle" tabindex="-1">'+E.title+'</h2>'+
+      '<section class="lives rise" aria-labelledby="llead"><div class="lives-head"><div class="lh">'+
+      '<h3 class="lives-lead" id="llead">'+E.livesLead+'</h3><p class="lives-hint">'+E.livesHint+'</p></div>'+
+      '<div class="walk" id="walk"><span class="wtext" id="wtext"></span>'+
+      '<button class="back" type="button" id="back">'+BACK+'<span>'+E.back+'</span></button></div></div>'+
+      '<div class="lgrid">';
+    DATA.rounds.forEach(function(r,k){
+      h+='<div class="lcol"><p class="lt">'+r.title+(r.id===drawn.round?'<span class="rg">'+E.governs+'</span>':'')+'</p>'+
+        '<fieldset class="opts"><legend class="vh">'+r.title+'</legend>';
+      r.choices.forEach(function(c,i){
+        var w=WROTE[r.id]===i;
+        h+='<label class="opt'+(w?' wrote':'')+'"><input type="radio" name="rule'+k+'" value="'+i+'"'+(w?' aria-describedby="wrote"':'')+'>'+
+          '<span class="dot" aria-hidden="true"></span><span class="ol">'+c.label+
+          (w?' <span class="ow" aria-hidden="true">'+E.wrote+'</span>':'')+'</span></label>';
+      });
+      h+='</fieldset><ul class="llives">';
+      DATA.positions.forEach(function(p){
+        if(p.rule!==r.id)return;
+        var d=p.id===drawn.pos.id;
+        h+='<li class="life'+(d?' drawn':'')+'"><p class="ln">'+p.name+(d?'<span class="ld">'+E.drawn+'</span>':'')+'</p>'+
+          '<p class="lf" id="lf-'+p.id+'"></p></li>';
+      });
+      h+='</ul><p class="nlead-m">'+E.namesLead+'</p><div class="lname" id="ln'+k+'"></div></div>';
+    });
+    h+='<p class="nlead">'+E.namesLead+'</p></div><p class="vh" id="wrote">'+E.wrote+'</p></section>'+
+      '<div class="jbench rise"><figure class="jcard"><div class="face"><div class="plate" aria-hidden="true">'+plate+'</div>'+
+      '<figcaption class="cap"><span class="rt">'+drawn.pos.name+'</span><span class="rc">'+fmt(W.born,{label:drawn.pos.label})+'</span>'+
+      '<span class="rterm">'+E.drawn+'</span></figcaption></div></figure>'+
+      '<div class="r-paras" aria-live="polite"><p class="endline" id="dpara"></p><p class="endline quiet">'+DATA.ending.close+'</p></div></div>'+
+      '<div class="end-grid"><div class="ca"><p class="clead">'+E.councilLead+'</p></div><div class="cb"><div class="council">';
+    ORDER.forEach(function(k){h+='<div class="cvoice"><div class="clabel">'+vname(k)+'</div><div class="cline">'+V.close[k]+'</div></div>';});
+    h+='</div></div></div>'+
+      '<div class="end-grid"><div class="ca"><p class="endline">'+E.final[0]+'</p><p class="endline quiet">'+E.final[1]+'</p></div>'+
+      '<div class="cb low"><div class="navrow"><a class="advance show" href="./">'+E.home+' '+CHEV+'</a>'+
+      '<button class="advance quiet show" type="button" id="again">'+E.again+'</button></div></div></div>'+
+      ENDCOLOPHON+'</div>';
+    textEl.innerHTML=h;
+    Array.prototype.forEach.call(textEl.querySelectorAll('.opts input'),function(inp){
+      var k=+inp.name.slice(4);
+      inp.addEventListener('change',function(){ if(inp.checked) setRule(k,+inp.value); });
+    });
+    $('back').onclick=goBack;
+    $('again').onclick=function(){ PROG.clear(); writeHash({}); location.reload(); };
+    paintLives(); paintStrip();
+    say(E.title+'. '+$('dpara').textContent);
+  }
+
+  function revealEnding(){
+    if(A.ending) A.ending();
+    T.revealLines(textEl,{selector:'.endline,.rise,.clead,.cvoice',stagger:70,start:T.reduced?0:200});
+    focusQuiet($('etitle'));
+    ORDER.forEach(function(k,idx){later(600+idx*${MOTION.voice},function(){A.voice(idx,{ending:true});});});
+  }
+
   soundEl.onclick=function(){A.toggleMute();
     soundEl.setAttribute('aria-pressed',A.muted?'false':'true');
-    soundEl.querySelector('.slabel').textContent=A.muted?'Sound off':'Sound on';};
+    soundEl.querySelector('.slabel').textContent=A.muted?soundEl.getAttribute('data-off'):soundEl.getAttribute('data-on');};
 
+  /* Enter and Space are left alone whenever a control has focus, so the
+     chapter links, the sound toggle and the rule switches still do what they say. */
   document.addEventListener('keydown',function(e){
     if(e.metaKey||e.ctrlKey||e.altKey)return;
-    var k=e.key;
-    if(!started){ if(k==='Enter'||k===' '){e.preventDefault();begin();} return; }
-    if(k==='m'||k==='M'){e.preventDefault();soundEl.click();return;}
-    if(phase==='choose'){
-      var cs=document.querySelectorAll('.choice');
-      var n=parseInt(k,10);
-      if(n>=1&&n<=cs.length){e.preventDefault();cs[n-1].click();}
-    } else if(phase==='voices'){
-      if(k==='Escape'){e.preventDefault();if(skip)skip();}
-      else if(k==='ArrowRight'){var nx=document.getElementById('next');
-        if(nx&&nx.classList.contains('show')){e.preventDefault();nx.click();}}
+    var k=e.key, onCtl=!!(e.target&&e.target.closest&&e.target.closest('a,button,input'));
+    if(k==='m'||k==='M'){ if(e.target&&e.target.closest&&e.target.closest('input'))return; e.preventDefault();soundEl.click();return;}
+    if(phase==='begin'){ if((k==='Enter'||k===' ')&&!onCtl){e.preventDefault();begin();} return; }
+    if(phase==='turn'){
+      if(k==='ArrowRight'||k==='Escape'||((k==='Enter'||k===' ')&&!onCtl)){ e.preventDefault(); if(turning)turning.hurry(); }
+      return;
     }
+    if(phase==='choose'){
+      var cs=document.querySelectorAll('.choice'), n=parseInt(k,10);
+      if(n>=1&&n<=cs.length){e.preventDefault();cs[n-1].click();}
+    } else if(phase==='voices'||phase==='intro'){
+      var w=$('next');
+      if(k==='Escape'){ e.preventDefault(); if(skip)skip(); }
+      else if(k==='ArrowRight'){ e.preventDefault(); if(w&&w.classList.contains('show'))w.click(); else if(skip)skip(); }
+    } else if(phase==='end'&&k==='Escape'){ goBack(); }
+  });
+  stage.addEventListener('click',function(e){
+    if(phase!=='turn'||!turning)return;
+    if(e.target.closest&&e.target.closest('a,button'))return;
+    turning.hurry();
   });
 
-  (function(){var s='';for(var k=0;k<DATA.rounds.length;k++)s+='<i></i>';ticksEl.innerHTML=s;paintTicks();})();
-  requestAnimationFrame(function(){document.querySelector('.bi').classList.add('in');});
+  cover();
 })();
 `;
 
 const BODY = `
-<div id="stage">
-  <div class="rail top">
-    <span class="wordmark">Switchyard</span>
-    <button id="sound" type="button" aria-pressed="true" aria-label="Toggle sound">
-      <span class="on">${icon("speakerOn")}</span><span class="off">${icon("speakerOff")}</span>
-      <span class="slabel">Sound on</span>
-    </button>
+<div id="stage" data-phase="begin">
+  <div class="frame">
+    ${railTop(2)}
+    <main id="room" tabindex="-1">
+      <h1 class="vh">${TWO.begin.title}</h1>
+      <div id="lede" hidden></div>
+      <div id="scene"></div>
+      <div id="text"></div>
+    </main>
+    <div id="card" aria-hidden="true"><p class="card-n"></p><p class="card-t"></p></div>
+    ${railBottom(TWO.progressLabel, `<span class="ystrip">${yard({ n: DATA.rounds.length })}</span>`)}
   </div>
-
-  <div id="room">
-    <div id="scene"></div>
-    <div id="text"></div>
-  </div>
-
-  <div class="rail bot">
-    <div id="progress" role="group" aria-label="Progress through three rules">
-      <span class="n" id="stepn">1 / 3</span>
-      <span class="ticks" id="ticks"></span>
-    </div>
-    <span></span>
-  </div>
-
   <p class="vh" id="live" aria-live="polite" role="status"></p>
-
-  <div id="begin">
-    <div class="bi">
-      <h1 class="b-title">The veil of ignorance</h1>
-      <p class="b-sub">Write the rules of a society. Then find out which life you drew.</p>
-      <button class="advance show" type="button" id="beginBtn">Begin</button>
-      <p class="b-meta">Three rules · about five minutes · sound recommended</p>
-    </div>
-  </div>
 </div>`;
 
 /* The chamber, the glass, and the two states a life can be in. */
 const PAGE_CSS = `
-#scene{position:relative}
 #sy-scene .horizon{stroke:${C.rule};stroke-width:1;vector-effect:non-scaling-stroke}
 #sy-scene .edge{fill:none;stroke:${C.ink3};stroke-width:1.5;vector-effect:non-scaling-stroke}
 #sy-scene .tick{stroke:${C.rule};stroke-width:1;vector-effect:non-scaling-stroke}
@@ -313,36 +596,75 @@ const PAGE_CSS = `
 
 /* the bracket only closes around the life you actually drew */
 #sy-scene .brk{fill:none;stroke:${C.signal};stroke-width:1.5;
-  vector-effect:non-scaling-stroke;opacity:0;transition:opacity var(--d-3) var(--e-out)}
+  vector-effect:non-scaling-stroke;opacity:0;transition:opacity var(--d-3) var(--e-out) 300ms}
 #sy-scene .life.lit .brk{opacity:1}
 
 /* the same grammar chapter one uses for a struck party: present, empty */
-#sy-scene .life.gone .fig{fill:none;stroke:${C.ink4};stroke-width:1}
+#sy-scene .life.gone .fig{fill:none;stroke:${C.ink4};stroke-width:1;vector-effect:non-scaling-stroke}
 
-/* the veil: real frosted glass, and the only backdrop-filter in the project */
-#veil{position:absolute;inset:0;display:flex;pointer-events:none;overflow:hidden}
-.vpane{flex:1;background:rgba(251,251,253,.55);
-  -webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)}
-.vpane:first-child{border-right:1px solid rgba(255,255,255,.85)}
-@supports not (backdrop-filter:blur(1px)){.vpane{background:rgba(251,251,253,.93)}}
+/* the veil: real frosted glass, and the only backdrop-filter in the project.
+   It sits on the plate like a pane on a drawing — a radius, a hairline edge,
+   a seam where the two halves meet — so it reads as an object in the room. */
+#veil{position:absolute;inset:0;display:flex;pointer-events:none;overflow:hidden;border-radius:var(--r-l)}
+/* the glass's edge: drawn above the panes (an inset shadow on #veil itself
+   would sit under them and be blurred away), and gone with the glass, so no
+   empty frame is left around the plate once the veil has lifted */
+#veil::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08);transition:opacity var(--d-3) var(--e-out)}
+#veil.open::after{opacity:0}
+.vpane{flex:1;background:rgba(251,251,253,.5);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+  transition:transform 700ms var(--e-enter)}
+.vpane:first-child{box-shadow:inset -.5px 0 0 rgba(0,0,0,.08)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.vpane{background:rgba(251,251,253,.93)}}
+@media (prefers-reduced-transparency:reduce){.vpane{background:rgba(251,251,253,.96);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* Reaching for Begin: the panes part by a finger's width and a bracket moves
+   from life to life behind the glass. Which one is yours is still not shown. */
+#stage[data-reach] .vpane:first-child{transform:translateX(-3%)}
+#stage[data-reach] .vpane:last-child{transform:translateX(3%)}
+#vpick{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;
+  transition:transform 320ms var(--e-out),opacity var(--d-2) var(--e-out)}
+#vpick.on{opacity:1}
+#vpick::before,#vpick::after{content:"";position:absolute;top:0;bottom:0;width:12px;border:1.5px solid ${C.signal}}
+#vpick::before{left:0;border-right:0}
+#vpick::after{right:0;border-left:0}
+
+
+/* the rail: the three rules as three junctions of the same yard, drawn in
+   ink, because nothing on this line is a hazard */
+#progress .ystrip{flex-basis:8.1rem;max-width:8.1rem}
+#progress .ystrip .yr{stroke:var(--ink)}
+#progress .ystrip .ytro{display:none}
 
 .born{font:400 var(--t-lead)/1.3 var(--serif);letter-spacing:var(--tr-lead);
-  color:var(--ink);margin-bottom:var(--s2)}
-.fate{font:400 var(--t-body)/1.55 var(--serif);letter-spacing:var(--tr-body);
-  color:var(--ink-2);margin-bottom:var(--s5)}
+  color:var(--ink);margin-bottom:var(--s3);text-wrap:balance}
+.fate{font:400 var(--t-body)/1.5 var(--serif);letter-spacing:var(--tr-body);
+  color:var(--ink-2);text-wrap:pretty}
 `;
 
 const html = shell({
-  title: "Switchyard — the veil of ignorance",
-  description: "Write the rules of a society without knowing which life you will be handed.",
+  title: TWO.pageTitle,
+  description: TWO.pageDescription,
+  path: SITE.chapters[1].path,
   css: PAGE_CSS,
   body: BODY,
   scripts: [
     `const C=${JSON.stringify(C)};`,
     AUDIO,
     TRANS,
+    STORYJS,
+    PROGRESSJS,
     `const VEIL_SVG=${JSON.stringify(CHAMBER)};`,
+    `const VEIL=${JSON.stringify(VEIL)};`,
+    `const PICK=${JSON.stringify(PICK)};`,
     `const DATA=${JSON.stringify(DATA)};`,
+    `const COPY=${JSON.stringify(COPY)};`,
+    `const UI=${JSON.stringify(UI)};`,
+    `const LEDE=${JSON.stringify(LEDE)};`,
+    `const BEGIN=${JSON.stringify(BEGIN)};`,
+    `const VROW=${JSON.stringify(VROW)};`,
+    `const ENDCOLOPHON=${JSON.stringify(endColophon())};`,
     APP,
   ],
 });

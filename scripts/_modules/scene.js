@@ -1,371 +1,1177 @@
 /* ============================================================================
-   SCENE — the dilemma as a technical drawing.
+   SCENE — each moment as a technical drawing you could build.
 
-   Every dilemma is one wide elevation on white: hairline track, the library's own
-   person glyph where the people are, and one coloured body that is going to
-   arrive. No sky, no god-rays, no vignette, no weather, no shimmer. A drawing
-   does not have a mood; it has a geometry, and the geometry is the argument.
+   THE PROJECTION. An axonometric, not a perspective and not a flat elevation.
+   The old plate was an elevation with a perspective track, and the track was the
+   one thing nobody could read: a junction seen end-on is two converging lines.
+   The argument of every one of these moments is a topology — which line goes
+   where, what is above what, who stands where the wheels arrive — and a plan
+   seen from 30° above is the drawing that shows topology and volume at once.
+   The camera turns only 16° off the long axis, so the line still runs left to
+   right across the plate the way the 1967 diagram did. Every scene shares the
+   camera, and on the wide plate the scale: a person is the same size in all six.
 
-   Three ideas carry the whole thing:
+   Orthographic on purpose. Perspective would make the far end of the line small
+   and the near end large; that is the camera telling you what matters. Here a
+   person forty metres away is drawn exactly as large as one at your feet.
 
-     1. THE TRAIL. A copy of the approach path is drawn in --signal and fills in
-        underneath the trolley as it closes. At the moment of choice the sheet
-        literally shows how much line is left. This replaces the descent + the
-        heartbeat + the god-rays + the bloom with one diagram gesture.
+   WHAT CARRIES OVER from the white room, unchanged in meaning:
+     · ink greys for everything, and one signal colour that belongs only to the
+       hazard: the thing that will arrive, or in the ward the means that waits;
+     · death is drawn, never faded: the figure's fill drops out and leaves its
+       outline, present and empty and exactly where it stood, and one line is
+       struck through the group's footing;
+     · the bracket: in a means dilemma the one is drawn inside a drafting
+       bracket — this body is a component of the mechanism;
+     · the count, set beside each party in the interface face.
 
-     2. THE BRACKET. Means-dilemmas draw the victim inside a hairline bracket —
-        the drafting convention for "this element is a component of the
-        assembly." That is the doctrine of double effect, which is the one thing
-        this project is actually about, drawn rather than narrated.
+   WHAT IS NEW, per moment:
+     switch      a ground-frame lever on the near side, tied to the points by a
+                 throw rod; the spur leaves behind the main line. You stand at the
+                 lever; it throws when you act.
+     footbridge  a steel footbridge over the line, cut with a break line where
+                 it runs toward you; the heavy man leans on the rail above the
+                 track, you beside him. When you act he lies across the line at
+                 the foot of the bridge, in front of the wheels.
+     loop        the side line leaves at the points and comes back onto the main
+                 line just before the five. A phantom line — the drafting
+                 convention for the path a part would take — shows where it goes
+                 if nothing stops it: round, and on into them. Here the loop
+                 swings toward you and the lever stands behind the line, so the
+                 man on the loop is always in front of the tram: wherever it
+                 stops, he can be seen.
+     ward        a ward in cutaway: five beds and five monitors along the back
+                 wall, a stranger asleep in a chair in the corridor. Nothing
+                 moves: the signal colour is the instrument cart waiting at the
+                 door. When the five die, the monitors go flat.
+     beloved     the switch again, but the one is not a worker: no hard hat, a
+                 long coat, an arm raised — the only person in the drawing who is
+                 looking at you.
+     passenger   a road, five people on the crossing, a pillar in the median.
+                 The car is the hazard and you are in it, at the wheel. Traffic
+                 keeps left: the car runs in the far lane with the median on its
+                 right, and you sit on the right, so when it cuts right your
+                 side of it is the side that meets the pillar.
 
-     3. THE STRIKE. Death is not a fade and not a blur. The glyph's fill drops
-        out and leaves an outline — present, empty, still exactly where it was —
-        and one line is drawn through the group's baseline. Fading them out on
-        white would let them dissolve into the paper, which is the
-        aestheticization all over again.
+   CONTRACT WITH THE ORCHESTRATOR (load-bearing; play.ts reads these):
+     buildScene(id, mood, counts, aspect?)  aspect is the width/height of the
+                    box the drawing goes into. Without it the drawing frames
+                    itself to #scene, which is wrong for any other box (the
+                    ending's plates): pass it whenever the box is not #scene.
+     #sy-scene      data-approach  far -> decision point, played while you decide
+                    data-stay      decision point -> the many
+                    data-act       decision point -> the one
+                    data-tscale    "from to" scale; 1 1 here — an orthographic
+                                   drawing has no near and far
+     #sy-trolley    the moving hazard, drawn about its own (0,0) contact point;
+                    moved by CSS offset-path along the paths above
+     #sy-trail      the covered line, pathLength=1
+     data-still     set when the three paths are one point (the ward): there
+                    is no line to cover, so the trail and the aim are not drawn
+     #sy-world      the group play.ts may append into
+     #sy-many, #sy-few, .call text   the parties and their counts
+   and the states it sets: .dead-many / .dead-few on #sy-scene, data-aim on
+   #sy-scene, and data-phase on #stage. The mechanism moves at the moment you
+   choose ([data-phase=voices][data-aim=act]) and stays moved once the outcome
+   lands (.dead-few), so the lever is thrown before the wheels take the spur.
+     data-thrown="1" on #sy-scene throws it in any phase, with or without an
+                    outcome class: the lever over, the man off the bridge, the
+                    wheel turned. Remove it and the mechanism follows the
+                    phase and the outcome class again. The ward has no
+                    mechanism to throw; its act reads only from .dead-few.
+   The endpoint of `approach` equals the start of `stay` and `act` exactly — the
+   same rounded string — or the hazard visibly jumps at the moment of decision.
 
-   CONTRACT WITH THE ORCHESTRATOR (unchanged, and load-bearing):
-     GEO.approach — far -> junction. Played while you decide.
-     GEO.stay     — junction -> the many.
-     GEO.act      — junction -> the one.
-     GEO.tscale   — "farScale nearScale"
-   Emitted as data-* on #sy-scene and consumed as CSS Motion Path values. The
-   endpoint of `approach` must equal the start of `stay` and `act`, or the
-   trolley visibly jumps at the moment of decision.
+   FRAMING. The drawing fills whatever box #scene is. Each moment declares a
+   stage (about 18 × 6.6 m of screen) that must always be visible: every party
+   and its count, clear of the edge fade, and at least the front of the parked
+   hazard. The viewBox is that stage widened or deepened to the plate's own
+   aspect, so a wide plate (3.2:1) is bound by the stage's height and shows more
+   line running off into the margins, and a tall one (16:10, 4:3) is bound by
+   its width and shows more ground and paper above and below.
    ============================================================================ */
-function buildScene(id, mood, counts){
+function buildScene(id, mood, counts, aspect){
   counts = counts || {};
-  var MEANS = (mood === 'cool');   // the victim's body is the mechanism
-  var N     = (counts.many != null ? counts.many : 5);
+  var MEANS = (mood === 'cool');            // the victim's body is the mechanism
+  var N = Math.max(1, Math.min(7, counts.many != null ? +counts.many : 5));
+  buildScene.n = (buildScene.n || 0) + 1;
+  var UID = 'sy' + buildScene.n;            // url(#…) ids must be unique: the
+                                            // ending draws all six at once
 
-  /* Palette. Injected by the builder as C so CSS, this file, and the library's
+  /* Palette. Injected by the builder as C so CSS, this file and the library's
      editorial renderer all read the same values; the fallback keeps the module
      runnable on its own. */
-  var K = (typeof C !== 'undefined') ? C : {
-    ink:'#1D1D1F', ink2:'#6E6E73', ink3:'#86868B', ink4:'#AEAEB2',
-    paper:'#FFFFFF', rule:'#D2D2D7', signal:'#D85A30', signalInk:'#993C1D'
+  var K0 = (typeof C !== 'undefined') ? C : {};
+  var K = {
+    ink: K0.ink || '#1D1D1F', ink2: K0.ink2 || '#6E6E73', ink3: K0.ink3 || '#86868B',
+    ink4: K0.ink4 || '#AEAEB2', paper: K0.paper || '#FFFFFF', paper3: K0.paper3 || '#F5F5F7',
+    rule: K0.rule || '#D2D2D7', ruleSoft: K0.ruleSoft || '#E8E8ED',
+    signal: K0.signal || '#D85A30', signalInk: K0.signalInk || '#993C1D'
   };
 
-  var GEO  = { approach:'', stay:'', act:'', tscale:'0.34 1.0' };
-  var VIEW = '0 400 1280 400';     // one band, shared by every scene, so the
-                                   // plate never resizes between dilemmas
+  /* =====================================================================
+     CAMERA
+     ===================================================================== */
+  var DEG = Math.PI / 180;
+  var AZ = 16 * DEG, EL = 30 * DEG;
+  var CA = Math.cos(AZ), SA = Math.sin(AZ), SE = Math.sin(EL), CE = Math.cos(EL);
+  var VX = SA * CE, VY = CA * CE, VZ = SE;  // unit vector toward the viewer
+  var U = 54;                               // drawing units per metre. Chosen so
+                                            // one unit is still ~0.8px on the
+                                            // desktop plate, as it was before:
+                                            // play.ts styles #sy-aim in units.
+  var STW = 19, STH = 7.4;                  // the stage, in metres of screen
 
-  /* Shared geometry — coordinates unchanged from the original composition. */
-  var JX = 640, JY = 600;          // junction
-  var MANYX = 640, MANYY = 706;    // the many
-  var FEWX  = 960, FEWY  = 662;    // the one
-  var HORIZON = 470;
+  function q(v){ return Math.round(v * 10) / 10; }
+  function q3(v){ return Math.round(v * 1000) / 1000; }
+  function P(x, y, z){ return [(x * CA - y * SA) * U, ((x * SA + y * CA) * SE - (z || 0) * CE) * U]; }
+  function dep(x, y, z){ return x * VX + y * VY + (z || 0) * VZ; }
+  function D(pts, open){
+    var s = '';
+    for (var i = 0; i < pts.length; i++) s += (i ? 'L' : 'M') + q(pts[i][0]) + ' ' + q(pts[i][1]);
+    return open ? s : s + 'Z';
+  }
+  function pa(d, c){ return '<path' + (c ? ' class="' + c + '"' : '') + ' d="' + d + '"/>'; }
+  function poly(pts, c){ return pa(D(pts), c); }
+  function wline(pts3, c){
+    return pa(D(pts3.map(function(p){ return P(p[0], p[1], p[2]); }), true), c);
+  }
+  function dots(pts3){
+    var s = '';
+    pts3.forEach(function(p){ var a = P(p[0], p[1], p[2]); s += 'M' + q(a[0]) + ' ' + q(a[1]) + 'h0'; });
+    return s;
+  }
+
+  /* deterministic per scene, so a moment is drawn the same way every time */
+  var seed = 7;
+  for (var si = 0; si < String(id).length; si++) seed = (seed * 31 + String(id).charCodeAt(si)) | 0;
+  function rnd(){
+    seed = (seed + 0x6D2B79F5) | 0;
+    var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
 
   /* =====================================================================
-     VOCABULARY
+     SOLIDS. Filled in paper tones and painted back to front, so the nearer
+     part hides the farther one. No see-through edges.
      ===================================================================== */
-
-  /* A person. This is `person()` from src/render/editorial.ts:17 — the glyph
-     the library already draws — so the renderer and the experience finally
-     agree. Head plus rounded shoulders, baseline-anchored, no face.
-     `profile` offsets the head and drops one shoulder: that is how "he never
-     turns around" gets into the drawing instead of only into the prose. */
-  function person(x, baseline, s, profile){
-    s = s || 1;
-    var hx = profile ? profile * 1.6 : 0;
-    return '<g class="fig" transform="translate('+x.toFixed(1)+','+baseline.toFixed(1)+') scale('+s.toFixed(3)+')">'+
-      '<circle cx="'+hx+'" cy="-26" r="5"/>'+
-      '<path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/>'+
-    '</g>';
+  function box(x0, y0, z0, x1, y1, z1, c){
+    return '<g class="' + (c || 'bx') + '">' +
+      poly([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], 'fy') +
+      poly([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], 'fx') +
+      poly([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], 'tp') + '</g>';
   }
-
-  /* The many. Evenly measured — a crowd in a thought experiment is a count, and
-     the drawing must not let five feel like a mob. The ±2% height jitter is
-     deterministic per index: presence at the hand-drawn scale, without faces. */
-  function group(cx, cy, s, n){
-    var g = '', e = extent(cx, s, n);
-    for (var i = 0; i < n; i++){
-      var x = e.left + i*e.gap;
-      var d = Math.abs(i - (n-1)/2) / Math.max(1, (n-1)/2);
-      var j = 1 + ((i * 37) % 5 - 2) * 0.01;            // -2%..+2%, stable
-      g += person(x, cy + d*8, s * j * (1 - d*0.05));
+  /* a box turned in plan: long axis u, half-length hl, half-width hw */
+  function obox(cx, cy, ux, uy, hl, hw, z0, z1, c){
+    var vx = -uy, vy = ux, k = [[-1, -1], [1, -1], [1, 1], [-1, 1]], p = [], s = '', i;
+    for (i = 0; i < 4; i++) p.push([cx + ux * hl * k[i][0] + vx * hw * k[i][1], cy + uy * hl * k[i][0] + vy * hw * k[i][1]]);
+    for (i = 0; i < 4; i++){
+      var a = p[i], b = p[(i + 1) % 4], nx = b[1] - a[1], ny = a[0] - b[0], L = Math.sqrt(nx * nx + ny * ny) || 1;
+      if ((nx * VX + ny * VY) / L > 0.001)
+        s += poly([P(a[0], a[1], z0), P(b[0], b[1], z0), P(b[0], b[1], z1), P(a[0], a[1], z1)], (ny / L) > 0.6 ? 'fy' : 'fx');
     }
-    return g;
+    s += poly(p.map(function(a){ return P(a[0], a[1], z1); }), 'tp');
+    return '<g class="' + (c || 'bx') + '">' + s + '</g>';
   }
-
-  /* One source of truth for how wide a group actually is, so the strike and
-     the callout land on the people rather than near them. */
-  function extent(cx, s, n){
-    var gap = 62 * s, span = (n - 1) * gap;
-    return { gap:gap, left:cx - span/2, right:cx + span/2 };
-  }
-
-  /* The strike. pathLength=1 so one CSS rule drives every length. */
-  function strike(x1, x2, y){
-    return '<line class="strike" x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'" pathLength="1"/>';
-  }
-
-  /* The means bracket. Drafting notation: this body is part of the mechanism. */
-  function bracket(cx, baseline, w, h){
-    var l = cx - w/2, r = cx + w/2, t = baseline - h, a = 9;
-    return '<g class="brk">'+
-      '<path d="M'+(l+a)+' '+t+' H'+l+' V'+baseline+' H'+(l+a)+'"/>'+
-      '<path d="M'+(r-a)+' '+t+' H'+r+' V'+baseline+' H'+(r-a)+'"/>'+
-    '</g>';
-  }
-
-  /* A dimension callout — leader line and a count. This is what makes it a
-     drawing rather than a picture, and it puts the arithmetic in front of you
-     at the moment you would rather not look at it. */
-  /* Sizes are in viewBox units, and the band is 400 units presented at roughly
-     160px — so everything here renders at about 0.4×. A 13-unit numeral would
-     arrive as 5px. Strokes are exempt via non-scaling-stroke; text is not. */
-  function callout(x, y, text){
-    return '<g class="call"><line x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+(y-30)+'"/>'+
-      '<text x="'+x+'" y="'+(y-44)+'" text-anchor="middle">'+text+'</text></g>';
-  }
-
-  /* The many are counted from the side: a numeral above them would sit exactly
-     where the trolley comes to rest at the junction. */
-  function calloutSide(x, y, text){
-    return '<g class="call"><line x1="'+x+'" y1="'+y+'" x2="'+(x+30)+'" y2="'+y+'"/>'+
-      '<text x="'+(x-12)+'" y="'+(y+11)+'" text-anchor="end">'+text+'</text></g>';
-  }
-
-  /* The track. Two hairlines in perspective, ties as ticks. */
-  function railPlane(){
-    var ties = '';
-    for (var i = 0; i < 20; i++){
-      var t = i/19, y = HORIZON + 10 + t*t*300, w = 26 + t*300, x = 640 - w/2;
-      ties += '<line class="tie" x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(x+w).toFixed(1)+'" y2="'+y.toFixed(1)+'"/>';
+  /* a convex profile in (x,z), extruded along y from y0 to y1 */
+  function prismY(prof, y0, y1, c){
+    var s = '', n = prof.length, cx = 0, cz = 0, i;
+    for (i = 0; i < n; i++){ cx += prof[i][0] / n; cz += prof[i][1] / n; }
+    for (i = 0; i < n; i++){
+      var a = prof[i], b = prof[(i + 1) % n], nx = b[1] - a[1], nz = a[0] - b[0];
+      if (nx * ((a[0] + b[0]) / 2 - cx) + nz * ((a[1] + b[1]) / 2 - cz) < 0){ nx = -nx; nz = -nz; }
+      var L = Math.sqrt(nx * nx + nz * nz) || 1; nx /= L; nz /= L;
+      if (nx * VX + nz * VZ > 0.001)
+        s += poly([P(a[0], y0, a[1]), P(b[0], y0, b[1]), P(b[0], y1, b[1]), P(a[0], y1, a[1])], nz > 0.55 ? 'tp' : 'fx');
     }
-    return '<line class="horizon" x1="0" y1="'+HORIZON+'" x2="1280" y2="'+HORIZON+'"/>'+
-      ties +
-      '<path class="rail" d="M632 '+(HORIZON+6)+' L626 600 L618 780"/>'+
-      '<path class="rail" d="M648 '+(HORIZON+6)+' L654 600 L662 780"/>';
+    s += poly(prof.map(function(p){ return P(p[0], y1, p[1]); }), 'fy');
+    return '<g class="' + (c || 'bx') + '">' + s + '</g>';
+  }
+  /* a vertical cylinder */
+  function cyl(cx, cy, r, z0, z1, c, ns){
+    ns = ns || 14;
+    var a0 = Math.atan2(-SA, CA), s = [], t = [], i, a;
+    for (i = 0; i <= ns; i++){ a = a0 + Math.PI * i / ns; s.push(P(cx + r * Math.cos(a), cy + r * Math.sin(a), z0)); }
+    for (i = ns; i >= 0; i--){ a = a0 + Math.PI * i / ns; s.push(P(cx + r * Math.cos(a), cy + r * Math.sin(a), z1)); }
+    for (i = 0; i < 2 * ns; i++){ a = a0 + Math.PI * i / ns; t.push(P(cx + r * Math.cos(a), cy + r * Math.sin(a), z1)); }
+    return '<g class="' + (c || 'bx') + '">' + poly(s, 'fy') + poly(t, 'tp') + '</g>';
+  }
+  function ringOn(cx, cy, z, rx, ry, c, ns){
+    ns = ns || 22; var p = [];
+    for (var i = 0; i < ns; i++){ var a = i / ns * 2 * Math.PI; p.push(P(cx + rx * Math.cos(a), cy + ry * Math.sin(a), z)); }
+    return poly(p, c);
+  }
+  /* discs standing in the x–z plane (wheels seen side-on) and y–z plane */
+  function discXZ(cx, y, cz, r, c){
+    var p = []; for (var i = 0; i < 22; i++){ var a = i / 22 * 2 * Math.PI; p.push(P(cx + r * Math.cos(a), y, cz + r * Math.sin(a))); }
+    return poly(p, c);
+  }
+  /* a wheel standing in the x–z plane, steered th radians about the upright */
+  function discSteer(cx, y, cz, r, th, c){
+    var p = [], ct = Math.cos(th), st = Math.sin(th);
+    for (var i = 0; i < 22; i++){ var a = i / 22 * 2 * Math.PI; p.push(P(cx + r * Math.cos(a) * ct, y + r * Math.cos(a) * st, cz + r * Math.sin(a))); }
+    return poly(p, c);
+  }
+  function discYZ(x, cy, cz, r, c){
+    var p = []; for (var i = 0; i < 22; i++){ var a = i / 22 * 2 * Math.PI; p.push(P(x, cy + r * Math.cos(a), cz + r * Math.sin(a))); }
+    return poly(p, c);
+  }
+  /* local drawing planes: (u,v) in metres with v pointing down */
+  function mXZ(x, y, z){ var o = P(x, y, z); return 'matrix(' + q3(CA * U) + ' ' + q3(SA * SE * U) + ' 0 ' + q3(CE * U) + ' ' + q(o[0]) + ' ' + q(o[1]) + ')'; }
+
+  /* =====================================================================
+     PEOPLE. The library's rule holds — head and shoulders, never a face — but
+     a person is now a figure with a posture, built from capsules in a local
+     frame 100 units tall and set upright in the drawing. Every figure is
+     painted twice: an outer pass a hair larger and an inner pass on top. Alive,
+     both are ink and read as one silhouette; dead, the outer turns grey and the
+     inner turns paper, and what is left is the outline of the whole figure —
+     empty, and exactly where it stood.
+     ===================================================================== */
+  var FS = 1.78 * CE * U / 100;             // local unit -> drawing units
+  function up(a){ return [Math.sin(a * DEG), -Math.cos(a * DEG)]; }
+  function dn(a){ return [Math.sin(a * DEG), Math.cos(a * DEG)]; }
+  function mv(p, v, l){ return [p[0] + v[0] * l, p[1] + v[1] * l]; }
+  function qp(p){ return q(p[0]) + ' ' + q(p[1]); }
+  function cap(a, b, ra, rb){
+    var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy) || 1e-6, nx = -dy / l, ny = dx / l;
+    return 'M' + qp([a[0] + nx * ra, a[1] + ny * ra]) + 'L' + qp([b[0] + nx * rb, b[1] + ny * rb]) +
+      'A' + q(rb) + ' ' + q(rb) + ' 0 0 0 ' + qp([b[0] - nx * rb, b[1] - ny * rb]) +
+      'L' + qp([a[0] - nx * ra, a[1] - ny * ra]) +
+      'A' + q(ra) + ' ' + q(ra) + ' 0 0 0 ' + qp([a[0] + nx * ra, a[1] + ny * ra]) + 'Z';
+  }
+  function circ(c, r){
+    return 'M' + qp([c[0] - r, c[1]]) + 'A' + q(r) + ' ' + q(r) + ' 0 1 0 ' + qp([c[0] + r, c[1]]) +
+      'A' + q(r) + ' ' + q(r) + ' 0 1 0 ' + qp([c[0] - r, c[1]]) + 'Z';
+  }
+  function ik(S, T, l1, l2, bend){
+    var dx = T[0] - S[0], dy = T[1] - S[1], d = Math.sqrt(dx * dx + dy * dy);
+    d = Math.max(0.5, Math.min(d, l1 + l2 - 0.2));
+    var a = Math.atan2(dy, dx), A = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))));
+    var e = [S[0] + l1 * Math.cos(a + bend * A), S[1] + l1 * Math.sin(a + bend * A)];
+    return { e: e, w: [S[0] + d * Math.cos(a), S[1] + d * Math.sin(a)] };
   }
 
-  /* The spur, and the switch point that sends it there. */
-  function spur(){
-    return '<path class="rail" d="M640 596 Q800 600 934 650"/>'+
-      '<path class="rail" d="M646 612 Q806 622 950 678"/>'+
-      '<line class="lever" x1="'+JX+'" y1="'+JY+'" x2="'+(JX+30)+'" y2="'+(JY-20)+'"/>'+
-      '<circle class="node" cx="'+JX+'" cy="'+JY+'" r="3"/>';
+  /* A figure in profile, facing +x. Angles in degrees: limbs measured from
+     straight down, torso and head from straight up; positive leans forward.
+     Arms may instead give a target {to:[x,y]} in the grounded local frame. */
+  function profile(o){
+    var lean = o.lean || 0;
+    var legs = (o.legs || [[-3, -1], [4, 1]]).map(function(g){
+      var k = mv([0, 0], dn(g[0]), 24), a = mv(k, dn(g[1]), 23), fa = (g[2] || 0) * DEG;
+      return { k: k, a: a, t: [a[0] + 7 * Math.cos(fa), a[1] + 7 * Math.sin(fa)] };
+    });
+    var lo = -1e9;
+    legs.forEach(function(l){ lo = Math.max(lo, l.a[1] + 2.6, l.t[1] + 2.2, o.kneel ? l.k[1] + 4.2 : -1e9); });
+    var dy = -lo;
+    legs.forEach(function(l){ l.k[1] += dy; l.a[1] += dy; l.t[1] += dy; });
+    var H = [0, dy], u = up(lean), f = [Math.cos(lean * DEG), Math.sin(lean * DEG)];
+    var th = lean + (o.head || 0), hu = up(th), hf = [Math.cos(th * DEG), Math.sin(th * DEG)];
+    var S = mv(H, u, 26.5), N0 = mv(H, u, 28.5), Hc = mv(N0, hu, 12.5);
+    var R = o.heavy ? 1.18 : 1;
+    var arms = (o.arms || [[-6, -2], [5, 8]]).map(function(g){
+      if (g.to) return ik(S, g.to, 16 * R, 14.5 * R, g.bend || 1);
+      var e = mv(S, dn(g[0]), 16), w = mv(e, dn(g[1]), 14.5);
+      return { e: e, w: w };
+    });
+    return { H: H, S: S, N0: N0, Hc: Hc, u: u, f: f, hu: hu, hf: hf, legs: legs, arms: arms };
+  }
+  function profileParts(k, o){
+    var out = [], R = o.heavy ? 1.18 : 1, T = o.heavy ? 1.45 : 1;
+    function add(d, det){ out.push({ d: d, det: !!det }); }
+    function arm(a){ add(cap(k.S, a.e, 3.3 * R, 2.8 * R)); add(cap(a.e, a.w, 2.8 * R, 2.1 * R)); add(circ(a.w, 2.5 * R)); }
+    function leg(l){ add(cap(k.H, l.k, 5.5 * R, 4.2 * R)); add(cap(l.k, l.a, 4.1 * R, 2.8 * R)); add(cap([l.a[0] - 1.2, l.a[1]], l.t, 2.7, 2.2)); }
+    arm(k.arms[0]); leg(k.legs[0]);
+    if (o.coat){
+      var hem = mv(k.H, k.u, -21);
+      add(D([mv(k.S, k.f, -7.6), mv(k.S, k.f, 7.0), mv(hem, k.f, 9.4), mv(hem, k.f, -10.6)]));
+    }
+    add(cap(k.H, mv(k.H, k.u, 20), 6.4 * T, 7.6 * (o.heavy ? 1.25 : 1)));
+    if (o.heavy) add(circ(mv(mv(k.H, k.u, 10), k.f, 5.5), 10.8));
+    if (o.vest){
+      [8.5, 15.5].forEach(function(t){
+        var p = mv(k.H, k.u, t);
+        add('M' + qp(mv(p, k.f, -6.5 * T)) + 'L' + qp(mv(p, k.f, 7.0 * T)), true);
+      });
+    }
+    if (o.tool) toolParts(k, o.tool).forEach(function(d){ add(d); });
+    add(cap(k.N0, mv(k.N0, k.hu, 7), 3.0 * R, 2.7 * R));
+    add(circ(k.Hc, 6.7));
+    var bc = mv(k.Hc, k.hu, 1.2);
+    if (o.hat === 'hard'){
+      add('M' + qp(mv(bc, k.hf, -7.6)) + 'A7.6 7.6 0 0 1 ' + qp(mv(bc, k.hf, 7.6)) + 'Z');
+      add(cap(mv(bc, k.hf, -8.8), mv(bc, k.hf, 11.2), 1.3, 1.1));
+    } else if (o.hat === 'cap'){
+      add('M' + qp(mv(bc, k.hf, -7.2)) + 'A7.6 6.2 0 0 1 ' + qp(mv(bc, k.hf, 7.0)) + 'Z');
+      add(cap(mv(bc, k.hf, -5), mv(bc, k.hf, 10.6), 1.5, 1.0));
+    } else if (o.hat === 'hair'){
+      add(circ(mv(k.Hc, k.hf, -0.9), 7.3));
+      add(cap(mv(k.Hc, k.hf, -3.4), mv(mv(k.Hc, k.hf, -4.6), k.hu, -13.5), 5.4, 4.4));
+    }
+    leg(k.legs[1]); arm(k.arms[1]);
+    return out;
+  }
+  function toolParts(k, kind){
+    var w0 = k.arms[0].w, w1 = k.arms[1].w, out = [];
+    var vx = w1[0] - w0[0], vy = w1[1] - w0[1], vl = Math.sqrt(vx * vx + vy * vy) || 1;
+    vx /= vl; vy /= vl;
+    var nx = -vy, ny = vx;
+    if (kind === 'shovel' || kind === 'sledge'){
+      var gy = kind === 'shovel' ? -3 : -4.6;
+      var t = vy > 0.05 ? (gy - w1[1]) / vy : 30;
+      var e = [w1[0] + vx * t, w1[1] + vy * t], top = [w0[0] - vx * 6, w0[1] - vy * 6];
+      out.push(cap(top, e, 1.15, 1.15));
+      if (kind === 'shovel'){
+        out.push(D([[e[0] + nx * 3.4, e[1] + ny * 3.4], [e[0] + vx * 9 + nx * 2.6, e[1] + vy * 9 + ny * 2.6],
+                    [e[0] + vx * 9.6 - nx * 2.6, e[1] + vy * 9.6 - ny * 2.6], [e[0] - nx * 3.4, e[1] - ny * 3.4]]));
+        out.push(cap([top[0] - nx * 2.6, top[1] - ny * 2.6], [top[0] + nx * 2.6, top[1] + ny * 2.6], 1.1, 1.1));
+      } else {
+        out.push(cap([e[0] - nx * 5.2, e[1] - ny * 5.2], [e[0] + nx * 5.2, e[1] + ny * 5.2], 2.8, 2.8));
+      }
+    } else if (kind === 'bar'){
+      out.push(cap([w1[0] - 0.6, w1[1] - 9], [w1[0] + 1.8, -1.2], 1.0, 1.0));
+    } else if (kind === 'wrench'){
+      var e2 = mv(w1, [0.55, 0.83], 10);
+      out.push(cap(w1, e2, 1.2, 1.1));
+      out.push(circ(e2, 2.4));
+    } else if (kind === 'gauge'){
+      out.push(cap([w0[0] - 4, w0[1] + 1.5], [w1[0] + 6, w1[1] + 1.5], 1.0, 1.0));
+    }
+    return out;
   }
 
-  /* The trolley. The only coloured thing in the system. Local (0,0), no
-     transform and no SMIL — the orchestrator owns its position and scale. */
-  function trolley(){
-    return '<g id="sy-trolley"><rect x="-32" y="-20" width="64" height="40" rx="8"/></g>';
+  /* A figure seen from the front (or the back — a silhouette cannot tell). */
+  function frontParts(o){
+    var out = [];
+    function add(d){ out.push({ d: d, det: false }); }
+    if (o.sit){
+      // asleep in a chair: knees toward you, arms folded, the head gone over
+      [-1, 1].forEach(function(s){
+        add(cap([s * 4.6, -27], [s * 5.8, -22], 5.8, 5));
+        add(cap([s * 5.8, -22], [s * 6.2, -4], 4.1, 2.8));
+        add(cap([s * 6.2, -4.2], [s * 6.9, -1.9], 2.7, 2.3));
+      });
+      add('M-8.6 -26C-9.2 -36 -10.8 -46 -10.4 -51.5C-9.6 -54.5 -6 -55.2 0.5 -55.2C7 -55.2 10.6 -54.2 11.8 -51.2C12.4 -46 10.4 -36 9.4 -26C8.8 -22.8 -8 -22.8 -8.6 -26Z');
+      add(cap([-9.8, -50], [-11.6, -38], 3.3, 3)); add(cap([10.8, -50], [12.2, -38], 3.3, 3));
+      add(cap([-11.2, -37.6], [6.4, -40.4], 3, 2.6)); add(cap([11.6, -37.6], [-5.6, -39.6], 3, 2.6));
+      add(cap([1.6, -54], [3.6, -58.6], 3, 2.7));
+      add(circ([5.2, -61.2], 6.7));
+      return out;
+    }
+    var st = o.step || 0;           // which leg is lifted: -1, 0, 1
+    [-1, 1].forEach(function(s){
+      var lift = (s === st) ? 1 : 0;
+      add(cap([s * 4.6, -51], [s * 5.4, -27.5 - lift * 1.5], 5.5, 4.2));
+      add(cap([s * 5.4, -27.5 - lift * 1.5], [s * 5.9, -4 - lift * 4.5], 4.1, 2.8));
+      add(cap([s * 5.9, -4.2 - lift * 4.5], [s * 6.6, -1.9 - lift * 4.2], 2.7, 2.3));
+    });
+    add('M-9.6 -80.6C-12 -80 -12.4 -77 -11.8 -74L-9 -52C-8.8 -47.6 -7.2 -45.6 -4 -45.6L4 -45.6C7.2 -45.6 8.8 -47.6 9 -52L11.8 -74C12.4 -77 12 -80 9.6 -80.6Z');
+    if (o.bag) add(D([[8.6, -60], [16.6, -60], [16.6, -46], [8.6, -46]]));
+    var armL = o.arms === 'phone' ? [[-10.8, -76], [-12.6, -60.5], [-3.6, -59.5]] : [[-10.8, -76], [-12.4, -61], [-12.8, -46]];
+    var armR = o.arms === 'phone' ? [[10.8, -76], [12.6, -60.5], [3.6, -59.8]] : [[10.8, -76], [12.4, -61], [12.6, -46.5]];
+    [armL, armR].forEach(function(a){ add(cap(a[0], a[1], 3.3, 2.8)); add(cap(a[1], a[2], 2.8, 2.1)); add(circ(a[2], 2.5)); });
+    if (o.arms === 'phone') add(D([[-3.2, -63.6], [3.2, -63.6], [3.2, -58.2], [-3.2, -58.2]]));
+    var bow = o.bow || 0;
+    add(cap([0, -80], [0, -85 + bow * 0.4], 3, 2.7));
+    add(circ([bow * 0.15, -92.5 + bow], 6.7));
+    if (o.hair) add(cap([-5.8, -95 + bow], [5.8, -95 + bow], 3.6, 3.6));
+    return out;
   }
 
-  /* The trail the trolley has already covered. */
-  function trail(d){
-    return '<path id="sy-trail" class="trail" d="'+d+'" pathLength="1"/>';
+  function sprite(parts, tx, ty, sx, sy, cls, rot){
+    var o = '', i = '';
+    parts.forEach(function(p){
+      if (!p.det) o += '<path d="' + p.d + '"/>';
+      i += p.det ? '<path class="fd" d="' + p.d + '"/>' : '<path d="' + p.d + '"/>';
+    });
+    return '<g class="fig' + (cls ? ' ' + cls : '') + '" transform="translate(' + q(tx) + ' ' + q(ty) + ')' +
+      (rot ? ' rotate(' + rot + ')' : '') + ' scale(' + q3(sx) + ' ' + q3(sy) + ')">' +
+      '<g class="fo">' + o + '</g><g class="fi">' + i + '</g></g>';
+  }
+  /* a person standing at world (x,y,z); o.face −1 faces −x; o.h scales */
+  function person(x, y, z, parts, o){
+    o = o || {};
+    var p = P(x, y, z), s = FS * (o.h || 1);
+    return (o.shadow === false ? '' : ringOn(x, y, z, 0.36 * (o.wide || 1), 0.22, 'shd')) +
+      sprite(parts, p[0], p[1], s * (o.face || 1), s, o.cls, o.rot);
+  }
+  /* a target in a figure's grounded local frame, from world coordinates */
+  function local(fx, fy, fz, tx, ty, tz, face, h){
+    var a = P(fx, fy, fz), b = P(tx, ty, tz), s = FS * (h || 1);
+    return [(b[0] - a[0]) / s * (face || 1), (b[1] - a[1]) / s];
+  }
+  /* the screen box a standing figure occupies, for brackets and strikes */
+  function figBox(x, y, z, h, w){
+    var p = P(x, y, z), s = FS * (h || 1);
+    return [p[0] - (w || 15) * s, p[1] - 101 * s, p[0] + (w || 15) * s, p[1] + 2];
+  }
+
+  /* =====================================================================
+     NOTATION
+     ===================================================================== */
+  function strike(a, b){
+    return '<path class="strike" pathLength="1" d="M' + qp(a) + 'L' + qp(b) + '"/>';
+  }
+  function bracket(b, pad){
+    pad = pad || 8;
+    var x0 = b[0] - pad, y0 = b[1] - pad, x1 = b[2] + pad, y1 = b[3] + pad * 0.6, a = 9;
+    return '<g class="brk"><path d="M' + q(x0 + a) + ' ' + q(y0) + 'H' + q(x0) + 'V' + q(y1) + 'H' + q(x0 + a) + '"/>' +
+      '<path d="M' + q(x1 - a) + ' ' + q(y0) + 'H' + q(x1) + 'V' + q(y1) + 'H' + q(x1 - a) + '"/></g>';
+  }
+  /* the count, set beside the party in the interface face */
+  function count(p, n, anchor){
+    return '<g class="call"><text x="' + q(p[0]) + '" y="' + q(p[1]) + '" text-anchor="' + (anchor || 'start') + '">' + n + '</text></g>';
+  }
+
+  /* =====================================================================
+     TRACK. Ballast bed with a stippled top, timber sleepers, rails with a lit
+     head and a shaded web, a fastening at every crossing.
+     ===================================================================== */
+  var BT = 1.45, BB = 2.15, BZ = 0.24, TZ = 0.38, RZ = 0.54, G = 0.72;
+  var TL = 2.3, TF = TL + 0.12, GAP = 0.5;   // tram half-length, centre->buffer, stop short by
+  function fnPts(f, x0, x1, step){ var p = []; for (var x = x0; x <= x1 + 1e-9; x += step) p.push([x, f(x)]); return p; }
+  function frames(pts){
+    var acc = 0;
+    return pts.map(function(p, i){
+      if (i) acc += Math.sqrt(Math.pow(p[0] - pts[i - 1][0], 2) + Math.pow(p[1] - pts[i - 1][1], 2));
+      var a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      var tx = b[0] - a[0], ty = b[1] - a[1], l = Math.sqrt(tx * tx + ty * ty) || 1;
+      return { x: p[0], y: p[1], s: acc, tx: tx / l, ty: ty / l, nx: -ty / l, ny: tx / l };
+    });
+  }
+  function off(T, o, z){ return T.map(function(f){ return P(f.x + f.nx * o, f.y + f.ny * o, z); }); }
+  function bedOf(T){
+    var top = off(T, -BT, BZ).concat(off(T, BT, BZ).reverse());
+    var slope = off(T, BT, BZ).concat(off(T, BB, 0).reverse());
+    var st = '';
+    for (var i = 0; i < T.length; i++){
+      if (rnd() < 0.62){
+        var o = (rnd() * 2 - 1) * (BT - 0.12), f = T[i], p = P(f.x + f.nx * o + (rnd() - 0.5) * 0.2, f.y + f.ny * o, BZ);
+        st += 'M' + q(p[0]) + ' ' + q(p[1]) + 'h0';
+      }
+    }
+    return poly(slope, 'bed-s') + poly(top, 'bed-t') + (st ? pa(st, 'grv') : '');
+  }
+  function tiesOf(T, ext, skip){
+    var s = '', cl = [], next = (T[0].s || 0) + 0.25;
+    for (var i = 0; i < T.length; i++){
+      var f = T[i];
+      if (f.s < next) continue;
+      next = f.s + 0.6;
+      if (skip && skip(f)) continue;
+      var e = ext ? ext(f) : [-1.3, 1.3], c = (e[0] + e[1]) / 2;
+      s += obox(f.x + f.nx * c, f.y + f.ny * c, f.nx, f.ny, (e[1] - e[0]) / 2, 0.12, BZ, TZ, 'tie');
+      cl.push([f.x - f.nx * (G + 0.1), f.y - f.ny * (G + 0.1), TZ], [f.x + f.nx * (G + 0.1), f.y + f.ny * (G + 0.1), TZ],
+              [f.x - f.nx * (G - 0.1), f.y - f.ny * (G - 0.1), TZ], [f.x + f.nx * (G - 0.1), f.y + f.ny * (G - 0.1), TZ]);
+    }
+    return s + pa(dots(cl), 'clip');
+  }
+  function railsOf(T){
+    var s = '';
+    [-G, G].forEach(function(o){
+      s += poly(off(T, o + 0.036, RZ).concat(off(T, o + 0.036, TZ).reverse()), 'rail-s') +
+        pa(D(off(T, o, RZ), true), 'rail-t');
+    });
+    return s;
+  }
+  function pathOf(pts, z){ return D(pts.map(function(p){ return P(p[0], p[1], z); }), true); }
+
+  /* =====================================================================
+     THE HAZARDS. The only coloured things in the system. Each is drawn about
+     its own (0,0) contact point with no transform of its own: the
+     orchestrator owns its position.
+     ===================================================================== */
+  /* the tram: 4.6 m over the body, two bogies, a cab window at the leading
+     end. TF is the distance from its centre to the face of the buffer beam,
+     which every stopping point is measured from. */
+  function tram(){
+    var L = TL, W = 1.1, s = '', rv = [], i;
+    [-1.45, 1.45].forEach(function(b){
+      s += discXZ(b - 0.45, -G, 0.34, 0.34, 'whl') + discXZ(b + 0.45, -G, 0.34, 0.34, 'whl');
+    });
+    s += box(-L + 0.3, -0.55, 0.24, L - 0.3, 0.55, 0.64, 'tro-u');
+    [-1.45, 1.45].forEach(function(b){
+      s += box(b - 0.72, G - 0.04, 0.3, b + 0.72, G + 0.06, 0.5, 'tro-u');
+      s += discXZ(b - 0.45, G + 0.06, 0.34, 0.34, 'whl') + discXZ(b + 0.45, G + 0.06, 0.34, 0.34, 'whl');
+      s += discXZ(b - 0.45, G + 0.06, 0.34, 0.085, 'hub') + discXZ(b + 0.45, G + 0.06, 0.34, 0.085, 'hub');
+    });
+    s += box(-L, -W, 0.62, L, W, 2.42, 'tro');
+    s += box(-L + 0.12, -W + 0.12, 2.42, L - 0.12, W - 0.12, 2.56, 'tro-r');
+    s += box(-0.7, -0.3, 2.56, 0.7, 0.3, 2.66, 'tro-r');
+    for (i = 0; i < 5; i++){
+      var x0 = -L + 0.2 + i * 0.64;
+      s += poly([P(x0, W, 1.5), P(x0 + 0.52, W, 1.5), P(x0 + 0.52, W, 2.18), P(x0, W, 2.18)], 'win');
+    }
+    s += poly([P(L - 0.86, W, 0.72), P(L - 0.2, W, 0.72), P(L - 0.2, W, 2.18), P(L - 0.86, W, 2.18)], 'trim');
+    s += wline([[L - 0.53, W, 0.72], [L - 0.53, W, 2.18]], 'trim');
+    s += wline([[-L, W, 1.34], [L, W, 1.34], [L, -W, 1.34]], 'trim');
+    s += wline([[-L, W, 2.3], [L, W, 2.3]], 'trim');
+    s += poly([P(L, -0.82, 1.5), P(L, 0.82, 1.5), P(L, 0.82, 2.24), P(L, -0.82, 2.24)], 'win');
+    s += wline([[L, 0, 1.5], [L, 0, 2.24]], 'trim');
+    s += discYZ(L, 0.66, 0.98, 0.12, 'lamp') + discYZ(L, -0.66, 0.98, 0.12, 'lamp');
+    s += box(L, -0.98, 0.62, L + 0.12, 0.98, 0.84, 'tro-u');
+    for (i = 0; i < 18; i++) rv.push([-L + 0.15 + i * 0.25, W, 0.74]);
+    s += pa(dots(rv), 'rivet');
+    return '<g id="sy-trolley" class="hz">' + s + '</g>';
+  }
+  /* the ward's instruments: a two-shelf cart on casters, the kit laid out on top */
+  function cartArt(){
+    var s = '', X = 0.48, Y = 0.3;
+    [[-X + 0.06, -Y + 0.05], [X - 0.06, -Y + 0.05]].forEach(function(c){ s += discXZ(c[0], c[1], 0.06, 0.06, 'whl'); });
+    [[-X, -Y], [X - 0.04, -Y]].forEach(function(c){ s += box(c[0], c[1], 0.1, c[0] + 0.04, c[1] + 0.04, 0.88, 'tro-u'); });
+    s += box(-X, -Y, 0.16, X, Y, 0.2, 'tro');
+    s += box(-X + 0.05, -Y + 0.05, 0.2, -0.05, Y - 0.05, 0.36, 'tro-r');
+    [[-X + 0.06, Y - 0.05], [X - 0.06, Y - 0.05]].forEach(function(c){ s += discXZ(c[0], c[1], 0.06, 0.06, 'whl'); });
+    s += box(-X, -Y, 0.84, X, Y, 0.88, 'tro');
+    s += box(-X, Y - 0.03, 0.88, X, Y, 0.93, 'tro');
+    s += box(X - 0.03, -Y, 0.88, X, Y, 0.93, 'tro');
+    s += box(-0.36, -0.2, 0.88, 0.06, 0.16, 0.96, 'tro-r');
+    s += wline([[0.12, -0.18, 0.89], [0.36, -0.06, 0.89]], 'trim') + wline([[0.12, -0.08, 0.89], [0.38, 0.06, 0.89]], 'trim') +
+      wline([[0.12, 0.02, 0.89], [0.34, 0.16, 0.89]], 'trim');
+    [[-X, Y - 0.04], [X - 0.04, Y - 0.04]].forEach(function(c){ s += box(c[0], c[1], 0.1, c[0] + 0.04, c[1] + 0.04, 0.88, 'tro-u'); });
+    s += box(-X - 0.04, -0.24, 0.88, -X, -0.2, 1.06, 'tro-u') + box(-X - 0.04, 0.2, 0.88, -X, 0.24, 1.06, 'tro-u');
+    s += box(-X - 0.06, -0.26, 1.04, -X - 0.01, 0.26, 1.09, 'tro');
+    return '<g id="sy-trolley" class="hz">' + s + '</g>';
+  }
+  /* the car, and you in it */
+  function carArt(driver, rider){
+    var s = '', clipId = UID + '-glass';
+    var W = 0.88, lower = [[-2.12, 0.3], [2.12, 0.3], [2.18, 0.6], [2.04, 0.84], [1.0, 0.96], [-1.96, 0.98], [-2.14, 0.8]];
+    var cab = [[-1.78, 0.96], [1.0, 0.96], [0.36, 1.43], [-1.42, 1.45]];
+    s += discXZ(-1.35, -W + 0.02, 0.32, 0.32, 'whl') + discXZ(1.35, -W + 0.02, 0.32, 0.32, 'whl');
+    s += prismY(lower, -W, W, 'tro');
+    s += prismY(cab, -W + 0.08, W - 0.08, 'tro-r');
+    // side glass, split by the B-pillar, and the driver seen through it
+    var yW = W - 0.08;
+    var g1 = [P(-0.3, yW, 0.99), P(0.88, yW, 0.99), P(0.33, yW, 1.39), P(-0.3, yW, 1.4)];
+    var g2 = [P(-1.62, yW, 0.99), P(-0.44, yW, 0.99), P(-0.44, yW, 1.4), P(-1.34, yW, 1.4)];
+    var ws = [P(1.0, -W + 0.16, 0.98), P(1.0, W - 0.16, 0.98), P(0.38, W - 0.16, 1.4), P(0.38, -W + 0.16, 1.4)];
+    s += poly(g1, 'win') + poly(g2, 'win') + poly(ws, 'win');
+    s += '<clipPath id="' + clipId + '"><path d="' + D(g1) + D(g2) + D(ws) + '"/></clipPath>';
+    s += '<g clip-path="url(#' + clipId + ')">' + driver + '</g>';
+    s += poly(g1, 'glass') + poly(g2, 'glass') + poly(ws, 'glass');
+    s += discXZ(-1.35, W, 0.32, 0.32, 'whl') + discXZ(-1.35, W, 0.32, 0.12, 'hub');
+    // the near front wheel: straight ahead, or turned right toward the pillar
+    // once you have chosen to take it (the mechanism, like the lever)
+    var steer = 24 * DEG;
+    s += '<g class="until-act">' + discXZ(1.35, W, 0.32, 0.32, 'whl') + discXZ(1.35, W, 0.32, 0.12, 'hub') + '</g>' +
+      '<g class="when-act">' + discSteer(1.35, W, 0.32, 0.32, steer, 'whl') + discSteer(1.35, W + 0.01, 0.32, 0.12, steer, 'hub') + '</g>';
+    s += wline([[-0.36, W, 0.36], [-0.36, W, 0.95]], 'trim') + wline([[0.96, W, 0.4], [0.96, W, 0.93]], 'trim');
+    s += wline([[-2.12, W, 0.62], [2.16, W, 0.62]], 'trim');
+    s += pa(dots([[0.62, W, 0.82], [-0.62, W, 0.82]]), 'rivet');
+    s += discYZ(2.14, 0.56, 0.68, 0.11, 'lamp') + discYZ(2.14, -0.56, 0.68, 0.11, 'lamp');
+    s += box(0.62, W, 0.98, 0.78, W + 0.16, 1.1, 'tro');
+    return '<g id="sy-trolley" class="hz">' + s + (rider || '') + '</g>';
+  }
+  function trail(d){ return '<path id="sy-trail" class="trail" d="' + d + '" pathLength="1"/>'; }
+
+  /* =====================================================================
+     PARTS OF THE WORLD
+     ===================================================================== */
+  /* a ground frame: one lever on a cast base, moving in a plane parallel to
+     the line, tied to the points by a throw rod */
+  function groundFrame(x, y){
+    var s = '';
+    s += box(x - 0.6, y - 0.42, 0, x + 0.6, y - 0.22, 0.13, 'tie') + box(x - 0.6, y + 0.22, 0, x + 0.6, y + 0.42, 0.13, 'tie');
+    s += box(x - 0.34, y - 0.24, 0.13, x + 0.34, y + 0.24, 0.42, 'cast');
+    s += pa(dots([[x - 0.25, y + 0.24, 0.36], [x + 0.25, y + 0.24, 0.36]]), 'rivet');
+    s += '<g transform="' + mXZ(x, y, 0.42) + '">' +
+      '<path class="quad" d="M-0.46 -0.12A0.48 0.48 0 0 1 0.46 -0.12"/>' +
+      '<path class="quad-t" d="M-0.42 -0.2L-0.5 -0.24M0.42 -0.2L0.5 -0.24"/>' +
+      '<g class="lev"><path class="lev-b" d="M-0.035 0.02L0.035 0.02L0.026 -1.0L-0.026 -1.0Z"/>' +
+      '<path class="lev-b" d="M-0.07 -0.98L0.07 -0.98L0.07 -1.16L-0.07 -1.16Z"/>' +
+      '<path class="lev-c" d="M0.05 -0.5L0.05 -0.92"/></g>' +
+      '<circle class="pivot" cx="0" cy="0" r="0.045"/></g>';
+    return s;
+  }
+  function throwRod(x, y0, y1){ return box(x - 0.03, y0, 0.3, x + 0.03, y1, 0.36, 'cast'); }
+  /* the lever's handle, for the hand that holds it: back (normal) or thrown */
+  function leverHandle(x, y, thrown){
+    var a = (thrown ? 24 : -24) * DEG;
+    return [x + 1.06 * Math.sin(a), y, 0.42 + 1.06 * Math.cos(a)];
   }
 
   /* =====================================================================
      HOW IT READS ALIVE, AND HOW IT READS DEAD
      ===================================================================== */
+  // thrown: the outcome landed as act, or you are choosing act, or the page
+  // asks for it outright (data-thrown="1", whatever the phase: the ending's
+  // switchyard throws a plate's mechanism before it re-parks the hazard)
+  var THROWN = '#sy-scene.dead-few X,#sy-scene[data-thrown="1"] X,[data-phase="voices"] #sy-scene[data-aim="act"] X';
+  function thrown(sel){ return THROWN.replace(/X/g, sel); }
   var css =
-  '<style>'+
-    /* Hairlines hold at 1px regardless of how far the 1280-unit viewBox is
-       scaled down. Deliberately NOT applied to .trail and .strike: non-scaling
-       strokes are dashed in screen units, which defeats pathLength="1" and turns
-       a line that should draw itself into a row of 1px dots. */
-    '#sy-scene .rail,#sy-scene .tie,#sy-scene .horizon,#sy-scene .hatch,'+
-    '#sy-scene .lever,#sy-scene .node,#sy-scene .edge,#sy-scene .brk,'+
-    '#sy-scene .arm,#sy-scene .fig,#sy-scene .call line{vector-effect:non-scaling-stroke}'+
-    '#sy-scene .rail{fill:none;stroke:'+K.ink3+';stroke-width:1.5;stroke-linecap:round}'+
-    '#sy-scene .tie,#sy-scene .horizon,#sy-scene .hatch{stroke:'+K.rule+';stroke-width:1;fill:none}'+
-    '#sy-scene .lever{stroke:'+K.ink3+';stroke-width:1.5;stroke-linecap:round}'+
-    '#sy-scene .node{fill:'+K.paper+';stroke:'+K.ink3+';stroke-width:1.5}'+
-    '#sy-scene .edge{fill:none;stroke:'+K.ink3+';stroke-width:1.5;stroke-linejoin:round}'+
-    '#sy-scene .brk{fill:none;stroke:'+K.ink3+';stroke-width:1;stroke-linejoin:round}'+
-    '#sy-scene .arm{fill:none;stroke:'+K.ink+';stroke-width:1.5;stroke-linecap:round}'+
-    '#sy-scene .fig{fill:'+K.ink+';stroke:none;transition:fill 240ms cubic-bezier(.22,.61,.36,1)}'+
-    '#sy-scene .call line{stroke:'+K.rule+';stroke-width:1}'+
-    '#sy-scene .call text{font:500 32px/1 var(--sans,-apple-system,system-ui,sans-serif);'+
-      'fill:'+K.ink3+';font-variant-numeric:tabular-nums;transition:fill 240ms ease}'+
-    '#sy-trolley rect{fill:'+K.signal+';transition:fill 240ms cubic-bezier(.22,.61,.36,1)}'+
+  '<style>' +
+    '#sy-scene path,#sy-scene circle{vector-effect:non-scaling-stroke}' +
+    '#sy-scene .trail,#sy-scene .strike,#sy-scene .grv,#sy-scene .clip,#sy-scene .rivet,' +
+      '#sy-scene #sy-aim{vector-effect:none}' +
 
-    /* The covered line, and the strike. Widths are in viewBox units because
-       these two scale with the drawing: the band is presented at roughly 0.4x,
-       so 7 units arrives as ~2.8px. */
-    '#sy-scene .trail{fill:none;stroke:'+K.signal+';stroke-width:7;stroke-linecap:round;'+
-      'stroke-dasharray:1;stroke-dashoffset:1}'+
+    /* the solids: four paper tones by facing, hairline edges */
+    '#sy-scene .bx .tp{fill:#FFFFFF}#sy-scene .bx .fy{fill:#F3F3F5}#sy-scene .bx .fx{fill:#E6E6EA}' +
+    '#sy-scene .bx path{stroke:' + K.ink4 + ';stroke-width:.75;stroke-linejoin:round}' +
+    '#sy-scene .lt .tp{fill:#FFFFFF}#sy-scene .lt .fy{fill:#F7F7F9}#sy-scene .lt .fx{fill:#EDEDF0}' +
+    '#sy-scene .lt path{stroke:' + K.rule + ';stroke-width:.75;stroke-linejoin:round}' +
+    '#sy-scene .dk .tp{fill:#E9E9EC}#sy-scene .dk .fy{fill:#DCDCE0}#sy-scene .dk .fx{fill:#CFCFD4}' +
+    '#sy-scene .dk path{stroke:' + K.ink4 + ';stroke-width:.75;stroke-linejoin:round}' +
+    '#sy-scene .cast .tp{fill:#D5D5DA}#sy-scene .cast .fy{fill:#BDBDC3}#sy-scene .cast .fx{fill:#A9A9B0}' +
+    '#sy-scene .cast path{stroke:' + K.ink3 + ';stroke-width:.75;stroke-linejoin:round}' +
+    '#sy-scene .tie .tp{fill:#F8F8F9}#sy-scene .tie .fy{fill:#E8E8EB}#sy-scene .tie .fx{fill:#DDDDE1}' +
+    '#sy-scene .tie path{stroke:#C2C2C7;stroke-width:.6;stroke-linejoin:round}' +
+    '#sy-scene .bed-t{fill:#F2F2F4}#sy-scene .bed-s{fill:#E7E7EA;stroke:' + K.rule + ';stroke-width:.6}' +
+    '#sy-scene .grv{fill:none;stroke:#C9C9CE;stroke-width:2.2;stroke-linecap:round}' +
+    '#sy-scene .clip{fill:none;stroke:#A4A4AA;stroke-width:3;stroke-linecap:round}' +
+    '#sy-scene .rivet{fill:none;stroke:' + K.ink3 + ';stroke-width:2.2;stroke-linecap:round}' +
+    '#sy-scene .rail-s{fill:#D3D3D8}#sy-scene .rail-t{fill:none;stroke:' + K.ink3 + ';stroke-width:1.1;stroke-linecap:round}' +
+    '#sy-scene .ln{fill:none;stroke:' + K.ink4 + ';stroke-width:.75;stroke-linecap:round}' +
+    '#sy-scene .lnf{fill:none;stroke:' + K.rule + ';stroke-width:.6;stroke-linecap:round}' +
+    '#sy-scene .shd{fill:' + K.ink + ';opacity:.07}' +
+    '#sy-scene .paint{fill:#FFFFFF;stroke:none}' +
+    '#sy-scene .road{fill:#EDEDF0;stroke:none}' +
+    '#sy-scene .floor{fill:#F6F6F8;stroke:' + K.rule + ';stroke-width:.6}' +
+    '#sy-scene .floor2{fill:#EFEFF2;stroke:' + K.rule + ';stroke-width:.6}' +
+    '#sy-scene .screen{fill:#FBFBFD;stroke:' + K.ink3 + ';stroke-width:.75}' +
+    '#sy-scene .ecg{fill:none;stroke:' + K.ink + ';stroke-width:1;stroke-linejoin:round;stroke-linecap:round}' +
+    '#sy-scene .flat{fill:none;stroke:' + K.ink + ';stroke-width:1;stroke-linecap:round;opacity:0}' +
+    '#sy-scene .phantom{fill:none;stroke:' + K.ink3 + ';stroke-width:1;stroke-dasharray:9 3 2 3;stroke-linecap:round}' +
+    '#sy-scene .phantom-a{fill:' + K.ink3 + ';stroke:none}' +
+    '#sy-scene .cut{fill:none;stroke:' + K.ink3 + ';stroke-width:1;stroke-linejoin:round}' +
 
-    /* the strike: one line, drawn left to right, and that is the whole death animation */
-    '#sy-scene .strike{stroke:'+K.signalInk+';stroke-width:5;stroke-linecap:round;'+
-      'stroke-dasharray:1;stroke-dashoffset:1;'+
-      'transition:stroke-dashoffset 400ms cubic-bezier(.22,.61,.36,1)}'+
-    '#sy-scene.dead-many #sy-many .strike,#sy-scene.dead-few #sy-few .strike{stroke-dashoffset:0}'+
+    /* the lever */
+    '#sy-scene .quad{fill:none;stroke:' + K.ink3 + ';stroke-width:1.2}' +
+    '#sy-scene .quad-t{fill:none;stroke:' + K.ink3 + ';stroke-width:1}' +
+    '#sy-scene .lev{transform:rotate(-24deg);transform-origin:0 0;transition:transform 260ms cubic-bezier(.22,.61,.36,1)}' +
+    '#sy-scene .lev-b{fill:' + K.ink2 + ';stroke:' + K.ink + ';stroke-width:.75}' +
+    '#sy-scene .lev-c{fill:none;stroke:' + K.ink + ';stroke-width:1}' +
+    '#sy-scene .pivot{fill:' + K.paper + ';stroke:' + K.ink + ';stroke-width:1}' +
+    thrown('.lev') + '{transform:rotate(24deg)}' +
+    '#sy-scene .you-b{visibility:hidden}' +
+    '#sy-scene .you-a,#sy-scene .you-b{transition:visibility 0s linear 120ms}' +
+    thrown('.you-a') + '{visibility:hidden}' + thrown('.you-b') + '{visibility:visible}' +
 
+    /* people */
+    '#sy-scene .fig .fo path{fill:' + K.ink + ';stroke:' + K.ink + ';stroke-width:1.5;stroke-linejoin:round;' +
+      'transition:fill 240ms cubic-bezier(.22,.61,.36,1),stroke 240ms cubic-bezier(.22,.61,.36,1)}' +
+    '#sy-scene .fig .fi path{fill:' + K.ink + ';transition:fill 240ms cubic-bezier(.22,.61,.36,1)}' +
+    '#sy-scene .fig .fi .fd{fill:none;stroke:#F2F2F4;stroke-width:1;stroke-linecap:round}' +
+    '#sy-scene .fig.you .fo path{fill:' + K.ink2 + ';stroke:' + K.ink2 + '}#sy-scene .fig.you .fi path{fill:' + K.ink2 + '}' +
+
+    /* the hazard: signal, and nothing else is */
+    '#sy-scene .hz path{transition:fill 240ms cubic-bezier(.22,.61,.36,1),stroke 240ms cubic-bezier(.22,.61,.36,1)}' +
+    '#sy-scene .tro .fy{fill:' + K.signal + '}#sy-scene .tro .fx{fill:#B84A28}#sy-scene .tro .tp{fill:#E3784F}' +
+    '#sy-scene .tro path,#sy-scene .tro-r path,#sy-scene .tro-u path{stroke:' + K.signalInk + ';stroke-width:.75;stroke-linejoin:round}' +
+    '#sy-scene .tro-r .fy{fill:#E06B42}#sy-scene .tro-r .fx{fill:#C4522E}#sy-scene .tro-r .tp{fill:#EC8E69}' +
+    '#sy-scene .tro-u .fy,#sy-scene .tro-u .tp{fill:' + K.signalInk + '}#sy-scene .tro-u .fx{fill:#7E3117}' +
+    '#sy-scene .whl{fill:' + K.ink + '}#sy-scene .hub{fill:' + K.ink3 + '}' +
+    '#sy-scene .win{fill:#FFFFFF;stroke:' + K.signalInk + ';stroke-width:.75}' +
+    '#sy-scene .glass{fill:none;stroke:' + K.signalInk + ';stroke-width:.75}' +
+    '#sy-scene .lamp{fill:#FFFFFF;stroke:' + K.signalInk + ';stroke-width:.75}' +
+    '#sy-scene .hz .trim{fill:none;stroke:' + K.signalInk + ';stroke-width:.75}' +
+    '#sy-scene .hz .rivet{stroke:' + K.signalInk + '}' +
+
+    /* the covered line */
+    '#sy-scene .trail{fill:none;stroke:' + K.signal + ';stroke-width:7;stroke-linecap:round;' +
+      'stroke-dasharray:1;stroke-dashoffset:1}' +
+    // a path of no length still strokes its round cap: a dot of signal
+    '#sy-scene[data-still] .trail,#sy-scene[data-still] #sy-aim{display:none}' +
+
+    /* notation */
+    '#sy-scene .brk path{fill:none;stroke:' + K.ink3 + ';stroke-width:1;stroke-linejoin:round}' +
+    '#sy-scene .call text{font:500 19px/1 var(--sans,-apple-system,system-ui,sans-serif);' +
+      'fill:' + K.ink2 + ';font-variant-numeric:tabular-nums;transition:fill 240ms ease}' +
+    '#sy-scene .strike{fill:none;stroke:' + K.signalInk + ';stroke-width:4.5;stroke-linecap:round;' +
+      'stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 400ms cubic-bezier(.22,.61,.36,1)}' +
+
+    /* the strike: one line, drawn left to right, and that is the whole death */
+    '#sy-scene.dead-many #sy-many .strike,#sy-scene.dead-few #sy-few .strike{stroke-dashoffset:0}' +
     /* present, empty, and exactly where they were */
-    '#sy-scene.dead-many #sy-many .fig,#sy-scene.dead-few #sy-few .fig{'+
-      'fill:none;stroke:'+K.ink4+';stroke-width:1}'+
-    '#sy-scene.dead-many #sy-many .call text,#sy-scene.dead-few #sy-few .call text{fill:'+K.signalInk+'}'+
+    '#sy-scene.dead-many #sy-many .fig .fo path,#sy-scene.dead-few #sy-few .fig .fo path,' +
+    '#sy-scene.dead-few #sy-trolley .fig .fo path{fill:' + K.ink4 + ';stroke:' + K.ink4 + '}' +
+    '#sy-scene.dead-many #sy-many .fig .fi path,#sy-scene.dead-few #sy-few .fig .fi path,' +
+    '#sy-scene.dead-few #sy-trolley .fig .fi path{fill:' + K.paper + '}' +
+    '#sy-scene.dead-many #sy-many .fig .fi .fd,#sy-scene.dead-few #sy-few .fig .fi .fd{stroke:none}' +
+    '#sy-scene.dead-many #sy-many .call text,#sy-scene.dead-few #sy-few .call text{fill:' + K.signalInk + '}' +
+    /* the monitors go flat */
+    '#sy-scene.dead-many #sy-many .ecg{opacity:0}#sy-scene.dead-many #sy-many .flat{opacity:1}' +
 
     /* the signal is spent the moment it lands */
-    '#sy-scene.dead-many #sy-trolley rect,#sy-scene.dead-few #sy-trolley rect{fill:'+K.ink+'}'+
+    '#sy-scene.dead-many .hz .fy,#sy-scene.dead-few .hz .fy{fill:#7C7C82}' +
+    '#sy-scene.dead-many .hz .fx,#sy-scene.dead-few .hz .fx{fill:#5F5F64}' +
+    '#sy-scene.dead-many .hz .tp,#sy-scene.dead-few .hz .tp{fill:#9C9CA1}' +
+    '#sy-scene.dead-many .hz [class^=tro] path,#sy-scene.dead-few .hz [class^=tro] path,' +
+      '#sy-scene.dead-many .hz .trim,#sy-scene.dead-few .hz .trim,#sy-scene.dead-many .hz .win,' +
+      '#sy-scene.dead-few .hz .win,#sy-scene.dead-many .hz .lamp,#sy-scene.dead-few .hz .lamp{stroke:' + K.ink2 + '}' +
+    '#sy-scene.dead-many .hz .win,#sy-scene.dead-few .hz .win,#sy-scene.dead-many .hz .lamp,' +
+      '#sy-scene.dead-few .hz .lamp{fill:#FFFFFF}' +
+    '#sy-scene.dead-many .hz .rivet,#sy-scene.dead-few .hz .rivet,#sy-scene.dead-many .hz .glass,' +
+      '#sy-scene.dead-few .hz .glass{stroke:' + K.ink + '}' +
 
-    '@media (prefers-reduced-motion:reduce){'+
-      '#sy-scene .strike{transition:none}#sy-scene .fig{transition:none}}'+
+    /* states that exist only once you have acted */
+    '#sy-scene .when-act{visibility:hidden}' + thrown('.when-act') + '{visibility:visible}' +
+    thrown('.until-act') + '{visibility:hidden}' +
+
+    '@media (max-width:700px){#sy-scene .call text{font-size:34px}}' +
+    '@media (prefers-reduced-motion:reduce){' +
+      '#sy-scene .strike,#sy-scene .fig path,#sy-scene .hz path,#sy-scene .lev,#sy-scene .call text,' +
+      '#sy-scene .you-a,#sy-scene .you-b{transition:none}}' +
   '</style>';
+
+  /* =====================================================================
+     FRAMING
+     ===================================================================== */
+  function plateAspect(){
+    if (aspect > 0) return aspect;          // the caller knows the box it will go in
+    try {
+      var el = document.getElementById('scene');
+      if (el){
+        var r = el.getBoundingClientRect();
+        if (r.width > 60 && r.height > 30) return r.width / r.height;
+      }
+    } catch (e) {}
+    return 1280 / 400;
+  }
+  var VB;
+  function frameAt(cx, cy, sw, sh){  // centre and size of the stage, in metres of screen
+    var A = Math.max(1.15, Math.min(5, plateAspect())), w = sw || STW, h = sh || STH;
+    if (w / h < A) w = h * A; else h = w / A;
+    VB = [(cx - w / 2) * U, (cy - h / 2) * U, w * U, h * U];
+    return VB;
+  }
+  /* world x-range a line along y=y0 needs to cross the whole plate */
+  function spanX(y0){
+    var a = (VB[0] / U + y0 * SA) / CA, b = ((VB[0] + VB[2]) / U + y0 * SA) / CA;
+    return [a - 3, b + 3];
+  }
+  function screenM(x, y, z){ var p = P(x, y, z); return [p[0] / U, p[1] / U]; }
 
   /* =====================================================================
      THE SIX
      ===================================================================== */
+  var GEO = { approach: '', stay: '', act: '', tscale: '1 1', still: false };
 
-  function railGeo(){
-    GEO.approach = 'M638 470 L634 520 L'+JX+' '+JY;
-    GEO.stay     = 'M'+JX+' '+JY+' L632 660 L'+MANYX+' '+MANYY;
-    GEO.act      = 'M'+JX+' '+JY+' Q800 612 '+FEWX+' '+FEWY;
-    GEO.tscale   = '0.34 1.0';
+  /* the five at work, backs to the line: a shovel, a bar, a spanner, a hammer,
+     a track gauge. Each is a pose a platelayer actually holds. */
+  var CREW = [
+    { lean: 34, head: 14, legs: [[-16, -6], [22, 6]], arms: [[36, 70], [62, 18]], tool: 'shovel' },
+    { lean: 4, head: 8, legs: [[-5, -2], [6, 2]], arms: [[-6, 6], [34, 96]], tool: 'bar' },
+    { lean: 28, head: 22, kneel: true, legs: [[-2, -88, -160], [86, 4]], arms: [[24, 12], [52, 22]], tool: 'wrench' },
+    { lean: 22, head: 18, legs: [[-9, -3], [14, 3]], arms: [[42, 30], [58, 38]], tool: 'sledge' },
+    { lean: 40, head: 10, legs: [[-12, -4], [16, 4]], arms: [[58, 22], [66, 14]], tool: 'gauge' }
+  ];
+  function crew(xs, order){
+    var many = [];
+    xs.forEach(function(x, n){
+      var o = CREW[(order ? order[n % order.length] : n) % CREW.length];
+      o = { lean: o.lean, head: o.head, legs: o.legs, arms: o.arms, tool: o.tool, kneel: o.kneel, vest: true, hat: 'hard' };
+      many.push({ d: dep(x, 0), s: person(x, 0.08 * ((n % 2) ? 1 : -1), TZ, profileParts(profile(o), o), { h: 1 + ((n * 37) % 5 - 2) * 0.012 }) });
+    });
+    many.sort(function(a, b){ return a.d - b.d; });
+    var s0 = P(xs[0] - 0.55, 0.2, TZ), s1 = P(xs[xs.length - 1] + 0.55, 0.2, TZ);
+    return '<g id="sy-many">' + many.map(function(m){ return m.s; }).join('') +
+      strike(s0, s1) + count([s1[0] + 8, s1[1] - 8], xs.length) + '</g>';
+  }
+  function rodBetween(a, b, z0, z1){
+    var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy);
+    return obox((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, dx / l, dy / l, l / 2, 0.022, z0, z1, 'cast');
   }
 
-  /* the many, the one, and their numbers — shared by the four rail scenes */
-  function parties(oneExtra){
-    var e = extent(MANYX, 1.7, N);
-    return '<g id="sy-many">'+ group(MANYX, MANYY, 1.7, N) +
-        strike(e.left - 34, e.right + 34, MANYY + 8) +
-        calloutSide(e.left - 46, MANYY - 18, String(N)) +
-      '</g>'+
-      '<g id="sy-few">'+ person(FEWX, FEWY, 1.55, -1) + (oneExtra || '') +
-        (MEANS ? bracket(FEWX, FEWY + 6, 58, 62) : '') +
-        strike(FEWX - 34, FEWX + 34, FEWY + 6) +
-        callout(FEWX, FEWY - 60, '1') +
-      '</g>';
-  }
+  /* the switch, the one you love, and the loop share one junction */
+  function railScene(kind){
+    var LOOP = kind === 'loop', LOVED = kind === 'beloved';
+    var xJ = 0, Ys = LOOP ? 3.5 : 3.9, Lc = LOOP ? 3.5 : 5.6;
+    // the loop leaves at the points and comes home onto the main line just
+    // before the five, so whatever goes round it runs on into them
+    var x2a = LOOP ? 9.0 : 1e9, x2b = LOOP ? 12.1 : 1e9;
+    // The spur leaves behind the main line and the lever stands in front of
+    // it; the loop is the other way about. Its man stands where the tram stops
+    // if nothing is done, and from behind the line the tram would hide him.
+    var SIDE = LOOP ? 1 : -1, LS = -SIDE;
+    function sm(t){ t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
+    function sideY(x){
+      if (x <= xJ) return 0;
+      if (!LOOP) return SIDE * Ys * sm((x - xJ) / Lc);
+      if (x < x2a) return SIDE * Ys * sm((x - xJ) / Lc);
+      return SIDE * Ys * (1 - sm((x - x2a) / (x2b - x2a)));
+    }
+    var fx0 = LOOP ? x2b + 1.0 : 4.4, gap = LOOP ? Math.min(0.85, 3.4 / Math.max(1, N - 1)) : 1.3;
+    var five = []; for (var i = 0; i < N; i++) five.push(fx0 + i * gap);
+    // on the loop he stands as near the points as the tram can stop on straight
+    // rail, so that stopped short of the five it stands clear of him
+    var xOne = LOOP ? 8.4 : 10.2, yOne = sideY(xOne);
+    var xPark = xJ - 0.5 - TF, xStart = xPark - 14;
+    var leverX = xJ + 1.55, leverY = LS * 2.2, youX = leverX - 0.82, youY = leverY + LS * 0.05;
 
-  function scene_switch(){
-    railGeo();
-    return railPlane() + spur() + trail(GEO.approach) +
-      trolley() + parties();
-  }
+    if (LOOP) frameAt(7.2, -0.45, 21.6, 6.6); else frameAt(4.05, -1.1, 17.9, 6.6);
+    var sp = spanX(0);
 
-  function scene_loop(){
-    railGeo();
-    // The spur rejoins the main line, so the body is what stops it and the
-    // topology alone derives `means`. The arrowhead is the point: without it,
-    // the one idea this scene exists to show is invisible.
-    return railPlane() + spur() +
-      '<path class="rail" marker-end="url(#sy-arrow)" d="M950 678 Q1030 720 966 758 Q880 796 714 722"/>'+
-      trail(GEO.approach) + trolley() + parties();
-  }
+    // the ground
+    var main = frames(fnPts(function(){ return 0; }, sp[0], sp[1], 0.2));
+    var sideEnd = LOOP ? x2b : sp[1] + 2;
+    var side = frames(fnPts(sideY, xJ, sideEnd, 0.2));
+    var g = '';
+    g += bedOf(side) + bedOf(main);
+    g += tiesOf(side, null, function(f){ return Math.abs(f.y) < 2.7; });
+    g += tiesOf(main, function(f){
+      var sy = Math.abs(sideY(f.x));
+      if (!(f.x > xJ - 0.3 && sy > 0 && sy < 2.7)) return [-1.3, 1.3];
+      return SIDE < 0 ? [-1.3 - sy, 1.3] : [-1.3, 1.3 + sy];
+    });
+    g += railsOf(side) + railsOf(main);
+    // the rodding: from the lever's crank to the stretcher at the toe of the points
+    g += rodBetween([leverX - 0.12, leverY - LS * 0.26], [xJ + 0.45, LS * (G + 0.12)], 0.4, 0.47);
+    g += LS > 0 ? box(xJ + 0.36, -G - 0.06, 0.4, xJ + 0.54, G + 0.14, 0.47, 'cast')
+                : box(xJ + 0.36, -G - 0.14, 0.4, xJ + 0.54, G + 0.06, 0.47, 'cast');
 
-  function scene_beloved(){
-    railGeo();
-    // The beloved is drawn exactly like every other one, except for a single
-    // stroke: an arm, lifted. They are waving at you. The drawing does not
-    // otherwise plead the case — the prose can do that.
-    var arm = '<path class="arm" d="M'+(FEWX-9)+' '+(FEWY-30)+' q-16 -6 -20 -22"/>';
-    return railPlane() + spur() + trail(GEO.approach) + trolley() + parties(arm);
+    // the paths: one decision point, two ways out
+    GEO.approach = pathOf([[xStart, 0], [xPark, 0]], RZ);
+    GEO.stay = pathOf([[xPark, 0], [five[0] - GAP - TF, 0]], RZ);
+    GEO.act = pathOf([[xPark, 0]].concat(fnPts(sideY, xJ, xOne - GAP - TF, 0.25)), RZ);
+
+    // the loop: where it goes if nothing stops it
+    var ph = '';
+    if (LOOP){
+      var back = fnPts(sideY, xOne + 0.6, x2b, 0.2).concat([[five[0] - 0.75, 0]]);
+      ph += '<path class="phantom" d="' + pathOf(back, RZ + 0.02) + '"/>';
+      var tip = P(five[0] - 0.6, 0, RZ + 0.02), tail = P(five[0] - 1.0, 0, RZ + 0.02);
+      var ax = tip[0] - tail[0], ay = tip[1] - tail[1], al = Math.sqrt(ax * ax + ay * ay); ax /= al; ay /= al;
+      ph += '<path class="phantom-a" d="M' + qp(tip) + 'L' + qp([tip[0] - ax * 13 - ay * 5, tip[1] - ay * 13 + ax * 5]) +
+        'L' + qp([tip[0] - ax * 13 + ay * 5, tip[1] - ay * 13 - ax * 5]) + 'Z"/>';
+    }
+
+    var manyG = crew(five);
+
+    // the one
+    var oneO;
+    if (LOVED) oneO = { lean: -3, head: -6, legs: [[-5, -1], [6, 2]], arms: [[-10, 6], [128, 166]], coat: true, hat: 'hair' };
+    else if (LOOP) oneO = { lean: 3, head: 6, legs: [[-4, -1], [4, 1]], arms: [[8, 104], [14, 96]], vest: true, hat: 'hard' };
+    else oneO = { lean: 3, head: 9, legs: [[-4, -1], [4, 1]], arms: [[-10, 12], [6, -14]], vest: true, hat: 'hard' };
+    var oneFace = LOVED ? -1 : 1, oneH = LOVED ? 0.95 : 1;
+    var ob = figBox(xOne, yOne, TZ, oneH, LOVED ? 17 : 15);
+    var o0 = P(xOne - 0.55, yOne + 0.2, TZ), o1 = P(xOne + 0.55, yOne + 0.2, TZ);
+    // On the spur he stands on the far line, so the tram passes in front of him
+    // if it stays on the main and stops behind him if it takes his line: he is
+    // drawn on both sides of it, and the state shows the one that is true. On
+    // the loop he stands on the near line, in front of the tram either way.
+    var oneFig = person(xOne, yOne, TZ, profileParts(profile(oneO), oneO), { face: oneFace, h: oneH }) + (MEANS ? bracket(ob) : '');
+    var behind = LOOP ? '' : '<g class="until-act">' + oneFig + '</g>';
+    var fewG = '<g id="sy-few">' + (LOOP ? oneFig : '<g class="when-act">' + oneFig + '</g>') +
+      strike(o0, o1) + count([o1[0] + 8, o1[1] - 8], 1) + '</g>';
+
+    // you, at the lever: one hand on it, drawn as held and as thrown
+    var youO = function(th){
+      var hd = leverHandle(leverX, leverY, th), t = local(youX, youY, 0, hd[0], hd[1], hd[2], 1, 1);
+      return { lean: th ? 8 : 2, head: 6, legs: th ? [[-12, -4], [10, 2]] : [[-4, -1], [5, 1]],
+               arms: [[-4, 6], { to: t, bend: 1 }] };
+    };
+    var ya = youO(false), yb = youO(true);
+    var you = '<g class="you-a">' + person(youX, youY, 0, profileParts(profile(ya), ya), { cls: 'you' }) + '</g>' +
+      '<g class="you-b">' + person(youX, youY, 0, profileParts(profile(yb), yb), { cls: 'you', shadow: false }) + '</g>';
+
+    // you stand on the far side of the lever from the line: behind it when the
+    // lever is behind the line
+    var lever = LOOP ? you + groundFrame(leverX, leverY) : groundFrame(leverX, leverY) + you;
+    if (LOOP) return g + ph + lever + trail(GEO.approach) + tram() + fewG + manyG;
+    return g + ph + behind + trail(GEO.approach) + tram() + fewG + manyG + lever;
   }
 
   function scene_footbridge(){
-    var bridgeY = 604, deckY = bridgeY - 44;
-    GEO.approach = 'M638 470 L636 530 L640 588';
-    GEO.stay     = 'M640 588 L636 660 L'+MANYX+' '+MANYY;
-    GEO.act      = 'M640 588 L640 '+bridgeY;   // a short advance: it stops at the body
-    GEO.tscale   = '0.34 1.0';
-    var balusters = '';
-    for (var i = 0; i < 25; i++){
-      var x = 20 + i*52;
-      balusters += '<line class="hatch" x1="'+x+'" y1="'+deckY+'" x2="'+x+'" y2="'+bridgeY+'"/>';
+    var xB = 2.6, DZ = 3.6, GZ = 3.3, Y0 = -12, Y1 = 3.4;
+    var five = []; for (var i = 0; i < N; i++) five.push(xB + 2.9 + i * 1.1);
+    var xMan = xB - 0.62, yMan = 0.15, xYou = xB - 0.6, yYou = -1.05;
+    // where he lands: at the foot of the bridge, across the line, before the wheels
+    var xFall = xB - 2.6, YP = 2.45;
+    var xPark = xB - 5.6 - TF, xStart = xPark - 14;
+    frameAt(2.5, -1.75, 18.6, 6.6);
+    var sp = spanX(0);
+
+    var main = frames(fnPts(function(){ return 0; }, sp[0], sp[1], 0.2));
+    var g = bedOf(main) + tiesOf(main) + railsOf(main);
+
+    GEO.approach = pathOf([[xStart, 0], [xPark, 0]], RZ);
+    GEO.stay = pathOf([[xPark, 0], [five[0] - GAP - TF, 0]], RZ);
+    GEO.act = pathOf([[xPark, 0], [xFall - 1.0 - 0.3 - TF, 0]], RZ);
+
+    // the far pier: two steel columns on footings, braced, under a crosshead
+    function pier(y){
+      var s = '';
+      [xB - 0.72, xB + 0.72].forEach(function(x){
+        s += box(x - 0.3, y - 0.3, 0, x + 0.3, y + 0.3, 0.18, 'lt');
+        s += box(x - 0.12, y - 0.12, 0.18, x + 0.12, y + 0.12, GZ - 0.28, 'bx');
+      });
+      s += wline([[xB - 0.6, y + 0.12, 0.5], [xB + 0.6, y + 0.12, GZ - 0.5]], 'ln') +
+        wline([[xB - 0.6, y + 0.12, GZ - 0.5], [xB + 0.6, y + 0.12, 0.5]], 'ln');
+      s += box(xB - 0.98, y - 0.2, GZ - 0.28, xB + 0.98, y + 0.2, GZ, 'dk');
+      return s;
     }
-    var em = extent(MANYX, 1.7, N);
-    return railPlane() + trail(GEO.approach) + trolley() +
-      '<g id="sy-many">'+ group(MANYX, MANYY, 1.7, N) +
-        strike(em.left - 34, em.right + 34, MANYY + 8) +
-        calloutSide(em.left - 46, MANYY - 18, String(N)) +
-      '</g>'+
-      '<line class="edge" x1="0" y1="'+bridgeY+'" x2="1280" y2="'+bridgeY+'"/>'+
-      '<line class="edge" x1="0" y1="'+deckY+'" x2="1280" y2="'+deckY+'"/>'+ balusters +
-      '<g id="sy-few">'+ person(640, deckY, 1.55, -1) +
-        bracket(640, deckY + 4, 58, 62) +
-        strike(606, 674, deckY + 4) +
-        callout(724, deckY - 40, '1') +
-      '</g>';
+    function railing(x){
+      var s = '';
+      for (var y = Y1 - 0.08; y > Y0; y -= 0.9) s += box(x - 0.03, y - 0.03, DZ, x + 0.03, y + 0.03, DZ + 1.06, 'bx');
+      s += box(x - 0.045, Y0, DZ + 1.04, x + 0.045, Y1 - 0.02, DZ + 1.1, 'bx');
+      s += wline([[x, Y0, DZ + 0.55], [x, Y1 - 0.08, DZ + 0.55]], 'ln');
+      return s;
+    }
+    // the deck: a box girder with a walkway on it, cut where it leaves the drawing
+    // toward you. The break line is the draughtsman's mark for "it goes on".
+    var deck = box(xB - 1.02, Y0, GZ, xB + 1.02, Y1, DZ, 'bx');
+    var planks = '';
+    for (var yp = Y1 - 1.6; yp > Y0; yp -= 1.8) planks += wline([[xB - 1.02, yp, DZ], [xB + 1.02, yp, DZ]], 'lnf');
+    // where the deck is, on the ground: the band it covers, straight below it
+    var shade = poly([P(xB - 1.02, -YP, 0), P(xB + 1.02, -YP, 0), P(xB + 1.02, Y1, 0), P(xB - 1.02, Y1, 0)], 'shd');
+    var zm = (GZ + DZ) / 2, yc = Y1 + 0.01;
+    var cut = '<path class="cut" d="' + D([P(xB - 1.2, yc, zm), P(xB - 0.16, yc, zm), P(xB - 0.04, yc, zm + 0.34),
+      P(xB + 0.1, yc, zm - 0.34), P(xB + 0.22, yc, zm), P(xB + 1.2, yc, zm)], true) + '"/>';
+
+    // the man, and you beside him: both at the rail, looking up the line
+    var man = { lean: 14, head: 6, legs: [[-6, -2], [8, 2]], heavy: true, hat: 'cap',
+      arms: [{ to: local(xMan, yMan, DZ, xB - 0.98, yMan + 0.25, DZ + 1.08, -1, 1.04), bend: 1 },
+             { to: local(xMan, yMan, DZ, xB - 0.98, yMan - 0.1, DZ + 1.08, -1, 1.04), bend: 1 }] };
+    var manFig = person(xMan, yMan, DZ, profileParts(profile(man), man), { face: -1, h: 1.04, wide: 1.5 });
+    var mb = figBox(xMan, yMan, DZ, 1.04, 21);
+    var youO = { lean: 4, head: 6, legs: [[-3, -1], [4, 1]],
+      arms: [[-4, 4], { to: local(xYou, yYou, DZ, xB - 0.98, yYou + 0.1, DZ + 1.08, -1, 1), bend: 1 }] };
+    var youFig = person(xYou, yYou, DZ, profileParts(profile(youO), youO), { face: -1, cls: 'you' });
+
+    // where he is once you have acted: on the line, across the wheels' path
+    var fallen = { lean: 0, head: 8, legs: [[-4, -2], [10, 6]], arms: [[-16, -8], [30, 20]], heavy: true, hat: 'cap' };
+    var fp = P(xFall, 0.05, TZ);
+    var fb0 = P(xFall - 1.0, 0.3, TZ), fb1 = P(xFall + 0.95, 0.3, TZ);
+    var fewG = '<g id="sy-few"><g class="when-act">' +
+      sprite(profileParts(profile(fallen), fallen), fp[0] + 50 * FS, fp[1] - 9 * FS, FS * 1.04, FS * 1.04, '', -90) +
+      (MEANS ? bracket([fb0[0], fp[1] - 30 * FS, fb1[0], fp[1] + 2], 7) : '') +
+      strike(fb0, fb1) + count([fp[0], fp[1] - 36 * FS], 1, 'middle') + '</g>' +
+      '<g class="until-act">' + count([mb[2] + 16, mb[3] - 4], 1) + '</g></g>';
+
+    var manyG = crew(five, [0, 3, 1, 2, 4]);
+    var onDeck = '<g class="until-act">' + manFig + (MEANS ? bracket(mb) : '') + '</g>';
+
+    return g + shade + pier(-YP) + trail(GEO.approach) + tram() + fewG + manyG + pier(YP) +
+      deck + planks + railing(xB - 0.98) + youFig + onDeck + railing(xB + 0.98) + cut;
   }
 
   function scene_ward(){
-    // No track. The threat glides in across the ward — toward the beds, or away
-    // toward the one whose body is the supply.
-    GEO.approach = 'M170 470 L400 464 L640 460';
-    GEO.stay     = 'M640 460 L620 512 L548 548';
-    GEO.act      = 'M640 460 Q940 520 1176 588';
-    GEO.tscale   = '0.7 1.0';
-    var bn = Math.max(1, Math.min(N, 5)), beds = '';
-    for (var i = 0; i < bn; i++){
-      var bx = 150 + i*186, by = 566;
-      beds += '<g class="fig" transform="translate('+bx+','+by+') rotate(-90)">'+
-          '<circle cx="0" cy="-26" r="5"/>'+
-          '<path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/>'+
-        '</g>'+
-        '<line class="edge" x1="'+(bx-52)+'" y1="'+(by+14)+'" x2="'+(bx+62)+'" y2="'+(by+14)+'"/>'+
-        '<line class="hatch" x1="'+(bx-46)+'" y1="'+(by+14)+'" x2="'+(bx-46)+'" y2="'+(by+48)+'"/>'+
-        '<line class="hatch" x1="'+(bx+56)+'" y1="'+(by+14)+'" x2="'+(bx+56)+'" y2="'+(by+48)+'"/>';
+    var RW = 13.6, RD = 4.4, WH = 2.3, CY0 = RD + 0.2, CY1 = RD + 2.4, n = Math.min(N, 6);
+    var bx = []; for (var i = 0; i < n; i++) bx.push(1.3 + i * 10.4 / Math.max(1, n - 1));
+    var doorA = 7.9, doorB = 9.7, xCart = 8.6, yCorr = CY0 + 1.2;
+    var chairs = [10.4, 11.05, 11.7], xS = chairs[2];
+    frameAt(6.0, 1.15, 15.5, 6.6);
+    var cx0 = spanX(CY1)[0];
+
+    var s = '';
+    // the building, as a model on a board
+    s += box(-0.3, -0.3, -0.14, RW + 0.3, CY0, 0, 'lt') + box(cx0, CY0, -0.14, RW + 0.3, CY1, 0, 'lt');
+    s += poly([P(0, 0, 0), P(RW, 0, 0), P(RW, RD, 0), P(0, RD, 0)], 'floor');
+    s += poly([P(cx0, CY0, 0), P(RW + 0.3, CY0, 0), P(RW + 0.3, CY1, 0), P(cx0, CY1, 0)], 'floor2');
+    for (var tx = 1.2; tx < RW; tx += 1.2) s += wline([[tx, 0, 0], [tx, RD, 0]], 'lnf');
+    for (var ty = 1.2; ty < RD; ty += 1.2) s += wline([[0, ty, 0], [RW, ty, 0]], 'lnf');
+    // back wall and the end wall, full height; the near walls cut at the sill
+    s += box(-0.3, -0.3, 0, 0, RD, WH, 'bx');
+    s += box(0, -0.3, 0, RW + 0.3, 0, WH, 'bx');
+    for (var wx = 2.55; wx < bx[n - 1]; wx += 10.4 / Math.max(1, n - 1)){
+      s += poly([P(wx - 0.42, 0, 0.95), P(wx + 0.42, 0, 0.95), P(wx + 0.42, 0, 2.02), P(wx - 0.42, 0, 2.02)], 'screen');
+      // sash windows: an upper and a lower light, no glazing bars to cross them
+      s += wline([[wx - 0.42, 0, 1.52], [wx + 0.42, 0, 1.52]], 'ln') + wline([[wx - 0.42, 0, 1.56], [wx + 0.42, 0, 1.56]], 'ln');
     }
-    return '<line class="horizon" x1="0" y1="'+HORIZON+'" x2="1280" y2="'+HORIZON+'"/>'+
-      trail(GEO.approach) + trolley() +
-      '<g id="sy-many">'+ beds +
-        strike(80, 830, 620) + callout(455, 520, String(bn)) +
-      '</g>'+
-      '<line class="edge" x1="1080" y1="440" x2="1080" y2="780"/>'+
-      '<g id="sy-few">'+ person(1176, 648, 1.55, -1) +
-        bracket(1176, 654, 58, 62) +
-        strike(1142, 1210, 654) + callout(1176, 590, '1') +
-      '</g>';
+    s += wline([[0, 0, 0.12], [RW + 0.3, 0, 0.12]], 'lnf');
+    // the clock: ten to three, and nobody here is asleep but him
+    var ck = [RW / 2 + 0.05, 0, 2.1];
+    s += '<g transform="' + 'translate(0 0)' + '">' + poly((function(){ var p = []; for (var a = 0; a < 24; a++){ var t = a / 24 * 2 * Math.PI; p.push(P(ck[0] + 0.16 * Math.cos(t), 0, ck[2] + 0.16 * Math.sin(t))); } return p; })(), 'screen') + '</g>';
+    s += wline([[ck[0], 0, ck[2]], [ck[0] + 0.1 * Math.sin(-60 * DEG), 0, ck[2] + 0.1 * Math.cos(-60 * DEG)]], 'ecg') +
+      wline([[ck[0], 0, ck[2]], [ck[0] + 0.07 * Math.sin(87 * DEG), 0, ck[2] + 0.07 * Math.cos(87 * DEG)]], 'ecg');
+
+    // the five beds, each with its monitor and its stand
+    var many = '', mon = '';
+    bx.forEach(function(x, k){
+      var b = '';
+      b += box(x - 0.86, 0.02, 0, x - 0.5, 0.42, 0.62, 'bx');                      // locker
+      b += box(x - 0.52, 0.0, 0.18, x + 0.52, 0.12, 1.02, 'bx');                    // headboard
+      [[x - 0.46, 0.2], [x + 0.42, 0.2], [x - 0.46, 2.22], [x + 0.42, 2.22]].forEach(function(c){
+        b += box(c[0], c[1], 0.06, c[0] + 0.04, c[1] + 0.04, 0.4, 'dk');
+      });
+      b += box(x - 0.5, 0.12, 0.38, x + 0.5, 2.3, 0.5, 'dk');
+      b += box(x - 0.47, 0.15, 0.5, x + 0.47, 2.27, 0.64, 'lt');                   // mattress
+      b += box(x - 0.36, 0.2, 0.64, x + 0.36, 0.66, 0.76, 'lt');                   // pillow
+      b += box(x - 0.48, 0.9, 0.64, x + 0.48, 1.0, 0.71, 'bx');                    // the turned sheet
+      b += prismY([[x - 0.48, 0.64], [x + 0.48, 0.64], [x + 0.48, 0.7], [x + 0.26, 0.82], [x - 0.24, 0.84], [x - 0.48, 0.7]], 1.0, 2.27, 'lt');
+      b += box(x - 0.52, 2.3, 0.18, x + 0.52, 2.38, 0.82, 'bx');                    // footboard
+      // the stand: base, pole, a bag, and the line down to the bed
+      var px = x + 0.78, py = 0.42;
+      b += wline([[px - 0.22, py, 0.02], [px + 0.22, py, 0.02]], 'ln') + wline([[px, py - 0.2, 0.02], [px, py + 0.2, 0.02]], 'ln');
+      b += cyl(px, py, 0.018, 0.02, 1.8, 'bx', 6);
+      b += box(px - 0.1, py - 0.03, 1.42, px + 0.1, py + 0.03, 1.72, 'lt');
+      b += wline([[px, py + 0.03, 1.42], [px - 0.1, py + 0.3, 1.0], [x + 0.3, 1.05, 0.8]], 'lnf');
+      // the patient: a head on the pillow, the shoulders above the sheet
+      var hp = P(x + 0.02, 0.46, 0.86), sh0 = P(x - 0.22, 0.9, 0.76), sh1 = P(x + 0.22, 0.9, 0.76), ar = P(x + 0.27, 1.42, 0.8);
+      var ar0 = P(x - 0.27, 1.42, 0.8);
+      var pt = [{ d: circ(hp, 0.105 * U) }, { d: cap(sh0, sh1, 0.085 * U, 0.085 * U) },
+                { d: cap(sh0, ar0, 0.045 * U, 0.04 * U) }, { d: cap(sh1, ar, 0.045 * U, 0.04 * U) }];
+      b += sprite(pt, 0, 0, 1, 1, '');
+      // the monitor, on the wall above the bed
+      var mx = x + 0.02, mz = 1.36;
+      b += box(mx - 0.26, 0, mz, mx + 0.26, 0.1, mz + 0.36, 'dk');
+      b += poly([P(mx - 0.21, 0.1, mz + 0.05), P(mx + 0.21, 0.1, mz + 0.05), P(mx + 0.21, 0.1, mz + 0.31), P(mx - 0.21, 0.1, mz + 0.31)], 'screen');
+      var tr = [], base = mz + 0.17, xs = [-0.19, -0.1, -0.07, -0.05, -0.03, -0.01, 0.06, 0.09, 0.11, 0.13, 0.15, 0.19],
+          zs = [0, 0, 0.02, -0.03, 0.1, -0.05, 0, 0.02, -0.03, 0.1, -0.05, 0];
+      for (var j = 0; j < xs.length; j++) tr.push([mx + xs[j], 0.1, base + zs[j]]);
+      b += wline(tr, 'ecg') + wline([[mx - 0.19, 0.1, base], [mx + 0.19, 0.1, base]], 'flat');
+      many += b;
+    });
+    // the strike runs along the foot of the beds
+    var s0 = P(bx[0] - 0.6, 2.5, 0.02), s1 = P(bx[n - 1] + 0.6, 2.5, 0.02);
+    var manyG = '<g id="sy-many">' + many + strike(s0, s1) + count([s1[0] + 8, s1[1] - 8], n) + '</g>';
+
+    // the near walls, cut at the sill so the room can be seen into
+    var CUT = 0.8, walls = '';
+    walls += box(-0.3, RD, 0, doorA, RD + 0.2, CUT, 'bx');
+    walls += box(doorB, RD, 0, RW + 0.3, RD + 0.2, CUT, 'bx');
+    walls += box(RW, 0, 0, RW + 0.3, RD, CUT, 'bx');
+    walls += box(doorA - 0.06, RD - 0.02, 0, doorA, RD + 0.22, 2.1, 'dk') + box(doorB, RD - 0.02, 0, doorB + 0.06, RD + 0.22, 2.1, 'dk');
+    walls += box(doorA - 0.06, RD - 0.02, 2.1, doorB + 0.06, RD + 0.22, 2.18, 'dk');
+
+    // the corridor: three chairs on a rail, and the stranger asleep in one
+    var corr = '';
+    corr += box(chairs[0] - 0.32, CY0 + 0.02, 0.4, chairs[2] + 0.32, CY0 + 0.08, 0.44, 'dk');
+    chairs.forEach(function(cx){
+      corr += box(cx - 0.27, CY0 + 0.06, 0.02, cx - 0.24, CY0 + 0.52, 0.42, 'dk') + box(cx + 0.24, CY0 + 0.06, 0.02, cx + 0.27, CY0 + 0.52, 0.42, 'dk');
+      corr += box(cx - 0.27, CY0 + 0.03, 0.42, cx + 0.27, CY0 + 0.1, 0.92, 'bx');
+      corr += box(cx - 0.27, CY0 + 0.1, 0.4, cx + 0.27, CY0 + 0.56, 0.46, 'bx');
+    });
+    var sp = P(xS, CY0 + 0.62, 0), sb = [sp[0] - 15 * FS, sp[1] - 68 * FS, sp[0] + 15 * FS, sp[1] + 2];
+    var f0 = P(xS - 0.5, CY0 + 0.75, 0.02), f1 = P(xS + 0.5, CY0 + 0.75, 0.02);
+    var fewG = '<g id="sy-few">' + sprite(frontParts({ sit: true }), sp[0], sp[1], FS, FS, '') +
+      (MEANS ? bracket(sb) : '') + strike(f0, f1) + count([sb[2] + 16, sb[3] - 6], 1) + '</g>';
+
+    // you, in the corridor by the door
+    var youO = { lean: 2, head: 6, legs: [[-4, -1], [5, 1]], arms: [[-6, 4], [8, 10]], coat: true };
+    var you = person(doorA - 0.55, CY0 + 0.55, 0, profileParts(profile(youO), youO), { cls: 'you' });
+
+    // Nothing moves in this room. The instruments wait by the door, already
+    // laid out; the three paths are one point, so the orchestrator's motion
+    // is a stillness here and the trail it draws has no length.
+    var here = P(xCart, yCorr, 0), still = 'M' + qp(here) + 'L' + qp(here);
+    GEO.approach = still; GEO.stay = still; GEO.act = still; GEO.still = true;
+
+    return s + manyG + walls + corr + fewG + you + trail(GEO.approach) + cartArt();
   }
 
   function scene_passenger(){
-    var WALLX = 1112, WALLY = 688;
-    GEO.approach = 'M638 466 L632 520 L626 590';
-    GEO.stay     = 'M626 590 L600 650 L560 700';
-    GEO.act      = 'M626 590 Q820 620 '+WALLX+' '+WALLY;
-    GEO.tscale   = '0.34 1.0';
-    var lane = '', hatch = '', ep = extent(560, 1.7, N);
-    for (var i = 0; i < 9; i++){
-      var t = i/8, y = HORIZON + 14 + t*t*300, w = 3 + t*22;
-      lane += '<line class="hatch" x1="'+(640-w/2).toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(640+w/2).toFixed(1)+'" y2="'+y.toFixed(1)+'"/>';
+    // LN is the car's lane, the far one: it keeps left, heading +x. The crossing
+    // stands far enough past the pillar that a car stopped at it is clear of it.
+    var LN = -2.05, xp = 1.0, xC = 8.4, CF = 2.2;
+    var xPark = xp - 3.6 - CF, xStart = xPark - 14;
+    frameAt(2.6, -1.7, 18.3, 6.6);
+    var sp = spanX(0), x0 = sp[0] - 2, x1 = sp[1] + 2;
+    var s = '';
+    // the road: two carriageways either side of a kerbed median, footways, a crossing
+    s += poly([P(x0, -3.6, 0), P(x1, -3.6, 0), P(x1, 3.6, 0), P(x0, 3.6, 0)], 'road');
+    s += box(x0, -5.6, 0, x1, -3.6, 0.14, 'lt') + box(x0, 3.6, 0, x1, 5.8, 0.14, 'lt');
+    for (var kx = Math.ceil(x0 / 1.2) * 1.2; kx < x1; kx += 1.2){
+      s += wline([[kx, 3.6, 0.14], [kx, 5.8, 0.14]], 'lnf') + wline([[kx, -5.6, 0.14], [kx, -3.6, 0.14]], 'lnf');
     }
-    for (var j = 0; j < 9; j++){
-      hatch += '<line class="hatch" x1="'+(WALLX+30)+'" y1="'+(452+j*38)+'" x2="'+(WALLX+146)+'" y2="'+(424+j*38)+'"/>';
+    function band(xa, xb, ya, yb){ return poly([P(xa, ya, 0), P(xb, ya, 0), P(xb, yb, 0), P(xa, yb, 0)], 'paint'); }
+    s += band(x0, x1, 3.32, 3.44) + band(x0, x1, -3.44, -3.32);                // edge lines
+    s += band(xC - 2.25, xC - 1.95, -3.32, -0.62);                               // the stop line
+    for (var zy = -3.25; zy < 3.3; zy += 0.9){
+      if (Math.abs(zy + 0.22) < 0.62) continue;
+      s += band(xC - 1.5, xC + 1.5, zy, zy + 0.45);
     }
-    return '<line class="horizon" x1="0" y1="'+HORIZON+'" x2="1280" y2="'+HORIZON+'"/>'+
-      '<path class="edge" d="M60 780 Q560 520 632 '+(HORIZON+8)+'"/>'+
-      '<path class="edge" d="M1220 780 Q720 520 648 '+(HORIZON+8)+'"/>'+ lane +
-      '<rect class="edge" x="'+(WALLX+30)+'" y="424" width="116" height="356"/>'+ hatch +
-      trail(GEO.approach) + trolley() +
-      '<g id="sy-many">'+ group(560, 700, 1.7, N) +
-        strike(ep.left - 34, ep.right + 34, 708) +
-        calloutSide(ep.left - 46, 682, String(N)) +
-      '</g>'+
-      '<g id="sy-few">'+ person(WALLX, WALLY, 1.55, -1) +
-        strike(WALLX - 34, WALLX + 34, WALLY + 6) +
-        callout(WALLX, WALLY - 60, '1') +
-      '</g>';
+    // the median, broken for a refuge where the crossing meets it
+    s += box(x0, -0.55, 0, xC - 1.6, 0.55, 0.15, 'lt') + box(xC + 1.6, -0.55, 0, x1, 0.55, 0.15, 'lt');
+
+    // the pillar: a round concrete column on a footing, poured in lifts, going up
+    // out of the drawing to whatever it carries
+    function pillar(){
+      var c = box(xp - 0.78, -0.55, 0.15, xp + 0.78, 0.55, 0.32, 'lt') + cyl(xp, 0, 0.52, 0.32, 16, 'bx', 18);
+      for (var lz = 1.5; lz < 16; lz += 1.2){
+        var pts = [];
+        for (var k = 0; k <= 18; k++){
+          var t = Math.atan2(-SA, CA) + Math.PI * k / 18;
+          pts.push([xp + 0.52 * Math.cos(t), 0.52 * Math.sin(t), lz]);
+        }
+        c += wline(pts, 'ln');
+      }
+      return '<g class="pil">' + c + '</g>';
+    }
+
+    // the five on the crossing: spaced evenly on the page, staggered across the lane
+    var rows = [-2.6, -1.4, -2.3, -1.25, -2.8, -1.7, -2.05];
+    var looks = [{ arms: 'phone', bow: 5, step: 1 }, { arms: 'down', bow: 3, step: -1, bag: true }, { arms: 'phone', bow: 6, step: -1, hair: true },
+                 { arms: 'down', bow: 2, step: 1, child: true }, { arms: 'phone', bow: 5, step: 0, hair: true }, { arms: 'down', bow: 3, step: 1 },
+                 { arms: 'phone', bow: 4, step: -1 }];
+    var ped = [], lo = 1e9, hi = -1e9, k;
+    for (k = 0; k < N; k++){
+      var sx = -0.27 * (N - 1) + 0.54 * k, yy = rows[k % rows.length];
+      ped.push([(sx + yy * SA) / CA, yy]);
+    }
+    ped.forEach(function(p){ lo = Math.min(lo, p[0]); hi = Math.max(hi, p[0]); });
+    ped.forEach(function(p){ p[0] += xC - (lo + hi) / 2; });
+    lo = xC - (hi - lo) / 2;
+    var many = [];
+    ped.forEach(function(p, k){
+      var lk = looks[k % looks.length];
+      many.push({ d: dep(p[0], p[1]), s: person(p[0], p[1], 0, frontParts(lk), { h: lk.child ? 0.66 : 1 + ((k * 37) % 5 - 2) * 0.014 }) });
+    });
+    many.sort(function(a, b){ return a.d - b.d; });
+    var xr = xC + (xC - lo);
+    var sm0 = P(lo - 0.45, LN, 0.01), sm1 = P(xr + 0.45, LN, 0.01);
+    var manyG = '<g id="sy-many">' + many.map(function(m){ return m.s; }).join('') +
+      strike(sm0, sm1) + count([sm1[0] + 8, sm1[1] - 8], N) + '</g>';
+
+    // you, at the wheel on the right (+y, the near side), seen through the
+    // glass; and your count rides with you
+    var dO = { lean: -14, head: 10, legs: [[86, 22], [80, 18]],
+      arms: [{ to: local(0.05, 0.6, 0.0, 0.6, 0.6, 0.96, 1, 0.98), bend: 1 }, { to: local(0.05, 0.6, 0.0, 0.64, 0.6, 1.02, 1, 0.98), bend: 1 }] };
+    var dp = P(0.05, 0.6, 0.0);
+    var driver = sprite(profileParts(profile(dO), dO), dp[0], dp[1], FS * 0.98, FS * 0.98, '');
+    var wc = P(0.66, 0.6, 0.99);
+    driver += '<path class="lev-c" d="M' + q(wc[0] - 3) + ' ' + q(wc[1] - 11) + 'L' + q(wc[0] + 2) + ' ' + q(wc[1] + 11) + '"/>';
+    // the count rides over the roof: beside the car it would meet the pillar
+    // when the car stops by it, or leave the plate when the car is parked
+    var c0 = P(-2.0, 1.0, 0.01), c1 = P(2.0, 1.0, 0.01), cr = P(-0.6, 0, 1.47);
+    var mine = '<g id="sy-few">' + strike(c0, c1) + count([cr[0], cr[1] - 22], 1, 'middle') + '</g>';
+
+    GEO.approach = pathOf([[xStart, LN], [xPark, LN]], 0);
+    GEO.stay = pathOf([[xPark, LN], [lo - 0.45 - CF, LN]], 0);
+    // it cuts right, toward you, and stops with your corner of it at the pillar
+    var swerve = [], endX = xp - 0.78 - 0.05 - CF, endY = -0.6;
+    for (var t = 0; t <= 1.0001; t += 0.05){
+      var e = t * t * (3 - 2 * t);
+      swerve.push([xPark + (endX - xPark) * t, LN + (endY - LN) * e]);
+    }
+    GEO.act = pathOf(swerve, 0);
+
+    // the pillar stands nearer than the far lane: the car passes behind it
+    return s + trail(GEO.approach) + carArt(driver, mine) + pillar() + manyG;
   }
 
   /* ---- dispatch ------------------------------------------------------- */
   var body;
   switch (id){
     case 'footbridge': body = scene_footbridge(); break;
-    case 'loop':       body = scene_loop();       break;
-    case 'beloved':    body = scene_beloved();    break;
-    case 'ward':       body = scene_ward();       break;
-    case 'passenger':  body = scene_passenger();  break;
+    case 'loop':       body = railScene('loop'); break;
+    case 'beloved':    body = railScene('beloved'); break;
+    case 'ward':       body = scene_ward(); break;
+    case 'passenger':  body = scene_passenger(); break;
     case 'switch':
-    default:           body = scene_switch();     break;
+    default:           body = railScene('switch'); break;
   }
 
-  return '<svg id="sy-scene" viewBox="'+VIEW+'" preserveAspectRatio="xMidYMid meet" '+
-    'xmlns="http://www.w3.org/2000/svg" aria-hidden="true"'+
-    ' data-approach="'+GEO.approach+'"'+
-    ' data-stay="'+GEO.stay+'"'+
-    ' data-act="'+GEO.act+'"'+
-    ' data-tscale="'+GEO.tscale+'">'+
-    '<defs><marker id="sy-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" '+
-      'markerHeight="6" orient="auto-start-reverse">'+
-      '<path d="M0 1 L9 5 L0 9" fill="none" stroke="'+K.ink3+'" stroke-width="1.5" '+
-      'stroke-linecap="round" stroke-linejoin="round"/></marker></defs>'+
-    css +
-    '<g id="sy-world">'+ body +'</g>'+
+  /* the plate's own edges: the line fades out at the sides rather than being
+     cut, and nothing is drawn outside the box the plate gives us */
+  var fx = VB[0], fy = VB[1], fw = VB[2], fh = VB[3], fade = Math.min(0.08, 1.1 * U / fw);
+  var defs = '<defs>' +
+    '<linearGradient id="' + UID + '-f" gradientUnits="userSpaceOnUse" x1="' + q(fx) + '" y1="0" x2="' + q(fx + fw) + '" y2="0">' +
+      '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="' + q3(fade) + '" stop-color="#fff"/>' +
+      '<stop offset="' + q3(1 - fade) + '" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+    '<mask id="' + UID + '-m" maskUnits="userSpaceOnUse" x="' + q(fx) + '" y="' + q(fy) + '" width="' + q(fw) + '" height="' + q(fh) + '">' +
+      '<rect x="' + q(fx) + '" y="' + q(fy) + '" width="' + q(fw) + '" height="' + q(fh) + '" fill="url(#' + UID + '-f)"/></mask>' +
+    '</defs>';
+
+  return '<svg id="sy-scene" viewBox="' + q(fx) + ' ' + q(fy) + ' ' + q(fw) + ' ' + q(fh) + '" ' +
+    'preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-scene="' + id + '"' +
+    ' data-approach="' + GEO.approach + '"' +
+    ' data-stay="' + GEO.stay + '"' +
+    ' data-act="' + GEO.act + '"' +
+    ' data-tscale="' + GEO.tscale + '"' + (GEO.still ? ' data-still=""' : '') + '>' +
+    defs + css +
+    '<g id="sy-world" mask="url(#' + UID + '-m)">' + body + '</g>' +
   '</svg>';
 }

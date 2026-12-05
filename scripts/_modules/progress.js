@@ -1,0 +1,54 @@
+/* ============================================================================
+   PROGRESS — where a reader is, kept so a reload or a stray click loses
+   nothing, and the ending in the address so a link can carry it.
+
+   Inlined into both chapters as text, like the other modules; test/progress
+   evaluates readDigits from the same text.
+
+   A chapter's state is a string of digits, one per decision, each the index
+   of the choice taken ('0110' — stayed, acted, acted, stayed). It lives in
+   sessionStorage under the chapter's key while the run goes on, and on the
+   ending also in the address (#route=…, #rules=…), with the switches thrown
+   since (#try=…) when they differ, so a copied link opens that ending.
+   Anything that does not read cleanly is ignored, never half-applied.
+   ============================================================================ */
+
+/* the digits of `s` if each is below its limit and there are at least `need`
+   and at most limits.length of them; otherwise null */
+function readDigits(s, limits, need){
+  if (typeof s !== 'string' || !/^[0-9]*$/.test(s)) return null;
+  if (s.length < need || s.length > limits.length) return null;
+  var out = [];
+  for (var k = 0; k < s.length; k++){ var d = +s.charAt(k); if (d >= limits[k]) return null; out.push(d); }
+  return out;
+}
+
+/* sessionStorage under one key; silent where storage is refused (private modes) */
+function createProgress(key){
+  var store = null;
+  try { store = window.sessionStorage; store.setItem(key + '.t', '1'); store.removeItem(key + '.t'); } catch (e) { store = null; }
+  return {
+    load: function(){ try { return store ? store.getItem(key) : null; } catch (e) { return null; } },
+    save: function(v){ try { if (store) store.setItem(key, v); } catch (e) {} },
+    clear: function(){ try { if (store) store.removeItem(key); } catch (e) {} }
+  };
+}
+
+/* the address's #a=1&b=2, as an object */
+function readHash(){
+  var o = {};
+  String(location.hash || '').replace(/^#/, '').split('&').forEach(function(kv){
+    var i = kv.indexOf('=');
+    if (i > 0) { try { o[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1)); } catch (e) {} }
+  });
+  return o;
+}
+
+/* replace the address's hash without a new history entry; {} clears it */
+function writeHash(o){
+  var s = Object.keys(o).filter(function(k){ return o[k] != null && o[k] !== ''; })
+    .map(function(k){ return k + '=' + o[k]; }).join('&');
+  var h = s ? '#' + s : '';
+  if (h === (location.hash || '')) return;
+  try { history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) {}
+}
