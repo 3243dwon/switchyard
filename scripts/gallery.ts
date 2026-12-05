@@ -3,10 +3,10 @@
  *
  *   node scripts/gallery.ts                       # today's dilemma
  *   node scripts/gallery.ts 2026-06-24            # a specific day (reproducible)
- *   node scripts/gallery.ts 2026-12-05 --out DIR  # write somewhere other than gallery/
+ *   node scripts/gallery.ts 2026-12-06 --out DIR  # write somewhere other than gallery/
  *
  * Seeds a dilemma from the date (src/daily.ts picks the seed and the frozen
- * generator version: v1 through 2026-12-04, v2 from 2026-12-05), renders every
+ * generator version: v1 through 2026-12-05, v2 from 2026-12-06), renders every
  * style, and rebuilds the contact-sheet README. The repo grows its own art — that
  * growing wall is the storefront. Run on a schedule by .github/workflows/daily.yml.
  */

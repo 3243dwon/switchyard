@@ -19,7 +19,7 @@ import { theSwitch } from "../src/canon.ts";
 import type { Dilemma } from "../src/types.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-interface Entry { date: string; seed: number; title: string; mechanism: string; causation: string; ed: number; split: string }
+interface Entry { date: string; seed: number; title: string; mechanism: string; causation: string; ed: number; split: string; generator?: 2 }
 const gallery: Entry[] = JSON.parse(readFileSync(join(root, "gallery/index.json"), "utf8"));
 
 const dates = (from: string, n: number) =>
@@ -46,10 +46,15 @@ describe("determinism", () => {
 
 describe("v1 is frozen", () => {
   // sha256 of v1's output, captured from the pre-versioning generator before any
-  // change: every gallery seed plus seeds 0..1999, with allowMeans on and off.
+  // change: the 170 gallery seeds through GOLDEN_THROUGH plus seeds 0..1999, with
+  // allowMeans on and off. The seed set is frozen with the hash; frames drawn later
+  // are checked one by one in "every gallery frame regenerates from its date".
   const GOLDEN = "841fc29c27ea5285bcd47afd18ee6ff0ded8d09830c23eefe8e96b1c7fa408a3";
-  test("byte-identical output for every gallery seed and seeds 0..1999", () => {
-    const seeds = [...gallery.map((e) => e.seed), ...Array.from({ length: 2000 }, (_, i) => i)];
+  const GOLDEN_THROUGH = "2026-12-04";
+  test("byte-identical output for the captured gallery seeds and seeds 0..1999", () => {
+    const captured = gallery.filter((e) => e.date <= GOLDEN_THROUGH);
+    assert.equal(captured.length, 170, "the captured seed set is frozen");
+    const seeds = [...captured.map((e) => e.seed), ...Array.from({ length: 2000 }, (_, i) => i)];
     const h = createHash("sha256");
     for (const s of seeds) {
       h.update(JSON.stringify(G.generate(s, { version: 1 }))); h.update("\n");
@@ -62,19 +67,19 @@ describe("v1 is frozen", () => {
     assert.ok(gallery.length >= 170);
     for (const e of gallery) {
       assert.equal(Daily.dailySeed(e.date), e.seed, e.date);
-      assert.equal(Daily.dailyGeneratorVersion(e.date), 1, `${e.date} predates v2`);
-      assert.deepEqual(Daily.dailyEntry(e.date), e, e.date);
+      // a frame committed under v1 on or after DAILY_V2_FROM would regenerate as v2 here
+      assert.deepEqual(Daily.dailyEntry(e.date), e, `${e.date} no longer regenerates; DAILY_V2_FROM must fall after every frame already drawn`);
     }
   });
 });
 
 describe("the daily policy", () => {
-  test("v1 through 2026-12-04, v2 from 2026-12-05", () => {
-    assert.equal(Daily.DAILY_V2_FROM, "2026-12-05");
-    assert.equal(Daily.dailyGeneratorVersion("2026-12-04"), 1);
-    assert.equal(Daily.dailyGeneratorVersion("2026-12-05"), 2);
-    assert.equal(Daily.dailyEntry("2026-12-05").generator, 2);
-    assert.equal(Daily.dailyDilemma("2026-12-05").id, `gen2-${seedOf("2026-12-05")}`);
+  test("v1 through 2026-12-05, v2 from 2026-12-06", () => {
+    assert.equal(Daily.DAILY_V2_FROM, "2026-12-06");
+    assert.equal(Daily.dailyGeneratorVersion("2026-12-05"), 1);
+    assert.equal(Daily.dailyGeneratorVersion("2026-12-06"), 2);
+    assert.equal(Daily.dailyEntry("2026-12-06").generator, 2);
+    assert.equal(Daily.dailyDilemma("2026-12-06").id, `gen2-${seedOf("2026-12-06")}`);
   });
 
   test("a malformed date is refused, never seeded as NaN", () => {
@@ -83,8 +88,8 @@ describe("the daily policy", () => {
 });
 
 describe("v2 variety", () => {
-  const year = dates("2026-12-05", 365).map((d) => v2(seedOf(d)));
-  const v1Frames = gallery.map((e) => G.generate(e.seed));
+  const year = dates(Daily.DAILY_V2_FROM, 365).map((d) => v2(seedOf(d)));
+  const v1Frames = gallery.filter((e) => !e.generator).map((e) => G.generate(e.seed));
 
   test("every draw is valid and none falls back to the canonical switch", () => {
     for (let s = 0; s < 2000; s++) {

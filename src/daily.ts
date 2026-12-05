@@ -14,8 +14,11 @@ import { asValid } from "./constraints.ts";
 import { harmedParties, deriveCausation, expectedDeaths } from "./model.ts";
 import { scoreAll } from "./scorers.ts";
 
-/** the first gallery date drawn from generator v2 */
-export const DAILY_V2_FROM = "2026-12-05";
+/** the first gallery date drawn from generator v2. It must fall after every frame
+ *  already committed: the bot drew 2026-12-05 with v1 before v2 merged, so v2
+ *  starts the day after. test/generate.test.ts fails if a committed frame stops
+ *  regenerating, which is what moving this onto a drawn date would do. */
+export const DAILY_V2_FROM = "2026-12-06";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 function checkDate(date: string): string {

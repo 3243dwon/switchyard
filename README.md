@@ -125,10 +125,10 @@ renderDiorama(d, { style: "inkwash" });    // 水墨 hanging scroll: ink pools i
 ```bash
 node scripts/gallery.ts                         # today
 node scripts/gallery.ts 2026-06-24              # any day, deterministic
-node scripts/gallery.ts 2026-12-05 --out /tmp/g # write somewhere other than gallery/
+node scripts/gallery.ts 2026-12-06 --out /tmp/g # write somewhere other than gallery/
 ```
 
-The generator is **versioned, and every version is frozen**: `generate(seed)` is v1 forever, `generate(seed, { version: 2 })` is v2. v1 is rail only (switch, loop, footbridge). v2 also dials the road, the hospital ward, the lifeboat (a triage partition: room for one group) and the datacenter (an agent's directive), plus consent, desert, your own life at stake, uncertain fates and unreliable acts. The gallery uses v1 through 2026-12-04 and v2 from 2026-12-05 ([`src/daily.ts`](src/daily.ts)), so every past frame still regenerates from its date — `npm test` checks all of them, and pins v1's output byte for byte.
+The generator is **versioned, and every version is frozen**: `generate(seed)` is v1 forever, `generate(seed, { version: 2 })` is v2. v1 is rail only (switch, loop, footbridge). v2 also dials the road, the hospital ward, the lifeboat (a triage partition: room for one group) and the datacenter (an agent's directive), plus consent, desert, your own life at stake, uncertain fates and unreliable acts. The gallery uses v1 through 2026-12-05 and v2 from 2026-12-06 ([`src/daily.ts`](src/daily.ts)), so every past frame still regenerates from its date — `npm test` checks all of them, and pins v1's output byte for byte.
 
 ## Roadmap
 
