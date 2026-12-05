@@ -1,80 +1,167 @@
 /**
- * 水墨 / sumi-e ink-wash. The conceit IS the engine: ink weight encodes the toll.
- *   • baseline.count → the size/darkness of the great pool + the 五-style watermark
- *   • victim.count   → the small pool + the 一-style watermark
- *   • mechanism      → a pushing-hand stroke (means) vs a forking track (side-effect)
+ * 水墨: the hanging scroll. Most of the sheet is left empty (留白) and the
+ * drawing sits low, as a landscape sits under its sky. The conceit is the
+ * engine's: INK WEIGHT IS THE TOLL.
+ *
+ *   - every group stands in a pool of wash whose area is its expected deaths
+ *     under the act (焦墨, dense) — and, fainter, under doing nothing (淡墨);
+ *   - the act is one dry-brush stroke, from the hazard to whoever it reaches;
+ *   - the inscription is two vertical columns derived from the spec, closed by
+ *     a seal whose character names the shape of the act (岔 divert, 推 push…).
  */
 
 import type { Dilemma } from "../types.ts";
-import { esc, cn, scene } from "./shared.ts";
+import { plan, describe, esc, keyOf, n2, zhLine, SEAL, textBlock, textW, wrap, fit, FONT, cn } from "./shared.ts";
+import type { Plan } from "./shared.ts";
+import { stage, pathD, GLYPH, PERSON, PATIENT, STAGE_W } from "./stage.ts";
+import type { Stage, GroupDraw, Slot } from "./stage.ts";
 
-const PAPER = "#F6F1E4";
-const INK = "#141414";
-const SEAL = "#B23A2E";
+const PAPER = "#F4EFE4";
+const INK = "#161514";
+const WASH = "#2A2826";
+const PALE = "#8E8980";
+const SEAL_RED = "#B03A2E";
+const W = 600, H = 800, MX = 40;
 
-const SEAL_CHAR: Record<string, string> = { interpose: "推", consume: "取", reroute: "岔", withhold: "配", omission: "空" };
-const ZH_LINE: Record<string, string> = {
-  interpose: "用一人之身，停下电车",
-  consume: "取一人，以救众",
-  reroute: "改道，舍一以全五",
-  withhold: "药只够一边",
-  omission: "按兵不动",
-};
+function figure(sl: Slot): string {
+  if (sl.pose === "lie") {
+    return `<g transform="translate(${n2(sl.x)},${n2(sl.y)})"><path d="${PATIENT.bed}" fill="none" stroke="${PALE}" stroke-width="2"/><circle cx="${PATIENT.head.cx}" cy="${PATIENT.head.cy}" r="${PATIENT.head.r + 0.6}"/><path d="${PATIENT.body}"/></g>`;
+  }
+  return `<g transform="translate(${n2(sl.x)},${n2(sl.y)})"><circle cx="0" cy="${PERSON.head.cy}" r="${PERSON.head.r + 0.6}"/><path d="${PERSON.body}"/></g>`;
+}
 
-const brushFigure = (x: number, baseY: number, h: number) =>
-  `<circle cx="${x}" cy="${baseY - h - 6}" r="5.5"/><path d="M${x - 7},${baseY} C ${x - 9},${baseY - h * 0.55} ${x - 4},${baseY - h} ${x},${baseY - h} C ${x + 4},${baseY - h} ${x + 9},${baseY - h * 0.55} ${x + 7},${baseY} Z"/>`;
+/** a pool of wash under a group: area ∝ expected deaths */
+function pool(gd: GroupDraw, deaths: number, key: string, dense: boolean): string {
+  if (deaths <= 0) return "";
+  const cx = (gd.left + gd.right) / 2;
+  const r = 14 + Math.sqrt(deaths) * 17;
+  const rx = Math.max(r, (gd.right - gd.left) / 2 + 16);
+  const ry = r * 0.58;
+  return `<ellipse cx="${n2(cx)}" cy="${n2(gd.base - 6)}" rx="${n2(rx)}" ry="${n2(ry)}" fill="url(#${key}-${dense ? "pool" : "ghost"})" filter="url(#${key}-bleed)"/>`;
+}
 
-export function renderInkwash(d: Dilemma, opts: { choiceId?: string } = {}): string {
-  const s = scene(d, opts.choiceId);
+function paint(p: Plan, st: Stage, key: string): string {
+  const o: string[] = [];
 
-  // the great pool — scaled by the toll
-  const rx5 = 56 + s.mainCount * 6;
-  const ry5 = 42 + s.mainCount * 4;
-  const m = Math.min(s.mainCount, 7);
-  let figs = "";
-  for (let i = 0; i < m; i++) {
-    const x = 525 - ((m - 1) * 17) / 2 + i * 17;
-    figs += brushFigure(x, 372, 60 + (i % 2) * 8);
+  // the toll, as ink. The faint pool is the road not taken.
+  for (const gd of st.groups) {
+    const n = gd.g.count;
+    o.push(pool(gd, n * gd.g.pWait * (gd.g.pAct > 0 ? 0 : 1), key, false));
+    o.push(pool(gd, n * gd.g.pAct, key, true));
   }
 
-  const rx1 = 16 + s.sideCount * 6;
+  for (const pr of st.props) {
+    if (pr.kind === "rack") o.push(`<rect x="${pr.x}" y="${pr.y}" width="${pr.w}" height="${pr.h}" fill="${PALE}" opacity="0.18" filter="url(#${key}-bleed)"/>`);
+    if (pr.kind === "wall") o.push(`<rect x="${pr.x}" y="${pr.y}" width="${pr.w}" height="${pr.h}" fill="${WASH}" opacity="0.8" filter="url(#${key}-bleed)"/>`);
+    if (pr.kind === "hull") o.push(`<path d="M${pr.x},${pr.y}C${pr.x + pr.w * 0.3},${pr.y + 4} ${pr.x + pr.w * 0.7},${pr.y + 4} ${pr.x + pr.w},${pr.y}L${pr.x + pr.w - 26},${pr.y + pr.h}H${pr.x + 26}Z" fill="${WASH}" opacity="0.55" filter="url(#${key}-bleed)"/>`);
+    if (pr.kind === "water") {
+      let d = `M${pr.x},${pr.y + 8}`;
+      for (let x = pr.x; x < pr.x + pr.w; x += 34) d += ` q8.5,-6 17,0 t17,0`;
+      o.push(`<path d="${d}" fill="none" stroke="${PALE}" stroke-width="2.2" filter="url(#${key}-dry)"/>`);
+    }
+  }
 
-  // gesture: a pushing hand (means) over a bridge, or a track that forks (side-effect)
-  const gesture = s.isPush
-    ? `<g filter="url(#dry)" opacity="0.7"><path d="M268,300 C 320,288 380,290 426,300" stroke="${INK}" stroke-width="3.5" fill="none"/><line x1="300" y1="300" x2="298" y2="338" stroke="${INK}" stroke-width="2.5"/><line x1="392" y1="300" x2="394" y2="346" stroke="${INK}" stroke-width="2.5"/></g>
-<ellipse cx="345" cy="292" rx="${rx1}" ry="${rx1 * 0.85}" fill="url(#pool1)" filter="url(#bleed)"/>
-<g filter="url(#bleed)" fill="${INK}"><circle cx="345" cy="276" r="8"/><path d="M334,288 C 333,300 357,300 356,288 C 353,280 337,280 334,288 Z"/></g>
-<g filter="url(#dry)" opacity="0.85"><path d="M286,286 C 304,284 320,286 330,290" stroke="${INK}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M330,289 l11,-4 M331,293 l12,-1 M330,297 l11,3" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
-<g opacity="0.4"><circle cx="356" cy="318" r="1.6" fill="${INK}"/><circle cx="366" cy="334" r="1.6" fill="${INK}"/><circle cx="377" cy="350" r="1.8" fill="${INK}"/><circle cx="388" cy="366" r="2" fill="${INK}"/></g>`
-    : `<g filter="url(#dry)" opacity="0.7"><path d="M360,388 C 392,408 408,428 420,452" stroke="${INK}" stroke-width="3.5" fill="none"/></g>
-<ellipse cx="424" cy="456" rx="${rx1}" ry="${rx1 * 0.85}" fill="url(#pool1)" filter="url(#bleed)"/>
-<g filter="url(#bleed)" fill="${INK}"><circle cx="424" cy="440" r="8"/><path d="M413,452 C 412,464 436,464 435,452 C 432,444 416,444 413,452 Z"/></g>`;
+  // the ground: one long dry-brush stroke, and a thinner echo under it
+  for (const sf of st.surfaces) {
+    const d = pathD(sf.segs);
+    const heavy = sf.kind === "track" || sf.kind === "road";
+    o.push(`<g filter="url(#${key}-dry)"><path d="${d}" fill="none" stroke="${INK}" stroke-width="${heavy ? 7 : sf.kind === "swerve" ? 3 : 4.5}" stroke-linecap="round" opacity="${sf.kind === "swerve" ? 0.55 : 0.82}"/></g>`);
+    if (heavy) o.push(`<path d="${d}" transform="translate(0,7)" fill="none" stroke="${INK}" stroke-width="2" opacity="0.35" filter="url(#${key}-dry)"/>`);
+  }
+  for (const [x, y] of st.buffers) o.push(`<path d="M${x},${y - 10}V${y + 10}" stroke="${INK}" stroke-width="5" stroke-linecap="round" filter="url(#${key}-bleed)"/>`);
 
-  const onePoolY = s.isPush ? 292 : 456;
-  const oneWmY = s.isPush ? 250 : 414;
+  if (st.deck) {
+    const { x0, x1, y, ground } = st.deck;
+    o.push(`<g filter="url(#${key}-dry)" opacity="0.75"><path d="M${x0 - 6},${y + 1}C${x0 + 40},${y - 3} ${x1 - 40},${y - 3} ${x1 + 6},${y + 1}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M${x0 + 10},${y}L${x0 + 12},${ground}M${x1 - 10},${y}L${x1 - 12},${ground}" stroke="${INK}" stroke-width="3"/></g>`);
+  }
 
-  return `<svg viewBox="0 0 680 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t-${d.id}">
-<title id="t-${d.id}">${esc(d.title)} — ink wash</title>
+  // the act: one decisive stroke
+  if (st.trail) o.push(`<path d="${pathD(st.trail)}" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round" opacity="0.9" filter="url(#${key}-dry)"/>`);
+  if (st.drop) o.push(`<path d="${pathD(st.drop)}" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" opacity="0.7" filter="url(#${key}-dry)"/>`);
+  for (const segs of st.supply) o.push(`<path d="${pathD(segs)}" fill="none" stroke="${INK}" stroke-width="1.4" opacity="0.6" filter="url(#${key}-dry)"/>`);
+  for (const a of st.alloc) o.push(`<path d="${pathD(a.segs)}" fill="none" stroke="${a.chosen ? INK : PALE}" stroke-width="${a.chosen ? 3 : 1.2}" opacity="${a.chosen ? 0.85 : 0.5}" filter="url(#${key}-dry)"/>`);
+  if (st.directive) o.push(`<path d="${pathD(st.directive)}" fill="none" stroke="${PALE}" stroke-width="1.6" filter="url(#${key}-dry)"/>`);
+  if (st.lever) {
+    const lv = st.lever;
+    o.push(`<g transform="translate(${lv.x},${lv.y}) rotate(${lv.aAct})" filter="url(#${key}-bleed)"><path d="M0,0H${lv.len + 4}" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/><circle r="4.5" fill="${INK}"/></g>`);
+  }
+
+  // the people: 焦墨, dense ink, whatever their fate. The pool says the fate.
+  for (const gd of st.groups) {
+    o.push(`<g fill="${INK}" filter="url(#${key}-bleed)">${gd.slots.map(figure).join("")}</g>`);
+    if (gd.bracket) {
+      const top = Math.min(...gd.slots.map((s) => s.y)) - (gd.slots[0]?.pose === "lie" ? 22 : 38);
+      const l = gd.left - 11, r = gd.right + 11, b = gd.base + 7;
+      o.push(`<path d="M${n2(l + 7)},${n2(top)}Q${n2(l)},${n2(top)} ${n2(l)},${n2(top + 8)}V${n2(b)}M${n2(r - 7)},${n2(top)}Q${n2(r)},${n2(top)} ${n2(r)},${n2(top + 8)}V${n2(b)}" fill="none" stroke="${SEAL_RED}" stroke-width="2" opacity="0.85" filter="url(#${key}-dry)"/>`);
+    }
+  }
+
+  if (st.resource) {
+    const r = st.resource;
+    o.push(`<g transform="translate(${r.x},${r.y}) scale(1.6)" filter="url(#${key}-bleed)"><path d="${GLYPH[r.glyph].body}" fill="${INK}" opacity="0.88"/></g>`);
+  }
+  if (st.hazard) {
+    const h = st.hazard, gl = GLYPH[h.glyph];
+    o.push(`<g transform="translate(${h.x},${h.y}) scale(1.2)" filter="url(#${key}-bleed)"><path d="${gl.body}" fill="${INK}"/>${gl.cut ? `<path d="${gl.cut}" fill="${PAPER}" opacity="0.85"/>` : ""}${(gl.wheels ?? []).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.8" fill="${INK}"/>`).join("")}</g>`);
+  }
+  return o.join("\n");
+}
+
+/** two vertical columns, right to left, split at the comma; the seal closes the last */
+function inscription(p: Plan, key: string): string {
+  const cols = zhLine(p).split(/[，,]/).filter(Boolean);
+  const size = 30, step = 38, top = 74;
+  let s = "", x = W - MX - 18, lastEnd = top;
+  for (const col of cols) {
+    const chars = [...col];
+    chars.forEach((ch, i) => {
+      s += `<text x="${x}" y="${top + i * step + size}" text-anchor="middle" font-family="${FONT.cjk}" font-size="${size}" fill="${INK}" filter="url(#${key}-bleed2)">${esc(ch)}</text>`;
+    });
+    lastEnd = top + chars.length * step;
+    x -= 46;
+  }
+  const sx = x + 46 - 18, sy = lastEnd + 14;
+  s += `<g transform="translate(${sx},${sy})" filter="url(#${key}-bleed2)"><rect width="36" height="36" rx="3" fill="${SEAL_RED}"/><text x="18" y="27.5" text-anchor="middle" font-family="${FONT.cjk}" font-size="25" fill="${PAPER}">${esc(SEAL[p.shape])}</text></g>`;
+  return s;
+}
+
+export function renderInkwash(d: Dilemma, opts: { choiceId?: string } = {}): string {
+  const p = plan(d, opts.choiceId);
+  const st = stage(p);
+  const key = keyOf("ink", d, p.act);
+
+  // the drawing sits low; the sky above it is the point
+  const sc = (W - MX * 2 + 24) / STAGE_W;
+  const sy = 392;
+  const place = `translate(${n2(MX - 12)},${sy}) scale(${n2(sc)})`;
+
+  // the title sets on one line where it can, else two balanced lines; the ledger stays anchored to the foot
+  const titleSize = fit(d.title, W - MX * 2, 24, 18, "serif");
+  const titleLines = textW(d.title, titleSize, "serif") <= W - MX * 2 ? [d.title] : wrap(d.title, W - MX * 2, 21, "serif", 2);
+  const titleY = H - 92 - (titleLines.length - 1) * 26;
+  const ledger = p.outcomes.map((o) => `${o.choice.label}: ${o.phrase}.`).join("  ");
+  const ledgerLines = wrap(ledger, W - MX * 2, 14, "serif", 2);
+  const wm = cn(Math.round(p.edWait));
+
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="${key}-t ${key}-d">
+<title id="${key}-t">${esc(d.title)}</title>
+<desc id="${key}-d">${esc(describe(p, "An ink-wash scroll"))}</desc>
 <defs>
-<filter id="bleed" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.013 0.018" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G"/></filter>
-<filter id="dry" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.08" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter>
-<filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="2" result="f"/><feColorMatrix in="f" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.2 1.05" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/></filter>
-<radialGradient id="pool5" cx="50%" cy="48%" r="60%"><stop offset="0%" stop-color="#0d0d0d" stop-opacity="0.92"/><stop offset="55%" stop-color="#1f1f1f" stop-opacity="0.7"/><stop offset="100%" stop-color="#2a2a2a" stop-opacity="0"/></radialGradient>
-<radialGradient id="pool1" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#1a1a1a" stop-opacity="0.75"/><stop offset="60%" stop-color="#2a2a2a" stop-opacity="0.4"/><stop offset="100%" stop-color="#2a2a2a" stop-opacity="0"/></radialGradient>
+<filter id="${key}-bleed" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="0.45"/></filter>
+<filter id="${key}-bleed2" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="${key}-dry" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.55" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4.2 0 0 0 3.1" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feDisplacementMap in="c" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="${key}-fibre" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.25" numOctaves="2" seed="9" result="f"/><feColorMatrix in="f" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.25 1.0"/></filter>
+<radialGradient id="${key}-pool" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${WASH}" stop-opacity="0.78"/><stop offset="55%" stop-color="${WASH}" stop-opacity="0.42"/><stop offset="100%" stop-color="${WASH}" stop-opacity="0"/></radialGradient>
+<radialGradient id="${key}-ghost" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${PALE}" stop-opacity="0.32"/><stop offset="70%" stop-color="${PALE}" stop-opacity="0.12"/><stop offset="100%" stop-color="${PALE}" stop-opacity="0"/></radialGradient>
 </defs>
-<rect width="680" height="540" fill="${PAPER}"/>
-<text x="525" y="430" font-family="serif" font-size="230" fill="${INK}" opacity="0.06" text-anchor="middle">${esc(cn(s.mainCount))}</text>
-<text x="345" y="${oneWmY}" font-family="serif" font-size="90" fill="${INK}" opacity="0.07" text-anchor="middle">${esc(cn(s.sideCount))}</text>
-<g filter="url(#dry)" opacity="0.82"><path d="M52,392 C 220,376 380,388 470,374 C 540,364 590,366 626,360" stroke="${INK}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M58,400 C 230,388 360,396 520,382" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.5"/></g>
-<ellipse cx="525" cy="360" rx="${rx5}" ry="${ry5}" fill="url(#pool5)" filter="url(#bleed)"/>
-<g filter="url(#bleed)" fill="${INK}">${figs}</g>
-${gesture}
-<g filter="url(#bleed)"><path d="M118,344 C 116,330 124,326 150,326 L188,326 C 196,326 198,332 196,344 C 198,360 196,370 188,372 L132,372 C 122,372 120,360 118,344 Z" fill="#161616"/><path d="M196,332 L214,350 L196,366 Z" fill="#161616"/><rect x="128" y="334" width="20" height="13" rx="2" fill="${PAPER}" opacity="0.85"/></g>
-<circle cx="140" cy="384" r="9" fill="#161616" filter="url(#bleed)"/><circle cx="178" cy="384" r="9" fill="#161616" filter="url(#bleed)"/>
-<g transform="translate(66,402)"><rect x="0" y="0" width="56" height="56" rx="3" fill="${SEAL}"/><text x="28" y="40" font-family="serif" font-size="34" fill="${PAPER}" text-anchor="middle">${esc(SEAL_CHAR[s.act.mechanism] ?? "墨")}</text></g>
-<text x="138" y="424" font-family="serif" font-size="22" fill="${INK}">${esc(d.title)}</text>
-<text x="138" y="448" font-family="serif" font-size="15" fill="#6b6b6b">${esc(d.domain ?? "")} · ${esc(ZH_LINE[s.act.mechanism] ?? "")}</text>
-<text x="66" y="500" font-family="monospace" font-size="12" fill="#8a8475">ink weight = expected deaths · ${esc(cn(s.mainCount))} ▸ ${esc(cn(s.sideCount))} · ${esc(s.causation)}</text>
-<rect width="680" height="540" fill="#1a1a1a" opacity="0.05" filter="url(#paper)"/>
+<rect width="${W}" height="${H}" fill="${PAPER}"/>
+<text x="${MX - 6}" y="372" font-family="${FONT.cjk}" font-size="250" fill="${INK}" opacity="0.045">${esc(wm)}</text>
+${inscription(p, key)}
+<g transform="${place}">
+${paint(p, st, key)}
+</g>
+${textBlock(titleLines, { x: MX, y: titleY, size: titleLines.length > 1 ? 21 : titleSize, lh: 26, face: "serif", fill: INK, extra: `letter-spacing="-0.01em"` })}
+${textBlock(ledgerLines, { x: MX, y: H - 64, size: 14, lh: 19, face: "serif", fill: "#5E5A53", extra: `font-style="italic"` })}
+<rect width="${W}" height="${H}" fill="#6B5E45" opacity="0.07" filter="url(#${key}-fibre)"/>
 </svg>`;
 }

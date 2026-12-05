@@ -1,74 +1,164 @@
-# Switchyard — art bible
+# Switchyard: art bible
 
-The visual identity is split by **medium**, because each renderer should play to its strength.
+Switchyard draws in two lanes, and both start from the same spec.
 
-## The three production lanes
-
-| lane | styles | tool | why |
+| lane | what it is | where it lives | why |
 |---|---|---|---|
-| **Graphic** | `risograph`, `inkwash`, `animated`, `editorial` | hand-authored **SVG**, spec-driven, in-engine | vector excels at flat color, screentone, type, schematic clarity, and deterministic reproducibility |
-| **Hero anime** | the cinematic key visual | **image generation** (NijiJourney 6), prompted by `animePrompt(d)` | character-grade anime has a hard ceiling in hand-coded bezier; an anime-specialised model is the right tool |
-| **The experience** | the two deployed chapters | [`scripts/_design.ts`](scripts/_design.ts) — the white room | a reader making a decision needs a diagram, not a mood |
+| **The renderers** | four SVG styles: `editorial`, `animated`, `risograph`, `inkwash` | [`src/render/`](src/render/) | a dilemma has to be drawable by a pure function, so 9,999 seeds give 9,999 coherent pictures |
+| **The experience** | the two deployed chapters, the white room | [`scripts/_design.ts`](scripts/_design.ts) | a reader making a decision needs a diagram, not a mood |
 
-The engine produces SVG for the graphic lane and a **prompt** for the hero lane — same spec, two outputs.
+There is no image-generation lane. Every picture the project ships is computed
+from the dilemma spec, deterministic, and reproducible from a seed.
 
-## The experience is its own lane
+## The renderers
 
-The Shinkai dusk below governs the **renderers and the hero prompts**. It does not
-govern the deployed chapters, and that separation is deliberate.
+`renderDiorama(d, { style, choiceId })` returns one self-contained SVG: a
+`<title>` and a `<desc>` that reads the whole ledger aloud for a screen reader,
+system font stacks only, no network, no script. Ids are prefixed per dilemma and
+choice, so any number of drawings can share a page.
+
+### One plan, one stage, four pens
+
+```
+spec ─► plan (shared.ts) ─► stage (stage.ts) ─► pen (editorial / animated / risograph / inkwash)
+```
+
+- **The plan** reads the spec and decides what is true: who is at risk under
+  waiting (`main`), who only under acting (`side`), the derived causation, each
+  choice's expected deaths, the domain, and the **shape** of the act.
+- **The stage** turns the plan into geometry on a 600 × 250 grid: surfaces,
+  groups placed as crowds (two rows at most, `+n` past that), the path the act
+  sends the hazard down, the lever, the deck, the supply lines. Every pen draws
+  the same stage, so every style shows the same thing.
+- **The pens** only decide how it looks.
+
+| the spec says | the drawing does |
+|---|---|
+| `count` | the size of the crowd and the numeral above it |
+| mechanism `reroute` | **divert**: a spur peels off to the few; **loop**, when the means or the topology loops back: the spur returns to the many |
+| mechanism `interpose` | **interpose**: the one stands on a deck above the path, and a dashed arc drops them into it |
+| mechanism `consume` | **consume**: supply lines run from the one to each of the many (organs, compute) |
+| mechanism `withhold`, or no side group | **allocate**: one resource above, a line to each group, the chosen line drawn |
+| only omission | **still**: nothing open to you stops the hazard |
+| derived causation `means` | a drafting bracket around the one, and "used as a means" under them |
+| a fate with `prob < 1` | a dashed strike and its percentage; the figure is drawn as lost only when the death is likely (p ≥ 0.5) |
+| domain (rail, road, hospital, lifeboat, datacenter) | the setting: sleepers, a road with a kerb and a wall, patients lying down, a hull on water, server racks and an agent |
+
+Domains are normalised from the spec's `domain` string by alias, falling back to
+the hazard kind, so an unknown domain still gets a coherent setting.
+
+### Death is drawn, never faded
+
+A figure's fill drops out and leaves an outline, present and empty and exactly
+where it was, and one line is struck through the group's baseline. Fading a party
+out on white would let them dissolve into the paper. An uncertain death is a
+dashed strike with its probability beside it, never a half-transparent person.
+
+### The four styles
+
+**Editorial** (640 × 400, the default). The white room's own plate: near-white
+ground, New York title, SF Pro labels, greyscale everywhere except the signal
+colour, which belongs to the act and its path. A ledger runs under the drawing
+with a dot on the choice that is depicted.
+
+**Animated** (640 × 400). The editorial plate given time, as a 7 s SMIL loop
+that plays inside an `<img>` and on GitHub. The lever throws (or the body drops,
+or the supply lines run), the hazard travels the chosen path and its trail draws
+behind it, the struck group empties, the tally in the corner counts the dead, it
+holds, and it resets. Easing is the white room's `--e-bear`: slow start,
+relentless middle. Under `prefers-reduced-motion` the drawing ships its still end
+state instead; with SMIL off it shows the first frame, which is complete.
+
+**Risograph** (600 × 800). A two-drum print: Blue `#0078BF` draws the world,
+Fluorescent Pink `#FF48B0` draws what the act does, overprinted with multiply and
+a slight misregistration, on cream stock with ink speckle. The stage is tilted
+and the expected deaths under waiting are set as one large pink numeral, with the
+cost of acting smaller below it. Halftone coverage on a struck figure is its
+death probability. A stamp names the case: *a person is not a tool* (means),
+*foreseen, not intended* (side effect), *not enough for everyone* (allocation).
+
+**Ink wash** (600 × 800, 水墨). A hanging scroll with 留白: the drawing sits low and
+small, the sky above it is the point. Ink pools under each group with area
+proportional to expected deaths, dense under the act and a faint ghost under the
+road not taken. Two vertical columns of classical Chinese state the act (改道，舍一以全五),
+closed by a red seal that names the shape (岔 divert, 环 loop, 推 interpose,
+取 consume, 配 allocate). The waiting toll stands behind everything as a faint
+numeral.
+
+## The experience
 
 The trolley problem was published in 1967 as a diagram; the melodrama came later.
-A saturated dusk with god-rays and a bloom on impact makes five deaths look like a
-film still, and the reader gets to *feel* something instead of *decide* something.
-The white room refuses that trade: near-white ground, one uninterrupted sheet,
-New York for the fiction and SF Pro for the interface, and greyscale everywhere
-except a single signal colour that belongs to the hazard and to nothing else.
+A saturated dusk with a bloom on impact makes five deaths look like a film still,
+and the reader gets to *feel* something instead of *decide* something. The white
+room refuses that trade: near-white ground, one uninterrupted sheet, New York for
+the fiction and SF Pro for the interface, and greyscale everywhere except a single
+signal colour that belongs to the hazard and to nothing else.
 
-Two things carry over rather than being invented twice:
+Two things are shared with the renderers rather than invented twice:
 
-- **The accent is `CORAL #D85A30` / `CORALDARK #993C1D`**, taken from
-  [`src/render/editorial.ts`](src/render/editorial.ts) — so the library's own
-  renderer and the deployed pages share one accent by construction.
-- **A person is the `person()` glyph** from the same file: head, rounded
-  shoulders, no face. Chapter two's rule — *a hierarchy of lives, never a face* —
-  now applies to both chapters and to the editorial renderer alike.
+- **The accent is signal `#D85A30` / signal ink `#993C1D`**, the `PALETTE` in
+  [`src/render/editorial.ts`](src/render/editorial.ts), so the library's plate and
+  the deployed pages share one accent by construction.
+- **A person is one glyph** ([`PERSON` in `src/render/stage.ts`](src/render/stage.ts)):
+  head, rounded shoulders, no face. Chapter two's rule, *a hierarchy of lives,
+  never a face*, holds for both chapters and every renderer.
 
-Death is drawn, never faded: the glyph's fill drops out and leaves an outline,
-present and empty and exactly where it was, and one line is struck through the
-group's baseline. Fading a party out on white would let them dissolve into the
-paper, which is the aestheticization the lane exists to avoid.
+The canon page (`node scripts/preview.ts`, then `out/preview.html`) sits in the
+white room too: one centred column with white on both sides, every canon dilemma
+and a few generated ones in all four styles.
 
-## House style (locked)
+### One game in two chapters
 
-Decided after a four-hand comparison (Shinkai·Tanaka / CLAMP / Amano / Ghibli):
+Both chapters run the same four beats with the same parts, so the second one
+plays like a new level of the same game rather than another site.
 
-- **World + light: Makoto Shinkai / CoMix Wave Films.** Saturated dusk skies (indigo → magenta → gold), god rays, lens flare, volumetric backlight, rim-lit figures, melancholic atmosphere. This is the look the project was anchored on from the start.
-- **Character design: Masayoshi Tanaka** (Shinkai's own designer — *your name*, *Weathering With You*). Clean, modern, ~7.5-head proportions, expressive but grounded. Chosen for **coherence** with the lighting and the yearning register the dilemma wants.
-- **Do not blend hands.** A blended figure reads as the soulless "anime average." Reference one hand and commit. CLAMP's elongated fate-coded look is reserved for occasional **special-edition covers**, not the house style.
+- **The cover is the drawing.** The kicker and title sit over the first picture,
+  and the picture itself is pressable: clicking it begins, like Begin does.
+  Reaching for Begin (pointer or focus) makes the picture stir. In chapter one
+  the trolley creeps up its run-up; in chapter two the panes part slightly and
+  the signal bracket hops between the four lives behind the glass. Pressing
+  Begin steps into that picture: the title fades and the drawing
+  rises into place. There is no credit on a cover; the longer introduction
+  waits below the fold.
+- **The yard is the route map.** `yard({ n })` in `_design.ts` draws a chapter as
+  a signal-box diagram: one main line, and at each junction a loop that leaves it
+  and comes back. One geometry at three sizes: `map dream` on chapter one's
+  cover (an imagined route, dashed), the strip on the bottom rail while you play,
+  and `big all` on the ending. Chapter two uses the same yard with three
+  junctions, one per rule. Set legs are drawn in signal, because the route is
+  the hazard's own trail, abstracted.
+- **After a choice, always in this order:** the outcome (your choice, restated),
+  then the **learn card** (`aside.fact`: a small label, the idea's name as the
+  headline, the person and year as a byline when there is one, then two or three
+  sentences), then the **voice row** (`voiceRow()`), then Continue. The voice row
+  is five short names in one row under a one-line prompt. Each is a toggle
+  (`aria-pressed`), and all five speak into one shared area (`#speech`,
+  `aria-live`) that shows one voice at a time, full name and school over the
+  line. Hearing one is optional; Continue never waits for it. On a desktop the
+  outcome and card take the left column and the voices and Continue the right,
+  with Continue in a fixed place; on a phone it is plain reading order and
+  Continue is not sticky. Below 532px of row width the tokens wrap 3 + 2.
+- **The ending is a place to explore, not a verdict.** Every decision you made
+  comes back as a live control: chapter one's switches, chapter two's rules as
+  radio buttons. Switching rewrites only what that choice decides, in place
+  (`T.recompose`). In chapter two the written option keeps a ring, a caption
+  names it ("what you wrote") once you move off it, and a quiet "Trying rules
+  you did not write" with **Back to your rules** shows whenever the page no
+  longer matches what you wrote; Escape does the same as Back. The closing
+  credit is always the last line.
+- **Nothing is lost, and an ending can be passed on.** Each choice is saved in
+  the tab (`_modules/progress.js`), so a reload or a stray click on the
+  wordmark brings the cover back with **Continue from junction 3** (or rule 2,
+  or **Go to the ending**) and **Start from the beginning** beside it. On the
+  ending the address holds the route or rules you wrote and, once you switch
+  any, the ones on screen (`#route=101100&try=…`, `#rules=021&life=…`), so a
+  copied link opens that ending, after its cover. A link that does not read
+  cleanly is ignored whole (`test/progress.test.ts`).
+- **Nothing moves on its own for long.** The covers' idle motion rests after
+  about five seconds (`T.idle`) and wakes under the pointer or the keyboard.
 
-## Palette (shared across lanes)
-
-The Shinkai dusk gradient and the figure values, as used by the renderers:
-
-```
-sky      indigo #2b2a55 → violet #6b4f86 → rose #c75f81 → amber #ef9a5a → gold #f7c873
-figure   core #241B38 (never pure black) ; ambient plane #4A4660 ; core shadow #15101F
-rim      transition #FFB259 → saturated #FF8A3D / #FFC27A → white-hot cap #FFF0C8
-bounce   cool teal #3E5A6B with a #5B8299 edge sliver
-lit face #CB9A82 ; catchlight #FFF6E8
-```
-
-## Hero-art prompting
-
-`animePrompt(d)` returns `{ prompt, negative, niji, aspect }`, driven by the spec:
-
-- **domain** swaps the apparatus + setting (rail → switch lever; hospital → scalpel; road → steering wheel; datacenter → kill-switch; lifeboat → davit rope) — the engine's way of saying *it was never about trains*.
-- **count** sets the crowd in danger.
-- **derived causation** sets the protagonist's emotion: `means` → anguish (using a person as a tool); `side_effect` → tragic resolve.
-
-```ts
-import { animePrompt, footbridge } from "@switchyard/core";
-console.log(animePrompt(footbridge).niji);   // paste into NijiJourney 6
-```
-
-Standing **negative prompt**: `extra fingers, deformed hands, mutated, lowres, blurry, western cartoon, 3d render, photorealistic, watermark, text, flat lighting, oversaturated, chibi`.
+The share card (`node scripts/og.ts`, written to `scripts/_assets/og.png`) is
+chapter one's cover photographed: the kicker and title, the first junction with
+the trolley at the edge of the drawing, and the yard map with one route
+imagined. It is built from the cover's own classes, so rerun it whenever the
+cover changes.

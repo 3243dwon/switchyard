@@ -31,6 +31,7 @@ jobs:
           cp out/play.html site/index.html      # chapter one — the experience IS the landing
           cp out/veil.html site/veil.html        # chapter two — the veil of ignorance
           cp out/preview.html site/preview.html  # every dilemma, every style
+          cp scripts/_assets/og.png site/og.png  # social card (SITE.image); rebuild with: node scripts/og.ts
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

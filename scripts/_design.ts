@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 /**
  * THE WHITE ROOM — Switchyard's design system.
  *
@@ -12,6 +14,17 @@
  * trade. Everything here is ink on one uninterrupted sheet: the scene is a drawn
  * diagram, the prose is set on the same sheet, the progress rail is six ticks on
  * the same sheet. Nothing is behind anything.
+ *
+ * THE FRAME. Every page is one composition, centred, with the room left empty on
+ * either side. Nothing is pinned to the viewport's edges — not the wordmark, not
+ * the sound control, not the progress rail. They sit on the frame's own top and
+ * bottom edges, so the chrome belongs to the drawing rather than to the browser.
+ * Inside the frame the drawing is the stage: it takes the full frame width, and
+ * the words are set beneath it on a two-column grid that shares its edges, so
+ * scene and text read as one plate instead of a picture above a form.
+ *
+ * Immersion comes from scale, composition, pacing and sound — never from light.
+ * No dusk, no bloom, no vignette, no shake.
  *
  * Type is Apple's own split — New York sets the words of the fiction, SF Pro sets
  * the words of the interface, and nothing crosses. Both come from the system, so
@@ -45,6 +58,64 @@ export const C = {
   /* Kept separate on purpose, so "red means something is going to kill someone"
      and "blue means the system is talking to you" never collide. */
   focus: "#0071E3",
+} as const;
+
+/* ---------------------------------------------------------------------------
+   STORY — the frame's words. Every reader-facing sentence about the sequence,
+   the reader's path or the site lives in scripts/_story.json (see STORY.md);
+   this file only reads it, so the attribution, the button verbs and the sound
+   labels have exactly one source.
+   --------------------------------------------------------------------------- */
+export const STORY = JSON.parse(readFileSync(new URL("./_story.json", import.meta.url), "utf8"));
+
+/* ---------------------------------------------------------------------------
+   SITE — where the site lives, and the interface's own small print: link
+   labels, hints, accessible names. Nothing here is fiction.
+   --------------------------------------------------------------------------- */
+export const SITE = {
+  name: "Switchyard",
+  url: "https://3243dwon.github.io/switchyard/",
+  repo: "https://github.com/3243dwon/switchyard",
+  /** Visible on both begin screens and both endings. From _story.json. */
+  attribution: STORY.attribution as string,
+  sources: STORY.sources as string,
+  canon: { href: "preview.html", label: "The canon" },
+  source: { label: "The library on GitHub" },
+  chapters: [
+    { n: 1, word: "one", href: "./", path: "", title: "Inside the moment" },
+    { n: 2, word: "two", href: "veil.html", path: "veil.html", title: "The veil of ignorance" },
+  ],
+  /** Social card, served from the site root. Set to "" to drop og:image. */
+  image: "og.png",
+  imageAlt: "Inside the moment, chapter one: a trolley coming up to a junction, five workers on the main line and one on the spur, above a map of the six junctions.",
+  ui: {
+    begin: STORY.ui.begin as string,
+    next: STORY.ui.continue as string,
+    soundOn: STORY.ui.soundOn as string,
+    soundOff: STORY.ui.soundOff as string,
+    skip: STORY.ui.skip as string,
+    fresh: STORY.ui.fresh as string,
+    toEnding: STORY.ui.toEnding as string,
+    choices: "Your choice",
+    card: "{n} of {total}",
+    hints: {
+      choose: "press <kbd>1</kbd>–<kbd>{n}</kbd>",
+      voices: "<kbd>esc</kbd> skip · <kbd>→</kbd> continue",
+      turn: "<kbd>→</kbd> skip",
+    },
+  },
+};
+
+/* The curves, once. CSS reads them as --e-* tokens and the page scripts read
+   them from here, so a moment and its drawing can never drift onto two
+   different curves. */
+export const EASE = {
+  out: "cubic-bezier(.22,.61,.36,1)",
+  enter: "cubic-bezier(.16,1,.3,1)",
+  bear: "cubic-bezier(.32,.06,.62,1)",    /* the approach: slow start, relentless middle */
+  commit: "cubic-bezier(.5,0,.9,1)",      /* the divert: accelerates into the strike */
+  roll: "cubic-bezier(.45,0,.25,1)",      /* the yard trolley running a route: away gently, in settled */
+  creep: "cubic-bezier(.4,0,.6,1)",       /* the cover trolley inching while Begin is held */
 } as const;
 
 const vars = (c: typeof C) =>
@@ -85,7 +156,17 @@ export const TOKENS = `:root{
   --s6:32px; --s7:48px; --s8:64px; --s9:96px; --s10:144px;
   --gutter:var(--s6);
   --measure:34rem;        /* prose — ~62 characters at --t-lead */
-  --measure-wide:46rem;   /* the drawing plate */
+  --measure-wide:46rem;   /* kept for the library's pages */
+
+  /* — the frame. 1040px is the widest the composition ever gets; past that the
+       extra width is room, not page. At 1440 that leaves 200px of white on each
+       side, which is the point. --side never drops below the gutter, so even a
+       phone keeps a margin. — */
+  --frame:65rem;
+  --side:max(var(--gutter),6vw);
+  --rail-h:64px;
+  --scene-max:38svh;      /* the drawing yields height before it yields width */
+  --room-top:var(--s5);
 
   /* — hairlines that stay hairlines — */
   --hair:1px;
@@ -94,256 +175,918 @@ export const TOKENS = `:root{
        border-radius:2px was the clearest non-designer tell in the file. — */
   --r-xs:6px; --r-s:10px; --r-m:14px; --r-l:20px; --r-pill:980px;
 
-  /* — motion. Apple speed. — */
+  /* — motion. Apple speed for the interface; diegetic time for the drawing. — */
   --d-1:120ms;  /* hover, focus, toggle        */
   --d-2:240ms;  /* dot fill, chevron, state    */
   --d-3:400ms;  /* content arriving, transition*/
+  --d-press:160ms;
   --d-approach:900ms;  /* the trolley closing on the junction. Diegetic travel,
                           so it keeps more time than a UI transition: at 400ms it
                           teleports instead of approaching. */
   --d-commit:450ms;    /* the trolley taking the track you set */
 
-  --e-out:cubic-bezier(.22,.61,.36,1);
-  --e-enter:cubic-bezier(.16,1,.3,1);
-  --e-exit:cubic-bezier(.7,0,.84,0);
-  --e-bear:cubic-bezier(.32,.06,.62,1);   /* the approach: slow start, relentless middle */
-  --e-commit:cubic-bezier(.5,0,.9,1);     /* the divert: accelerates, and does NOT
+  --e-out:${EASE.out};
+  --e-enter:${EASE.enter};
+  --e-press:cubic-bezier(.23,1,.32,1);
+  --e-bear:${EASE.bear};   /* the approach: slow start, relentless middle */
+  --e-commit:${EASE.commit};     /* the divert: accelerates, and does NOT
                                              decelerate into the strike */
 }
 @media (max-width:700px){:root{
   --t-display:34px; --t-title:27px; --t-lead:21px; --t-body:17px;
   --t-sub:15px; --t-caption:13px; --t-micro:11px;
-  --gutter:20px;
+  --gutter:20px; --rail-h:52px; --room-top:var(--s2);
 }}
+@media (max-height:860px) and (min-width:701px){:root{--rail-h:52px;--scene-max:34svh;--room-top:var(--s2)}}
 @media (-webkit-min-device-pixel-ratio:2){:root{--hair:.5px}}`;
 
 /* ---------------------------------------------------------------------------
-   RESET + the room
+   RESET + the room + the frame
    --------------------------------------------------------------------------- */
 export const BASE = `
 *{margin:0;padding:0;box-sizing:border-box}
 /* No -webkit-font-smoothing:antialiased. On light grounds it thins the strokes,
    and it is exactly what makes light-mode type look weak and washed. */
 html,body{height:100%;background:var(--paper-2);color:var(--ink);
-  font-family:var(--serif);font-synthesis:none;font-optical-sizing:auto}
+  font-family:var(--serif);font-synthesis:none;font-optical-sizing:auto;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow:hidden}
+button{font:inherit;color:inherit}
 
-/* — the room: top rail, the sheet, bottom rail — */
-#stage{position:relative;display:grid;grid-template-rows:56px 1fr 56px;
-  width:100%;height:100svh;overflow:hidden;background:var(--paper-2)}
+/* — the room is the viewport; the composition is the frame inside it — */
+#stage{position:relative;height:100svh;overflow:hidden;background:var(--paper-2);
+  display:flex;justify-content:center;
+  padding:0 max(var(--side),env(safe-area-inset-right)) env(safe-area-inset-bottom) max(var(--side),env(safe-area-inset-left))}
+.frame{position:relative;width:100%;max-width:var(--frame);height:100%;min-height:0;
+  display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:var(--rail-h) minmax(0,1fr) var(--rail-h)}
 
-#room{grid-row:2;min-height:0;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:var(--s5);
-  padding:var(--s4) var(--gutter);overflow-y:auto;
-  transition:opacity var(--d-3) var(--e-out)}
-#room::-webkit-scrollbar{width:0;height:0}
+/* The scene is anchored to the top of the room, not centred in it: a centred
+   pair would move the drawing every time the words beneath it changed height. */
+#room{grid-row:2;grid-column:1;position:relative;min-height:0;overflow-y:auto;
+  overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--rule) transparent;
+  overflow-x:hidden;display:flex;flex-direction:column;gap:var(--s6);
+  padding:var(--room-top) 0 var(--s5)}
 
-/* — the drawing plate. A definite height: an SVG sized in percentages inside an
-     auto-basis flex item resolves to zero, and the plate silently collapses.
-     'meet', not 'slice' — a plate with air, not a backdrop bled to the edges. — */
-#scene{flex:0 1 auto;width:min(var(--measure-wide),88vw);
-  height:clamp(120px,24vh,214px);min-height:88px;
-  display:flex;align-items:center;justify-content:center}
-#scene svg{width:100%;height:100%;display:block}
-#scene.in{animation:enter var(--d-3) var(--e-enter) both}
-@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* — the drawing plate. Full frame width; the height follows the drawing's own
+     3.2:1 band until the viewport runs short, then 'meet' shrinks the drawing
+     inside an unchanged plate. On a phone the band would be a 103px strip, so
+     the plate goes 16:10 there and the drawing frames itself to it. — */
+#scene{position:relative;flex:none;width:100%;aspect-ratio:1280/400;max-height:var(--scene-max);
+  transition:opacity 640ms var(--e-enter),transform 760ms var(--e-enter)}
+#scene svg{width:100%;height:100%;display:block;overflow:visible}
+@media (max-width:700px){#scene{aspect-ratio:16/10}}
 
-/* — the words. margin-inline:auto matters for the ending, where #room switches
-     to display:block and flex centring no longer applies. — */
-#text{flex:0 0 auto;width:min(var(--measure),88vw);margin-inline:auto}
+/* While a moment is open the drawing stays on the sheet. When the words run
+   longer than the room (a phone, a short window), they scroll under the plate
+   instead of taking it with them, so the outcome is in view while the voices
+   are read. The fade is the sheet's own colour, so nothing is cut hard. The
+   plate holds below the room's top padding (sticky keeps to it), so a band of
+   sheet covers that strip too, and no words show between the bar and the plate. */
+#stage[data-phase="choose"] #scene,#stage[data-phase="voices"] #scene{position:sticky;top:0;z-index:2;background:var(--paper-2)}
+#stage[data-phase="choose"] #scene::before,#stage[data-phase="voices"] #scene::before{content:"";position:absolute;
+  left:0;right:0;bottom:100%;height:var(--room-top);pointer-events:none;background:var(--paper-2)}
+#stage[data-phase="choose"] #scene::after,#stage[data-phase="voices"] #scene::after{content:"";position:absolute;
+  left:0;right:0;top:100%;height:var(--s5);pointer-events:none;
+  background:linear-gradient(var(--paper-2),rgba(251,251,253,0))}
+
+/* — the words: two columns on the plate's edges. a = the reading, b = the act
+     (choices, voices), c = what comes next. On a narrow screen they stack in
+     that order, so the button always arrives after what it answers. — */
+#text{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-areas:"a b" "c b";grid-template-rows:auto 1fr;column-gap:var(--s8);align-items:start;
+  transition:opacity var(--d-2) var(--e-out),transform var(--d-3) var(--e-out)}
+.ca{grid-area:a;min-width:0}
+.cb{grid-area:b;min-width:0}
+.cb.low{align-self:end}
+.cc{grid-area:c;min-width:0;margin-top:var(--s5);align-self:end}
+.cc:empty{display:none}
+/* On a short window the reading can outrun the room. The act and the way on
+   then hold at the bottom edge of what is visible instead of falling below
+   it, so a choice is never off-screen while it is the thing to do. */
+@media (min-width:900px){.cb.low,.cc{position:sticky;bottom:0;background:var(--paper-2)}}
+@media (max-width:899px){
+  #text{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "b" "c";grid-template-rows:none}
+  .cc{align-self:start}
+  .cb{margin-top:var(--s6)}
+  .cb:empty{display:none}
+}
 
 /* — type roles — */
-.title{font:400 var(--t-sub)/1.3 var(--serif);letter-spacing:var(--tr-sub);
-  color:var(--ink-2);margin-bottom:var(--s5)}
+.title{font:400 var(--t-sub)/1.3 var(--serif);letter-spacing:var(--tr-sub);text-wrap:balance;
+  color:var(--ink-2);margin-bottom:var(--s4)}
+.sit{font:400 var(--t-body)/1.5 var(--serif);letter-spacing:var(--tr-body);
+  color:var(--ink-2);margin-bottom:var(--s3);text-wrap:pretty}
 /* A lede, then the facts. Three sentences at the same weight read as three
    equal announcements; setting the first larger makes the block a paragraph
-   with a shape, and buys back the height the drawing needs. */
-.sit{font:400 var(--t-body)/1.5 var(--serif);letter-spacing:var(--tr-body);
-  color:var(--ink-2);margin-bottom:var(--s2)}
-.sit:first-of-type{font:400 var(--t-lead)/1.42 var(--serif);
-  letter-spacing:var(--tr-lead);color:var(--ink);margin-bottom:var(--s3)}
-.stakes{font:400 var(--t-caption)/1.4 var(--sans);letter-spacing:var(--tr-flat);
-  color:var(--ink-3);margin-top:var(--s4)}
+   with a shape. */
+.sit.lede{font:400 var(--t-lead)/1.36 var(--serif);
+  letter-spacing:var(--tr-lead);color:var(--ink);margin-bottom:var(--s4)}
+.stakes{font:500 var(--t-caption)/1.4 var(--sans);letter-spacing:var(--tr-flat);
+  color:var(--ink-2);margin-bottom:var(--s3);font-variant-numeric:tabular-nums}
 .did{font:400 var(--t-lead)/1.3 var(--serif);letter-spacing:var(--tr-lead);
-  color:var(--ink);margin-bottom:var(--s2)}
-.consequence{font:400 var(--t-body)/1.55 var(--serif);letter-spacing:var(--tr-body);
-  color:var(--ink-2);margin-bottom:var(--s5)}
+  color:var(--ink);margin-bottom:var(--s3);text-wrap:balance}
+.consequence{font:400 var(--t-body)/1.5 var(--serif);letter-spacing:var(--tr-body);
+  color:var(--ink-2);text-wrap:pretty}
+[tabindex="-1"]:focus{outline:none;border-radius:0}   /* a focused title keeps its square hairline */
 
-/* A fixed name column. 'auto' lets "The one who would be the person worth
-   being" set the column width and strangle the lines down to three words each. */
-.voices{display:grid;grid-template-columns:10rem 1fr;gap:var(--s3) var(--s5)}
-.voice{display:contents}
-.voice .vn{font:600 var(--t-caption)/1.4 var(--sans);letter-spacing:var(--tr-flat);
-  color:var(--ink-3);align-self:start;padding-top:3px}
-.voice .vl{font:400 var(--t-body)/1.55 var(--serif);letter-spacing:var(--tr-body);color:var(--ink-2)}
+/* What changed since the last moment: a note to the reader, not the fiction
+   and not chrome — italic, quieter, and set off from the moment's title by a
+   hairline. (ink-2, not ink-3: at 17px ink-3 is 3.5:1 and fails AA.) */
+.change{font:italic 400 var(--t-sub)/1.45 var(--serif);letter-spacing:var(--tr-sub);
+  color:var(--ink-2);text-wrap:pretty;max-width:30rem}
+.change+.change{margin-top:var(--s2)}
+.change+.title{margin-top:var(--s3);padding-top:var(--s3);border-top:var(--hair) solid var(--rule)}
+.title{color:var(--ink)}
+
+/* The voices are a column of margin notes beside what you did: a name in the
+   interface face, the line in the fiction's. */
+.voices{display:flex;flex-direction:column;gap:var(--s4)}
+.voice .vn{display:block;font:600 var(--t-caption)/1.4 var(--sans);letter-spacing:var(--tr-flat);
+  color:var(--ink-2);margin-bottom:2px}
+/* the school a voice speaks for: inline after its name, so naming them costs
+   no extra line. The span opens with a no-break space and never wraps inside,
+   so a narrow line breaks within the name — never before the dot, never
+   between "virtue" and "ethics". */
+.vs{font-weight:400;white-space:nowrap}
+.vlead{font:italic 400 var(--t-sub)/1.45 var(--serif);letter-spacing:var(--tr-sub);
+  color:var(--ink-2);margin-top:var(--s5);max-width:30rem;text-wrap:pretty}
+.voice .vl{display:block;font:400 var(--t-sub)/1.5 var(--serif);letter-spacing:var(--tr-sub);
+  color:var(--ink-2);text-wrap:pretty}
 .voice.linger .vn{color:var(--signal-ink)}
 .voice.linger .vl{color:var(--ink)}
 
-/* — the reveal — */
-.line,.voice,.endline,.clead,.cvoice,.did,.consequence,.born,.fate{
-  opacity:0;transform:translateY(6px);
-  transition:opacity var(--d-3) var(--e-enter),transform var(--d-3) var(--e-enter)}
+/* — the reveal. Opacity arrives a little before position, so a line is legible
+     by the time it settles rather than after. — */
+.line,.voice,.endline,.clead,.cvoice,.did,.consequence,.born,.fate,.rec,.vlead{
+  opacity:0;transform:translateY(8px);
+  transition:opacity 520ms var(--e-enter),transform 680ms var(--e-enter)}
 .line.show,.voice.show,.endline.show,.clead.show,.cvoice.show,
-.did.show,.consequence.show,.born.show,.fate.show{opacity:1;transform:none}
-/* a display:contents row cannot be transformed; fade its children instead */
-.voice>*{opacity:0;transition:opacity var(--d-3) var(--e-enter)}
-.voice.show>*{opacity:1}
+.did.show,.consequence.show,.born.show,.fate.show,.rec.show,.vlead.show{opacity:1;transform:none}
 `;
 
 /* ---------------------------------------------------------------------------
    CONTROLS — the choice row is the primary control of the whole experience.
    --------------------------------------------------------------------------- */
 export const CONTROLS = `
-.choices{margin-top:var(--s6)}
-.choice{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:var(--s4);
-  width:100%;min-height:56px;padding:15px var(--s2);text-align:left;cursor:pointer;
-  background:none;border:0;border-top:var(--hair) solid var(--rule);
-  font:400 var(--t-lead)/1.3 var(--serif);letter-spacing:var(--tr-lead);color:var(--ink);
-  transition:background var(--d-1) var(--e-out)}
+.choices{display:flex;flex-direction:column}
+/* A row, not a card: hairline above and below. The hover fill floats inside the
+   row on a radius, so the rules stay unbroken while the row lights. */
+.choice{position:relative;isolation:isolate;display:grid;grid-template-columns:12px minmax(0,1fr) auto;
+  align-items:center;gap:var(--s4);width:100%;min-height:64px;padding:var(--s4) var(--s3);
+  text-align:left;cursor:pointer;background:none;border:0;border-top:var(--hair) solid var(--rule);
+  font:400 var(--t-lead)/1.25 var(--serif);letter-spacing:var(--tr-lead);color:var(--ink);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:opacity var(--d-3) var(--e-out)}
 .choice:last-child{border-bottom:var(--hair) solid var(--rule)}
-.choice:hover{background:var(--paper-3)}
-.choice:active{background:var(--rule-soft)}
+.choice::before{content:"";position:absolute;inset:5px 0;z-index:-1;border-radius:var(--r-s);
+  background:var(--paper-3);opacity:0;transform:scale(.99);
+  transition:opacity var(--d-1) var(--e-out),transform var(--d-press) var(--e-press),background-color var(--d-1) var(--e-out)}
+.choice .lbl{display:block;transition:transform var(--d-press) var(--e-press)}
 
 /* the dot: the only place --signal appears in the interface. It means
    "this is the one that moves." */
 .choice .dot{width:8px;height:8px;border-radius:50%;background:none;
-  box-shadow:inset 0 0 0 1px var(--rule);transition:background var(--d-2) var(--e-out)}
-.choice:hover .dot,.choice:focus-visible .dot{background:var(--signal);box-shadow:none}
-.choice .chev{color:var(--ink-3);display:flex;
-  transition:transform var(--d-2) var(--e-out),color var(--d-2) var(--e-out)}
-.choice:hover .chev{transform:translateX(4px);color:var(--ink-2)}
+  box-shadow:inset 0 0 0 1px var(--ink-4);
+  transition:background-color var(--d-2) var(--e-out),transform var(--d-press) var(--e-press)}
+
+/* the key that does it. Shown only where there is a keyboard to press it. */
+.choice .key{display:inline-flex;align-items:center;justify-content:center;
+  min-width:24px;height:24px;padding:0 7px;border-radius:var(--r-xs);
+  font:500 12px/1 var(--sans);letter-spacing:0;color:var(--ink-2);
+  box-shadow:inset 0 0 0 1px var(--rule);
+  transition:color var(--d-1) var(--e-out),box-shadow var(--d-1) var(--e-out)}
+.choice .chev{display:none;color:var(--ink-3)}
+
+@media (hover:hover) and (pointer:fine){
+  .choice:hover::before{opacity:1;transform:none}
+  .choice:hover .dot{background:var(--signal);box-shadow:none}
+  .choice:hover .key{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink-3)}
+}
+@media (hover:none),(pointer:coarse){
+  .choice .key{display:none}
+  .choice .chev{display:flex}
+}
+.choice:focus-visible::before{opacity:1;transform:none}
+.choice:focus-visible .dot{background:var(--signal);box-shadow:none}
+
+/* Pressed: the row gives under the finger. The rules do not move; the fill,
+   the dot and the words do. */
+.choice:active::before{opacity:1;transform:none;background:var(--rule-soft)}
+.choice:active .dot{transform:scale(1.5)}
+.choice:active .lbl{transform:translateX(3px)}
+
+/* Decided: the row you chose holds; the other one leaves the sheet. */
+.choices.decided .choice{cursor:default;pointer-events:none}
+.choice.chosen::before{opacity:1;transform:none}
+.choice.chosen .dot{background:var(--signal);box-shadow:none;transform:scale(1.5)}
+.choice.chosen .lbl{transform:translateX(3px)}
+.choice.declined{opacity:0;transition-duration:var(--d-2)}
 
 /* one advance control, one verb */
-.advance{display:inline-flex;align-items:center;gap:var(--s2);margin-top:var(--s5);
-  min-height:48px;padding:14px var(--s6);
+.advance{display:inline-flex;align-items:center;gap:var(--s2);
+  min-height:48px;padding:14px var(--s6);text-decoration:none;
   font:500 var(--t-sub)/1 var(--sans);letter-spacing:var(--tr-sub);
   color:var(--paper);background:var(--ink);border:0;border-radius:var(--r-pill);cursor:pointer;
-  opacity:0;transition:opacity var(--d-3) var(--e-enter),background var(--d-1) var(--e-out)}
-.advance.show{opacity:1}
-.advance:hover{background:#000}
-.advance.quiet{background:none;color:var(--ink-2);padding:12px 0;min-height:44px;text-decoration:none}
-.advance.quiet:hover{background:none;color:var(--ink)}
-.advance svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  opacity:0;visibility:hidden;
+  transition:opacity var(--d-3) var(--e-enter),background-color var(--d-1) var(--e-out),transform var(--d-press) var(--e-press)}
+.advance.show{opacity:1;visibility:visible}
+@media (hover:hover){.advance:hover{background:#000}}
+.advance:active{transform:scale(.97)}
+.advance.quiet{background:none;color:var(--ink-2);padding:12px var(--s1);min-height:44px}
+@media (hover:hover){.advance.quiet:hover{background:none;color:var(--ink)}}
+.advance svg{transition:transform var(--d-2) var(--e-out)}
+@media (hover:hover){.advance:hover svg{transform:translateX(3px)}}
 
 /* Focus is never removed. It is the primary control of the experience, and the
    old rule set outline:none on :focus-visible. */
 :focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:var(--r-xs)}
+.choice:focus-visible{outline-offset:-2px;border-radius:var(--r-s)}
 
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;
+  padding:0 5px;border-radius:5px;font:500 11px/1 var(--sans);color:var(--ink-2);
+  box-shadow:inset 0 0 0 1px var(--rule)}
+
+/* the way past the header, for the keyboard: hidden until it has focus */
+.skip{position:fixed;z-index:20;left:var(--s4);top:var(--s3);padding:var(--s2) var(--s4);border-radius:var(--r-pill);
+  background:var(--ink);color:var(--paper);font:500 var(--t-caption)/1.4 var(--sans);transform:translateY(-200%)}
+.skip:focus-visible{transform:none}
+#room:focus{outline:none}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
   clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 `;
 
 /* ---------------------------------------------------------------------------
-   CHROME — rails, progress, sound, the gate, the ending.
+   CHROME — the frame's two edges, the begin screen, the turn, the ending.
    --------------------------------------------------------------------------- */
 export const CHROME = `
-.rail{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);
-  padding:0 var(--gutter);font:400 var(--t-caption)/1 var(--sans);color:var(--ink-3)}
-.rail.top{grid-row:1}
-.rail.bot{grid-row:3}
-.wordmark{font:600 var(--t-sub)/1 var(--sans);letter-spacing:var(--tr-sub);color:var(--ink-3)}
+.rail{min-width:0;display:flex;align-items:center;gap:var(--s4);
+  font:400 var(--t-caption)/1 var(--sans);color:var(--ink-2)}
+.rail.top{grid-row:1;grid-column:1;display:grid;grid-template-columns:1fr auto 1fr}
+.rail.bot{grid-row:3;grid-column:1;justify-content:space-between}
+.rail a{color:inherit;text-decoration:none}
 
-/* Progress. Six ticks that are also the record of your hands: a tick drawn in
-   --signal-ink means that choice used a person as a means. By the sixth the rail
-   is a permanent, readable account of what you did — which is what the old
-   invisible accumulating colour-grade was reaching for. */
-#progress{display:flex;align-items:center;gap:var(--s4)}
-#progress .n{font-variant-numeric:tabular-nums;font-weight:500}
-#progress .ticks{display:flex;gap:6px}
-#progress i{width:24px;height:2px;border-radius:1px;background:var(--rule);
-  transition:background var(--d-2) var(--e-out),height var(--d-2) var(--e-out)}
-#progress i.now{background:var(--ink);height:4px}
-#progress i.side{background:var(--ink-2)}
-#progress i.means{background:var(--signal-ink)}
+.wordmark{justify-self:start;display:inline-flex;align-items:center;min-height:44px;
+  font:600 var(--t-sub)/1 var(--sans);letter-spacing:var(--tr-sub);color:var(--ink)!important}
+
+/* The chapters, as a segmented control: where you are is always visible, and
+   the other chapter is one press away. */
+.chapters{justify-self:center;display:flex;gap:2px;padding:2px;border-radius:var(--r-pill);
+  background:var(--paper-3)}
+.chapters a{display:inline-flex;align-items:center;gap:var(--s2);min-height:32px;padding:0 var(--s4);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  border-radius:var(--r-pill);color:var(--ink-2);white-space:nowrap;
+  transition:color var(--d-1) var(--e-out),background-color var(--d-1) var(--e-out)}
+.chapters .cn{font-weight:600;font-variant-numeric:tabular-nums}
+@media (hover:hover){.chapters a:not([aria-current]):hover{color:var(--ink);background:rgba(0,0,0,.04)}}
+.chapters a[aria-current="page"]{color:var(--ink);background:var(--paper);
+  box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06)}
 
 /* Sound: a labelled control. A labelled control is more Ive than a clever glyph,
    and nobody ever knew which of the old diamonds meant on. */
-#sound{display:inline-flex;align-items:center;gap:var(--s2);min-height:44px;padding:0 var(--s2);
-  font:400 var(--t-caption)/1 var(--sans);color:var(--ink-3);
+#sound{justify-self:end;display:inline-flex;align-items:center;gap:var(--s2);min-height:44px;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  padding:0 var(--s1);font:400 var(--t-caption)/1 var(--sans);color:var(--ink-2);
   background:none;border:0;cursor:pointer;transition:color var(--d-1) var(--e-out)}
-#sound:hover{color:var(--ink)}
-#sound svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;
-  stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){#sound:hover{color:var(--ink)}}
+#sound svg{width:14px;height:14px}
 #sound .off{display:none}
 #sound[aria-pressed="false"] .on{display:none}
 #sound[aria-pressed="false"] .off{display:block}
 
-/* The gate. It exists because Web Audio needs a gesture, so it should read as a
-   title page, not a ceremony: no radial gradient, no centred stack, no scale. */
-#begin{position:absolute;inset:0;z-index:30;background:var(--paper-2);
-  display:flex;align-items:center;padding:0 var(--gutter);
-  transition:opacity var(--d-3) var(--e-out)}
-#begin.gone{opacity:0;pointer-events:none}
-.bi{width:min(var(--measure),88vw);margin:0 auto}
-.bi>*{opacity:0;transform:translateY(12px);
-  transition:opacity var(--d-3) var(--e-enter),transform var(--d-3) var(--e-enter)}
-.bi.in>*{opacity:1;transform:none}
-.b-title{font:400 var(--t-display)/1.06 var(--serif);letter-spacing:var(--tr-display);color:var(--ink)}
+/* Progress. Ticks that are also the record of your hands: a tick drawn in
+   --signal-ink means that choice used a person as a means. By the last one the
+   rail is a permanent, readable account of what you did. */
+#progress{display:flex;align-items:center;gap:var(--s3)}
+/* the track belongs to the play: the cover and the ending draw their own */
+#stage[data-phase="begin"] #progress,#stage[data-phase="end"] #progress{display:none}
+#progress .n{font-variant-numeric:tabular-nums;font-weight:500;min-width:3.2em}
+#progress .ticks{display:flex;gap:6px}
+#progress i{width:28px;height:2px;border-radius:1px;background:var(--rule);
+  transition:background-color var(--d-2) var(--e-out),transform var(--d-2) var(--e-out)}
+#progress i.now{background:var(--ink);transform:scaleY(2)}
+#progress i.side{background:var(--ink-3)}   /* three lightness steps: unplayed, side, means — not hue alone */
+#progress i.means{background:var(--signal-ink)}
+
+.rail .aside{display:flex;align-items:center;gap:var(--s5);min-width:0}
+#hint{display:flex;align-items:center;gap:5px;white-space:nowrap;color:var(--ink-2)}
+.colophon{display:flex;align-items:center;gap:var(--s5);white-space:nowrap}
+.colophon a{color:var(--ink-2);transition:color var(--d-1) var(--e-out)}
+@media (hover:hover){.colophon a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}}
+#stage:not([data-phase="begin"]):not([data-phase="end"]) .rail .colophon{display:none}
+#stage[data-phase="begin"] #hint,#stage[data-phase="end"] #hint{display:none}
+@media (hover:none),(pointer:coarse){#hint{display:none}}
+
+/* — the begin screen. It is the first moment's own plate with a title set
+     where the words will be, so pressing Begin does not change pages: the
+     title leaves, the drawing stays, and something starts to move. — */
+.b-what{font:500 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-bottom:var(--s4)}
+.b-title{font:400 var(--t-display)/1.04 var(--serif);letter-spacing:var(--tr-display);
+  color:var(--ink);text-wrap:balance}
 .b-sub{font:400 var(--t-body)/1.5 var(--serif);letter-spacing:var(--tr-body);
-  color:var(--ink-2);margin:var(--s5) 0 var(--s7)}
-.b-meta{font:400 var(--t-caption)/1.4 var(--sans);color:var(--ink-3);margin-top:var(--s5)}
+  color:var(--ink-2);margin-top:var(--s4);max-width:30rem;text-wrap:pretty}
+.b-note{font:400 var(--t-sub)/1.5 var(--serif);letter-spacing:var(--tr-sub);
+  color:var(--ink-2);margin-top:var(--s3);max-width:30rem;text-wrap:pretty}
+.b-act{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s5)}
+.b-meta{font:400 var(--t-caption)/1.4 var(--sans);color:var(--ink-2)}
+/* Begin is the one thing to do on the cover, so on one column it never falls
+   below the fold: it rides the bottom edge of the room until its own place in
+   the text arrives. (#text goes block, and the columns step aside with
+   display:contents, so its containing block is the whole of the words.) */
+@media (max-width:899px){
+  #stage[data-phase="begin"] #text{display:block}
+  #stage[data-phase="begin"] #text .cb,#stage[data-phase="begin"] #text .b-act{display:contents}
+  #stage[data-phase="begin"] .b-go{position:sticky;bottom:0;z-index:2;margin-top:var(--s6);
+    padding:var(--s5) 0 var(--s3);background:linear-gradient(rgba(251,251,253,0),var(--paper-2) var(--s5))}
+  #stage[data-phase="begin"] .b-go .advance{width:100%;justify-content:center}
+}
 
-/* The ending is the one moment that breaks the room: the plate is gone, the
-   sheet is whole, and it scrolls like a document. Left-aligned — a centred 46ch
-   paragraph block is the AI-landing-page signature. */
-#stage.ended{grid-template-rows:56px 1fr 0}
-#stage.ended .rail.bot{display:none}
-#room.ending{display:block;overflow-y:auto;padding:var(--s9) var(--gutter);gap:0}
-#room.ending::-webkit-scrollbar{width:0;height:0}
-.end{width:min(var(--measure),88vw);margin:0 auto}
-.end .title{font:400 var(--t-title)/1.14 var(--serif);letter-spacing:var(--tr-title);
-  color:var(--ink);margin-bottom:var(--s7)}
-.endline{font:400 var(--t-body)/1.62 var(--serif);letter-spacing:var(--tr-body);
-  color:var(--ink);margin-bottom:var(--s5)}
-.endline.last{color:var(--ink-2);margin-top:var(--s6)}
-.clead{font:400 var(--t-caption)/1.4 var(--sans);color:var(--ink-3);
-  margin:var(--s9) 0 var(--s5)}
-.council{display:grid;grid-template-columns:12rem 1fr;row-gap:0}
-.cvoice{display:contents}
-.cvoice>*{padding:var(--s5) 0;border-top:var(--hair) solid var(--rule)}
-.clabel{font:600 var(--t-caption)/1.3 var(--sans);color:var(--ink-2)}
-.cline{font:400 var(--t-sub)/1.55 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink)}
-.navrow{margin-top:var(--s8);display:flex;flex-wrap:wrap;gap:var(--s6);align-items:center}
+/* — the turn between moments: the words leave first, the drawing a beat after;
+     a title card holds the white for a breath; the next drawing rises into
+     place and only then does anything move. Driven by data-turn on #stage. — */
+#card{grid-row:2;grid-column:1;align-self:center;justify-self:center;z-index:2;
+  display:flex;flex-direction:column;align-items:center;gap:var(--s3);text-align:center;
+  pointer-events:none;opacity:0;transform:translateY(8px);
+  transition:opacity 280ms var(--e-out),transform 280ms var(--e-out)}
+#card .card-n{font:500 var(--t-caption)/1 var(--sans);color:var(--ink-2);font-variant-numeric:tabular-nums}
+#card .card-t{font:400 var(--t-display)/1.04 var(--serif);letter-spacing:var(--tr-display);color:var(--ink);text-wrap:balance}
+#stage[data-card] #card{opacity:1;transform:none;
+  transition:opacity 480ms var(--e-enter),transform 640ms var(--e-enter)}
 
+#stage[data-turn] #text,#stage[data-turn]:not([data-keep]) #scene{opacity:0}
+#stage[data-turn="out"] #text{transform:translateY(-6px);
+  transition:opacity 200ms var(--e-out),transform 240ms var(--e-out)}
+#stage[data-turn="out"]:not([data-keep]) #scene{transform:scale(.985);
+  transition:opacity 300ms var(--e-out) 80ms,transform 380ms var(--e-out) 80ms}
+#stage[data-turn="pre"] #text,#stage[data-turn="pre"]:not([data-keep]) #scene{transform:translateY(14px);transition:none}
+#stage[data-turn] #room{pointer-events:none}
+
+/* — the ending. The plate is gone and the sheet scrolls like a document; the
+     record of every moment is drawn at the top of it. — */
+#stage[data-phase="end"] #scene{display:none}
+#text.ending{display:block}
+.end-title{font:400 var(--t-display)/1.04 var(--serif);letter-spacing:var(--tr-display);text-wrap:balance;
+  color:var(--ink);margin-top:var(--s5);margin-bottom:var(--s3)}
+.end-lead{font:400 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-bottom:var(--s6);max-width:34rem}
+
+/* the record: every plate as you left it, with what you did and the name of
+   what changed */
+.record{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--s7) var(--s6);margin-bottom:var(--s9)}
+.rec figure{margin:0}
+.rec .plate{aspect-ratio:1280/400;border-bottom:var(--hair) solid var(--rule)}
+.rec .plate svg{width:100%;height:100%;display:block;overflow:visible}
+.rec figcaption{display:flex;flex-direction:column;gap:2px;margin-top:var(--s3)}
+.rec .rt{font:600 var(--t-caption)/1.4 var(--sans);color:var(--ink-2)}
+.rec .rc{font:400 var(--t-sub)/1.4 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink)}
+.rec.means .rc{color:var(--signal-ink)}
+.rec .rterm{font:italic 400 var(--t-caption)/1.4 var(--sans);color:var(--ink-2)}
+.record.one{grid-template-columns:minmax(0,1fr);margin-bottom:var(--s8)}
+
+/* after the record, the ending uses the stage's own grid: what your path
+   says on the left, the five voices on the right; then the way on, with the
+   button where Begin was. */
+.end-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a b";
+  column-gap:var(--s8);align-items:start}
+.end-grid+.end-grid{margin-top:var(--s9);padding-top:var(--s7);border-top:var(--hair) solid var(--rule)}
+.end-grid .cb.low{align-self:end}
+
+.rules-lead{font:500 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-bottom:var(--s3)}
+.rules{list-style:none;margin-bottom:var(--s7)}
+.rules li{display:grid;grid-template-columns:8rem 1fr;gap:var(--s4);padding:var(--s3) 0;
+  border-top:var(--hair) solid var(--rule)}
+.rules li:last-child{border-bottom:var(--hair) solid var(--rule)}
+.rules .rt{font:600 var(--t-caption)/1.6 var(--sans);color:var(--ink-2)}
+.rules .rc{font:400 var(--t-sub)/1.5 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink)}
+.rules .rg{display:block;margin-top:var(--s1);font:400 var(--t-caption)/1.5 var(--sans);letter-spacing:0;color:var(--ink-2)}
+.rules li.governs .rt{color:var(--ink)}
+
+.endline{font:400 var(--t-body)/1.6 var(--serif);letter-spacing:var(--tr-body);
+  color:var(--ink);margin-bottom:var(--s5);text-wrap:pretty}
+.endline.quiet{color:var(--ink-2)}
+.endline.last{color:var(--ink-2);margin-top:var(--s6);margin-bottom:0;font-size:var(--t-sub)}
+.clead{font:500 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-bottom:var(--s3)}
+.council{display:flex;flex-direction:column}
+.cvoice{padding:var(--s4) 0;border-top:var(--hair) solid var(--rule)}
+.cvoice:last-child{border-bottom:var(--hair) solid var(--rule)}
+.clabel{font:600 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-bottom:2px}
+.cline{font:400 var(--t-sub)/1.5 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink);text-wrap:pretty}
+.navrow{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2)}
+.end-colophon{margin-top:var(--s9);padding-top:var(--s5);border-top:var(--hair) solid var(--rule);
+  display:flex;flex-direction:column;gap:var(--s2);
+  font:400 var(--t-caption)/1.5 var(--sans);color:var(--ink-2)}
+.end-colophon .src{max-width:40rem}
+.end-colophon .credit{align-self:center;margin:var(--s8) 0 var(--s6);text-align:center;
+  font:italic 400 var(--t-sub)/1.5 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink-2)}
+.end-colophon .credit::before{content:"";display:block;width:var(--s6);height:var(--hair);margin:0 auto var(--s4);background:var(--ink-3)}
+
+@media (max-width:899px){
+  .record{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s6) var(--s5)}
+  .end-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "b"}
+  .end-grid .cb{margin-top:var(--s7)}
+  .end-grid+.end-grid{margin-top:var(--s8)}
+}
 @media (max-width:700px){
-  #stage{grid-template-rows:52px 1fr 52px}
-  #room{gap:var(--s6)}
-  .choice{min-height:48px;padding:14px var(--s1);grid-template-columns:10px 1fr auto}
-  .council{grid-template-columns:1fr;row-gap:0}
-  .cvoice>*{padding:var(--s3) 0}
-  .cvoice .clabel{padding-bottom:0;border-bottom:0}
-  .cvoice .cline{border-top:0;padding-top:var(--s1)}
-  #progress .n{display:none}
-  .voices{grid-template-columns:1fr;gap:var(--s2) 0}
-  .voice .vn{margin-top:var(--s3)}
+  .chapters a{padding:0 var(--s3);min-height:36px}
+  .chapters .ct{display:none}
+  .chapters a[aria-current="page"] .ct{display:inline}
+  #sound .slabel{display:none}
+  #sound{min-width:44px;justify-content:center}
+  .colophon{gap:var(--s4)}
+  #progress i{width:20px}
+  .choice{min-height:56px;padding:var(--s3) var(--s2);grid-template-columns:10px minmax(0,1fr) auto}
+  .end-title{margin-top:var(--s4)}
+  .rules li{grid-template-columns:1fr;gap:0}
+  .voices{gap:var(--s3)}
+  .vlead{margin-top:var(--s4)}
+  #card .card-t{font-size:var(--t-title)}
 }
-@media (max-height:560px){
-  #stage{grid-template-rows:0 1fr 48px}
-  .rail.top{display:none}
-  #room{gap:var(--s5)}
-  #scene{flex:0 1 24vh}
-}
+@media (max-width:420px){.chapters a[aria-current="page"] .ct{display:none}}
+@media (pointer:coarse){.chapters a{min-width:44px;min-height:44px;justify-content:center}}
 
 /* Reduced motion: no travel, no transform. A short honest fade, and the trolley
    is drawn at the junction rather than driven to it. */
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:1ms!important;animation-iteration-count:1!important;
-    transition-duration:.01ms!important;scroll-behavior:auto!important}
-  .line,.voice,.endline,.clead,.cvoice,.did,.consequence,.born,.fate,.bi>*{transform:none}
+    transition-duration:.01ms!important;transition-delay:0ms!important;scroll-behavior:auto!important}
+  .line,.voice,.endline,.clead,.cvoice,.did,.consequence,.born,.fate,.rec,.vlead,#card,#scene,#text{transform:none!important}
+  /* …but words still arrive rather than cut in: opacity only, nothing travels */
+  .line,.voice,.endline,.clead,.cvoice,.did,.consequence,.born,.fate,.rec,.vlead{transition:opacity 200ms var(--e-out)!important}
+}
+`;
+
+/* ---------------------------------------------------------------------------
+   THE YARD — chapter one as a track diagram, the way a signal box draws its
+   territory: one main line, and at each of the six moments a loop that leaves
+   it at the points and comes back. Staying on the main line is letting it
+   run; taking the loop is turning it. A route is one path through the
+   chapter, and there are sixty-four of them.
+
+   One geometry, drawn at three sizes: large on the cover and the ending, a
+   strip on the bottom rail while you play. The page sets data-s ("stay" |
+   "act") on each .yseg; the class on the svg says how a set leg is drawn:
+     (none)  solid signal: the route driven so far
+     .all    and every leg not taken, dashed: the routes that are still there
+     .dream  dashed only: a route being imagined (the cover)
+   Signal, because the route is the hazard's own trail, abstracted.
+   --------------------------------------------------------------------------- */
+export const YARD = { n: 6, W: 840, E: 112, S: 112, M: 132, T: 80, P: 10, R: 30, NY: 180, start: 56 } as const;
+const yr = (v: number) => Math.round(v * 10) / 10;
+/* the yard's width for n junctions: the same entry and the same run-out */
+const yardW = (n: number) => YARD.W - (YARD.n - n) * YARD.S;
+
+/** The route as path commands, for the page to join: entry + one leg per
+ *  junction + exit is a whole route the trolley can be driven along. Chapter
+ *  two's rail uses the same yard with three junctions, one per rule. */
+export function yardPaths(n: number = YARD.n) {
+  const { E, S, M, T, P, R } = YARD, W = yardW(n);
+  const x0: number[] = [], stay: string[] = [], act: string[] = [], loop: string[] = [];
+  for (let k = 0; k < n; k++) {
+    const a = E + k * S, x1 = a + S, p = a + P, q = x1 - P;
+    const up = `C${yr(p + R * .55)} ${M} ${yr(p + R * .45)} ${T} ${p + R} ${T}` +
+      `H${q - R}C${yr(q - R * .45)} ${T} ${yr(q - R * .55)} ${M} ${q} ${M}`;
+    x0.push(a);
+    stay.push(`H${x1}`);
+    act.push(`H${p}${up}H${x1}`);
+    loop.push(`M${p} ${M}${up}`);
+  }
+  return { M, x0, stay, act, loop, entry: `M${YARD.start} ${M}H${E}`, exit: `M${E + n * S} ${M}H${W - 4}`, exitC: `H${W - 4}` };
+}
+
+export function yard(o: { cls?: string; label?: string; nums?: boolean; n?: number } = {}): string {
+  const n = o.n ?? YARD.n, W = yardW(n), { S, M, P, NY } = YARD, g = yardPaths(n);
+  const box = o.nums ? `0 60 ${W} 134` : `0 58 ${W} 88`;
+  let legs = "";
+  for (let k = 0; k < n; k++) {
+    const a = g.x0[k], head = `M${a} ${M}`;
+    legs += `<g class="yseg" data-k="${k}" data-s="">` +
+      `<path class="yl" d="${g.loop[k]}"/>` +
+      `<path class="yg ys" d="${head}${g.stay[k]}"/><path class="yg ya" d="${head}${g.act[k]}"/>` +
+      `<path class="yr ys" pathLength="1" d="${head}${g.stay[k]}"/><path class="yr ya" pathLength="1" d="${head}${g.act[k]}"/>` +
+      `<circle class="yp" cx="${a + P}" cy="${M}" r="4"/>` +
+      (o.nums ? `<text class="yn" x="${a + S / 2}" y="${NY}">${k + 1}</text>` : "") + `</g>`;
+  }
+  const a11y = o.label ? `role="img" aria-label="${esc(o.label)}"` : `aria-hidden="true"`;
+  return `<svg class="yard${o.cls ? " " + o.cls : ""}" viewBox="${box}" preserveAspectRatio="xMidYMid meet" ${a11y} focusable="false">` +
+    `<path class="yt" d="M8 ${M}H${W}"/><path class="yt" d="M8 ${M - 9}V${M + 9}"/>` +
+    `<path class="yr ye" pathLength="1" d="${g.entry}"/><path class="yr yx" pathLength="1" d="${g.exit}"/>${legs}` +
+    `<g class="ytro"><rect x="-24" y="-16" width="24" height="12" rx="3.5"/>` +
+    `<circle cx="-17.5" cy="-2.6" r="2.6"/><circle cx="-6.5" cy="-2.6" r="2.6"/></g></svg>`;
+}
+
+/** After a choice, in either chapter: the five voices as one row of short
+ *  names under a prompt, and the one place the voice you call speaks. The
+ *  page wires the taps (aria-pressed on the token, the line into #speech). */
+export function voiceRow(prompt: string): string {
+  const V = STORY.voices;
+  return `<div class="voices2 rise"><p class="vprompt">${prompt}</p>` +
+    `<div class="vrow" role="group" aria-label="${esc(prompt)}">` +
+    V.order.map((k: string, i: number) =>
+      `<button type="button" class="tok" data-k="${k}" data-i="${i}" aria-pressed="false" aria-controls="speech">` +
+      `<span class="cd" aria-hidden="true"></span>${V.short[k]}</button>`).join("") +
+    `</div><div class="speech" id="speech" aria-live="polite"></div></div>`;
+}
+
+/* ---------------------------------------------------------------------------
+   EXPLORE — chapter one as a yard to play in: the cover, the moment's fact
+   and voices, and the ending's switches. Chapter two's rules panel follows.
+   --------------------------------------------------------------------------- */
+export const EXPLORE = `
+/* the yard. Stroke widths are in drawing units and set per size, so the
+   route reads as the same weight of line on the rail and on the cover. */
+.yard{display:block;width:100%;height:auto;overflow:visible;--yw:5;--yts:1.1}
+.yard .yt,.yard .yl{fill:none;stroke:var(--rule);stroke-width:1.5;stroke-linecap:round;vector-effect:non-scaling-stroke;
+  transition:stroke var(--d-2) var(--e-out)}
+.yard .yr{fill:none;stroke:var(--signal);stroke-width:var(--yw);stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 420ms var(--e-out)}
+.yard .yg{fill:none;stroke:var(--signal);stroke-width:calc(var(--yw) * .8);stroke-linecap:round;
+  stroke-dasharray:2 12;opacity:0;transition:opacity var(--d-2) var(--e-out)}
+.yard .yseg[data-s="stay"] .yr.ys,.yard .yseg[data-s="act"] .yr.ya,.yard.go .ye,.yard.done .yx{stroke-dashoffset:0}
+.yard.all .yseg[data-s="stay"] .yg.ya,.yard.all .yseg[data-s="act"] .yg.ys{opacity:.75}
+.yard.dream .yr{display:none}
+.yard.dream .yseg[data-s="stay"] .yg.ys,.yard.dream .yseg[data-s="act"] .yg.ya{opacity:1}
+.yard .yp{fill:var(--paper-2);stroke:var(--ink-3);stroke-width:1.5;vector-effect:non-scaling-stroke;
+  transition:fill var(--d-2) var(--e-out),stroke var(--d-2) var(--e-out)}
+.yard .yseg[data-s="act"] .yp{fill:var(--ink);stroke:var(--ink)}
+.yard .yn{font:500 14px/1 var(--sans);fill:var(--ink-2);text-anchor:middle;font-variant-numeric:tabular-nums;
+  transition:fill var(--d-2) var(--e-out)}
+.yard .yseg.now .yl,.yard .yseg.hl .yl{stroke:var(--ink-3)}
+.yard .yseg.now .yp,.yard .yseg.hl .yp{stroke:var(--ink)}
+.yard .yseg.sel .yn{fill:var(--ink);font-weight:700}
+.yard .yseg.thrown .yn{fill:var(--signal-ink);font-weight:700}
+.yard .ytro{offset-path:path('M${YARD.start} ${YARD.M}H${YARD.E}');offset-distance:0%;offset-rotate:0deg;transform:scale(var(--yts))}
+.yard .ytro rect{fill:var(--signal)}
+.yard .ytro circle{fill:var(--ink)}
+.yard.big .yp{r:6}
+@media (max-width:899px){.yard.big .yn{font-size:18px}}
+@media (max-width:700px){
+  .yard.big{--yw:9;--yts:1.9}
+  .yard.big .yp{r:9}
+  .yard.big .yn{font-size:36px}
+}
+
+/* the strip on the bottom rail: the route so far, junction by junction */
+#progress .ystrip{display:block;flex:1 1 13.5rem;min-width:7rem;max-width:13.5rem}
+#progress .ystrip .yard{--yw:14;--yts:2.4}
+#progress .ystrip .yp{display:none}
+#progress .n{min-width:0;white-space:nowrap}
+
+/* a set of words that arrives after the rest, on the same terms as .line */
+.rise{opacity:0;transform:translateY(8px);transition:opacity 520ms var(--e-enter),transform 680ms var(--e-enter)}
+.rise.show{opacity:1;transform:none}
+#text.solo{display:block}
+
+/* — the cover: the first junction, drawn large, with the title over it and
+     the way in under it. Everything is centred, with the frame's white on
+     both sides; the drawing is the thing to press. — */
+#lede{flex:none;text-align:center}
+#lede[hidden]{display:none}
+#lede .b-what{margin-bottom:var(--s2)}
+/* on both covers the drawing is a way in, so it takes the pointer */
+#stage[data-phase="begin"] #room{gap:var(--s5)}
+#stage[data-phase="begin"] #scene{cursor:pointer}
+/* on a phone each drawing is limited by its width; 2:1 keeps it from standing
+   over a band of empty paper above and below (both chapters) */
+@media (max-width:700px){#scene,.jcard .plate{aspect-ratio:2/1}}
+.cover{display:flex;flex-direction:column;align-items:center;text-align:center}
+.cover .b-yard{width:100%;max-width:26rem}
+.yard.map{--yw:8;--yts:1.8}
+.yard.map .yn{font-size:24px}
+.yard.map .yp{r:8}
+.nw{white-space:nowrap}
+.b-hook{font:400 var(--t-body)/1.45 var(--serif);letter-spacing:var(--tr-body);color:var(--ink);
+  max-width:36rem;margin-top:var(--s4);text-wrap:balance}
+.cover .b-go{margin-top:var(--s5)}
+/* Begin, the one thing to do here: larger than any other control, and lifted
+   off the sheet by a shadow that only it has */
+.cover .b-go .advance{min-height:60px;padding:0 var(--s8);gap:var(--s3);font:600 var(--t-body)/1 var(--sans);letter-spacing:var(--tr-body);
+  box-shadow:0 1px 1px rgba(0,0,0,.08),0 12px 28px -12px rgba(0,0,0,.5)}
+.cover .b-go .advance svg{width:16px;height:16px}
+@media (hover:hover){.cover .b-go .advance:hover svg{transform:translateX(4px)}}
+.cover .b-meta{margin-top:var(--s3)}
+.b-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s7);text-align:left;width:100%;max-width:55rem;
+  margin-top:var(--s8);padding-top:var(--s5);border-top:var(--hair) solid var(--rule)}
+.b-more p{margin:0;max-width:none}
+@media (max-width:899px){
+  .cover .b-go{position:sticky;bottom:0;z-index:2;align-self:stretch;margin-top:var(--s3);
+    padding:var(--s4) 0 var(--s3);background:linear-gradient(rgba(251,251,253,0),var(--paper-2) var(--s4))}
+  .cover .b-go .advance{width:100%;justify-content:center}
+  .b-more{grid-template-columns:minmax(0,1fr);gap:var(--s4);margin-top:var(--s6)}
+}
+@media (max-width:700px){
+  #lede .b-title{font-size:var(--t-title)}
+  .cover .b-yard{max-width:17.5rem}
+  .yard.map{--yw:12;--yts:2.6}
+  .yard.map .yn{font-size:36px}
+  .yard.map .yp{r:12}
+  .b-hook{margin-top:var(--s3)}
+}
+
+/* — a moment, after the choice. Three beats, in order: what happened (the
+     drawing and the words under it), what this junction tests (a card that
+     arrives on its own), and the voices, called up one at a time. — */
+.fact{position:relative;margin-top:var(--s6);padding:var(--s5);max-width:32rem;background:var(--paper);border-radius:var(--r-m);
+  box-shadow:0 0 0 var(--hair) var(--rule),0 1px 2px rgba(0,0,0,.04),0 14px 32px -18px rgba(0,0,0,.22)}
+.fact.rise{transform:translateY(14px) scale(.985);transform-origin:50% 100%;
+  transition:opacity 560ms var(--e-enter),transform 760ms var(--e-enter)}
+.fact.rise.show{transform:none}
+.fact .flead{font:500 var(--t-caption)/1.4 var(--sans);color:var(--ink-2)}
+.fact .fterm{font:400 var(--t-lead)/1.2 var(--serif);letter-spacing:var(--tr-lead);color:var(--ink);
+  margin-top:var(--s1);text-wrap:balance}
+.fact .fwho{font:400 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-top:var(--s1)}
+.fact .flearn{font:400 var(--t-sub)/1.55 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink-2);
+  margin-top:var(--s3);text-wrap:pretty}
+.vprompt{font:400 var(--t-caption)/1.45 var(--sans);color:var(--ink-2);margin-bottom:var(--s3);max-width:30rem;text-wrap:pretty}
+/* the five voices: one row of short names, each a pressable token. Where the
+   row cannot hold all five it breaks as three over two on a shared grid,
+   never four and a straggler. The width is the row's own measure plus room
+   for wider system fonts. */
+.voices2{container-type:inline-size}
+.vrow{display:flex;flex-wrap:wrap;gap:var(--s2)}
+@container (max-width:532px){.vrow{display:grid;grid-template-columns:repeat(3,max-content)}}
+@container (max-width:320px){.vrow{grid-template-columns:repeat(2,max-content)}}
+.tok{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 11px 0 10px;
+  border:0;border-radius:var(--r-pill);background:var(--paper-3);cursor:pointer;white-space:nowrap;
+  font:500 var(--t-caption)/1 var(--sans);color:var(--ink);-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:background-color var(--d-1) var(--e-out),color var(--d-1) var(--e-out),transform var(--d-press) var(--e-press)}
+.tok::before{content:"";position:absolute;inset:-2px 0}
+.tok .cd{flex:none;width:6px;height:6px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--ink-3);
+  transition:background-color var(--d-2) var(--e-out),box-shadow var(--d-2) var(--e-out)}
+@media (hover:hover) and (pointer:fine){.tok:hover{background:var(--rule-soft)}}
+.tok:active{transform:scale(.96)}
+.tok.heard .cd{background:var(--ink-3);box-shadow:none}
+.tok[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.tok[aria-pressed="true"] .cd{background:var(--paper);box-shadow:none}
+/* where the voice you called speaks: one place, replaced, never a stack */
+.speech{margin-top:var(--s4);padding:var(--s4) var(--s5);border-radius:var(--r-m);background:var(--paper-3)}
+.speech:empty{margin:0;padding:0;background:none}
+.speech .sn{font:600 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-bottom:var(--s1)}
+.speech .sn.linger{color:var(--signal-ink)}
+.speech .sl{font:400 var(--t-body)/1.5 var(--serif);letter-spacing:var(--tr-body);color:var(--ink);text-wrap:pretty}
+@media (max-width:899px){
+  .fact{margin-top:var(--s5);padding:var(--s4) var(--s4) var(--s5)}
+  .speech{padding:var(--s3) var(--s4)}
+  .speech .sl{font-size:var(--t-sub)}
+}
+/* After a choice, in either chapter, wherever the voice row is. The reading
+   and its card hold the left; the voices and the way on hold the right, which
+   is wider so the five names sit in one row, and Continue keeps one place at
+   the bottom of that column whichever voice is speaking. On one column it all
+   stacks in reading order (outcome, card, voices, Continue) and a short scroll
+   reaches the end; pinning Continue there covered the voices. */
+#text:has(.voices2){flex:1 0 auto}
+@media (min-width:900px){
+  #text:has(.voices2){grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+    grid-template-areas:"a b" "a c";column-gap:var(--s7)}
+}
+@media (max-width:899px){
+  #text:has(.voices2){display:flex;flex-direction:column;align-items:stretch}
+  #text:has(.voices2) .cc{margin-top:var(--s5);padding-bottom:var(--s2);align-self:stretch}
+  #text:has(.voices2) .cc .advance{width:100%;justify-content:center}
+  #text:has(.voices2) .cb{margin-top:var(--s6)}
+}
+
+/* — the ending: the whole yard, with a switch at every junction — */
+.end .explore{max-width:36rem;margin-bottom:var(--s5)}
+.bay{position:sticky;top:0;z-index:3;background:var(--paper-2);padding:var(--s2) 0 var(--s3);margin-bottom:var(--s6)}
+.bay::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(--s5);pointer-events:none;
+  background:linear-gradient(var(--paper-2),rgba(251,251,253,0))}
+.ybox{position:relative;max-width:55rem;margin:0 auto}
+.yj{position:absolute;inset:0;display:grid;grid-template-columns:${YARD.E}fr repeat(${YARD.n},${YARD.S}fr) ${YARD.W - YARD.E - YARD.n * YARD.S}fr}
+.yb{grid-row:1;min-width:0;border:0;border-radius:var(--r-s);background:none;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color var(--d-1) var(--e-out)}
+@media (hover:hover) and (pointer:fine){.yb:hover{background:rgba(0,0,0,.03)}}
+.yb:active{background:rgba(0,0,0,.06)}
+.yb:focus-visible{outline-offset:-2px}
+.ystat{display:flex;align-items:center;justify-content:space-between;gap:var(--s3) var(--s5);flex-wrap:wrap;
+  max-width:55rem;min-height:44px;margin:var(--s3) auto 0}
+.routes{font:500 var(--t-caption)/1.3 var(--sans);color:var(--ink-2);font-variant-numeric:tabular-nums;margin-left:auto}
+.walk{display:flex;align-items:center;gap:var(--s3);padding:var(--s1) var(--s1) var(--s1) var(--s4);
+  border-radius:var(--r-pill);background:var(--paper-3);opacity:0;visibility:hidden;transform:translateY(4px);
+  transition:opacity var(--d-2) var(--e-out),transform var(--d-3) var(--e-out),visibility 0s linear var(--d-2)}
+.walk.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.walk .wtext{font:500 var(--t-caption)/1.3 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+.back{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 var(--s4);border:0;border-radius:var(--r-pill);
+  font:500 var(--t-caption)/1 var(--sans);color:var(--paper);background:var(--ink);cursor:pointer;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color var(--d-1) var(--e-out),transform var(--d-press) var(--e-press)}
+.back::before{content:"";position:absolute;inset:-4px 0}
+@media (hover:hover){.back:hover{background:#000}}
+.back:active{transform:scale(.97)}
+.jbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,22rem);column-gap:var(--s8);align-items:start}
+.jcard{margin:0}
+.jcard .face{position:relative;background:var(--paper);border-radius:var(--r-m);overflow:hidden;
+  box-shadow:0 0 0 var(--hair) var(--rule);transform-origin:50% 50%}
+.jcard .face::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  border:1px dashed var(--ink-3);opacity:0;transition:opacity var(--d-2) var(--e-out)}
+.jcard.off .face{box-shadow:none}
+.jcard.off .face::after{opacity:1}
+.jcard .plate{aspect-ratio:1280/400;border-bottom:var(--hair) solid var(--rule-soft);overflow:hidden}
+.jcard .plate svg{width:100%;height:100%;display:block}
+.jcard .cap{display:flex;flex-direction:column;gap:2px;padding:var(--s4) var(--s5)}
+.jcard .rt{font:600 var(--t-caption)/1.4 var(--sans);color:var(--ink-2)}
+.jcard .rc{font:400 var(--t-sub)/1.4 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink)}
+.jcard .rterm{font:italic 400 var(--t-caption)/1.4 var(--sans);color:var(--ink-2)}
+.jcard .learn{display:none;margin:var(--s4) 0 0 var(--s5);padding-left:var(--s4);border-left:1.5px solid var(--ink);
+  font:400 var(--t-sub)/1.5 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink-2);text-wrap:pretty}
+.jcard.learned .learn{display:block}
+.r-paras .endline{font-size:var(--t-sub);line-height:1.55;margin-bottom:var(--s4)}
+.r-paras .endline:last-child{margin-bottom:0}
+.play-end{margin-bottom:var(--s9)}
+@media (max-width:899px){
+  .jbench{grid-template-columns:minmax(0,1fr);row-gap:var(--s6)}
+  .jcard .cap{padding:var(--s3) var(--s4)}
+  .jcard .learn{margin:var(--s3) 0 0 var(--s4);padding-left:var(--s3)}
+}
+@media (max-width:700px){.jcard .plate{aspect-ratio:16/10}}
+
+/* the wash: a changed sentence is set on a grey band that fades back into the
+   sheet, with a hairline in the margin where the eye starts reading */
+.fresh{animation:sy-wash 2200ms var(--e-out) both}
+@keyframes sy-wash{
+  0%{background-color:var(--rule-soft);box-shadow:-10px 0 0 var(--rule-soft),10px 0 0 var(--rule-soft),-12px 0 0 var(--ink)}
+  100%{background-color:rgba(232,232,237,0);box-shadow:-10px 0 0 rgba(232,232,237,0),10px 0 0 rgba(232,232,237,0),-12px 0 0 rgba(29,29,31,0)}}
+
+/* — chapter two: the rules, rewritable, and the lives they decide. Three
+     columns share their rows (subgrid), so every rule's options, lives and
+     name line up across the page. — */
+.lives{margin-top:var(--s9);padding-top:var(--s7);border-top:var(--hair) solid var(--rule)}
+.lives-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s4) var(--s6);flex-wrap:wrap;margin-bottom:var(--s6)}
+.lives-head .lh{max-width:34rem}
+.lives-lead{font:400 var(--t-lead)/1.25 var(--serif);letter-spacing:var(--tr-lead);color:var(--ink);text-wrap:balance}
+.lives-hint{font:400 var(--t-sub)/1.5 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink-2);margin-top:var(--s2)}
+.lives-head .walk{opacity:0;visibility:hidden;transform:translateY(4px);
+  transition:opacity var(--d-2) var(--e-out),transform var(--d-3) var(--e-out),visibility 0s linear var(--d-2)}
+.lives-head .walk.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.lives-head .walk{display:flex;align-items:center;gap:var(--s3);padding:var(--s1) var(--s1) var(--s1) var(--s4);
+  border-radius:var(--r-pill);background:var(--paper-3)}
+.lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,auto);column-gap:var(--s6)}
+.lcol{grid-row:1/span 5;display:grid;grid-template-rows:subgrid;min-width:0;align-content:start}
+.lcol .lt{font:600 var(--t-caption)/1.4 var(--sans);color:var(--ink);margin-bottom:var(--s3)}
+.lcol .lt .rg{display:block;font-weight:400;color:var(--ink-2);margin-top:2px}
+.opts{display:flex;flex-direction:column;margin-bottom:var(--s6);border:0;min-width:0}
+.opt{position:relative;isolation:isolate;display:grid;grid-template-columns:8px minmax(0,1fr);align-items:baseline;gap:var(--s3);
+  min-height:44px;padding:var(--s3) var(--s2);border-top:var(--hair) solid var(--rule);cursor:pointer;
+  font:400 var(--t-sub)/1.35 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink-2);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color var(--d-1) var(--e-out)}
+.opt:last-child{border-bottom:var(--hair) solid var(--rule)}
+.opt::before{content:"";position:absolute;inset:4px 0;z-index:-1;border-radius:var(--r-s);background:var(--paper-3);opacity:0;
+  transition:opacity var(--d-1) var(--e-out)}
+.opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+/* the dot sits on the first line, so a label that wraps keeps its dot by its first words */
+.opt .dot{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--ink-4);align-self:start;margin-top:calc(.675em - 4px);
+  transition:background-color var(--d-2) var(--e-out),transform var(--d-press) var(--e-press)}
+.opt.on{color:var(--ink)}
+.opt.on .dot{background:var(--ink);box-shadow:none}
+.opt.wrote:not(.on) .dot{box-shadow:inset 0 0 0 1.5px var(--ink-2)}
+/* the written choice names itself only once you have moved off it */
+.opt .ow{display:none;margin-left:var(--s1);font:500 var(--t-caption)/1.4 var(--sans);letter-spacing:0;color:var(--ink-2);white-space:nowrap}
+.opt.wrote:not(.on) .ow{display:inline}
+@media (hover:hover) and (pointer:fine){.opt:hover::before{opacity:1}.opt:hover{color:var(--ink)}}
+.opt:active .dot{transform:scale(1.5)}
+.opt:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--r-s)}
+.llives{list-style:none;display:flex;flex-direction:column;gap:var(--s5);margin-bottom:var(--s6)}
+.life{position:relative}
+.life .ln{display:flex;align-items:baseline;gap:var(--s2);flex-wrap:wrap;font:600 var(--t-caption)/1.4 var(--sans);color:var(--ink);margin-bottom:2px}
+.life .ld{font-weight:500;color:var(--signal-ink)}
+.life .lf{font:400 var(--t-sub)/1.5 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink-2);text-wrap:pretty}
+/* the life you drew carries the plate's own mark: a signal bracket */
+.life.drawn{padding-left:var(--s4)}
+.life.drawn::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:6px;
+  border:1.5px solid var(--signal);border-right:0}
+.life.drawn .lf{color:var(--ink)}
+.nlead{grid-row:4;grid-column:1/-1;font:500 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);
+  padding-top:var(--s5);border-top:var(--hair) solid var(--rule);margin-bottom:var(--s3)}
+.nlead-m{display:none}
+.lname .nm{font:italic 400 var(--t-lead)/1.2 var(--serif);letter-spacing:var(--tr-lead);color:var(--ink);text-wrap:balance}
+.lname .who{font:400 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-top:var(--s1)}
+.lname .who:empty{display:none}
+.lname .nl{font:400 var(--t-sub)/1.5 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink-2);margin-top:var(--s2);text-wrap:pretty}
+/* the name sits on the row under the shared lead, not in the lead's row; and
+   each column is placed, or the lead (placed first) would push all three
+   columns past the grid into new ones */
+.lcol>.lname{grid-row:5}
+@media (min-width:900px){
+  .lgrid>.lcol:nth-of-type(1){grid-column:1}
+  .lgrid>.lcol:nth-of-type(2){grid-column:2}
+  .lgrid>.lcol:nth-of-type(3){grid-column:3}
+}
+/* first under the title, the rules need no rule above them; the life you
+   drew follows as its own section, as the yard's card does in chapter one */
+.end-title+.lives{margin-top:var(--s6);padding-top:0;border-top:0}
+.lives+.jbench{margin-top:var(--s9);padding-top:var(--s7);border-top:var(--hair) solid var(--rule)}
+
+/* — one column: the rule columns stack, each one cause, effect and name in
+     a single block. — */
+@media (max-width:899px){
+  .lgrid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+  .lcol{grid-row:auto;display:flex;flex-direction:column}
+  .lcol+.lcol{margin-top:var(--s7);padding-top:var(--s6);border-top:var(--hair) solid var(--rule)}
+  .nlead{display:none}
+  .nlead-m{display:block;font:500 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-bottom:var(--s2)}
+  /* One column: the third rule sits a long scroll below the header, so the way
+     back floats at the foot of the screen while it is showing. It is fixed
+     whether or not it shows, so it never takes or gives back room in the
+     column and the option under the finger never moves. */
+  .lives-head .walk{position:fixed;z-index:5;left:0;right:0;bottom:calc(var(--s4) + env(safe-area-inset-bottom,0px));
+    width:max-content;max-width:calc(100% - 2 * var(--s4));margin:0 auto;
+    box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.12)}
+  #text.ending{padding-bottom:calc(var(--s9) + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:700px){
+  .lives-head{flex-direction:column;align-items:stretch}
+}
+
+/* forced colours (Windows high contrast) drop backgrounds and shadows, which
+   is how a set rule and a called voice are drawn; give them system colours */
+@media (forced-colors:active){
+  .opt .dot{border:1px solid CanvasText}
+  .opt.on .dot{background:Highlight;forced-color-adjust:none}
+  .tok[aria-pressed="true"]{outline:2px solid Highlight;outline-offset:2px}
+}
+
+/* reduced motion: nothing travels, but the wash is colour, not motion, so it
+   keeps its time and still shows which sentence changed */
+@media (prefers-reduced-motion:reduce){
+  .fresh{animation-duration:2200ms!important}
+  .rise{transform:none!important;transition:opacity 200ms var(--e-out)!important}
+  .walk,.lives-head .walk{transform:none!important}
 }
 `;
 
 /* ---------------------------------------------------------------------------
    Icons — 14px, 1.5px stroke, currentColor. No glyph fonts, no entities.
    --------------------------------------------------------------------------- */
-export function icon(name: "chevron" | "speakerOn" | "speakerOff", px = 14): string {
-  const open = `<svg width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true">`;
+export function icon(name: "chevron" | "speakerOn" | "speakerOff" | "turn" | "back", px = 14): string {
+  // The stroke lives on the icon itself, so no use of it can forget it and
+  // render a filled black glyph (a chevron once did, on every touch screen).
+  const open = `<svg width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">`;
   const d: Record<string, string> = {
     chevron: `<path d="M9 5l7 7-7 7"/>`,
     speakerOn: `<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/>`,
     speakerOff: `<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9l5 6"/><path d="M21 9l-5 6"/>`,
+    turn: `<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.8 3.8v4.4h-4.4"/>`,
+    back: `<path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>`,
   };
   return `${open}${d[name]}</svg>`;
+}
+
+/* ---------------------------------------------------------------------------
+   The favicon: the junction itself. The main line, the spur leaving it, and
+   the one coloured body on the stem — the whole project at 16px.
+   --------------------------------------------------------------------------- */
+const FAVICON_SVG =
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">` +
+  `<rect width="32" height="32" rx="8" fill="${C.paper2}"/>` +
+  `<path d="M13 29V4" fill="none" stroke="${C.ink}" stroke-width="2.2" stroke-linecap="round"/>` +
+  `<path d="M13 17Q14 9 26 5" fill="none" stroke="${C.ink3}" stroke-width="2.2" stroke-linecap="round"/>` +
+  `<rect x="8.5" y="19" width="9" height="7" rx="2" fill="${C.signal}"/></svg>`;
+export const FAVICON = `data:image/svg+xml,${encodeURIComponent(FAVICON_SVG)}`;
+
+/* ---------------------------------------------------------------------------
+   The frame's edges, shared by both chapters.
+   --------------------------------------------------------------------------- */
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** Where else to go, and who this is owed to. Used in the bottom rail and on
+ *  both endings. */
+export function colophon(): string {
+  return `<a href="${SITE.canon.href}">${SITE.canon.label}</a>` +
+    `<a href="${SITE.repo}" rel="noopener">${SITE.source.label}</a>`;
+}
+
+export function railTop(current: 1 | 2): string {
+  const links = SITE.chapters.map((ch) =>
+    `<a href="${ch.href}"${ch.n === current ? ` aria-current="page"` : ""} aria-label="Chapter ${ch.word}: ${esc(ch.title)}">` +
+    `<span class="cn">${ch.n}</span><span class="ct">${ch.title}</span></a>`).join("");
+  return `<a class="skip" href="#room">${SITE.ui.skip}</a><header class="rail top">
+    <a class="wordmark" href="./" translate="no">${SITE.name}</a>
+    <nav class="chapters" aria-label="Chapters">${links}</nav>
+    <button id="sound" type="button" aria-pressed="true" aria-label="Sound" data-on="${SITE.ui.soundOn}" data-off="${SITE.ui.soundOff}">
+      <span class="on">${icon("speakerOn")}</span><span class="off">${icon("speakerOff")}</span>
+      <span class="slabel">${SITE.ui.soundOn}</span>
+    </button>
+  </header>`;
+}
+
+/** The bottom edge. `track` replaces the ticks with another record of the
+ *  way through (chapter one draws its yard there). */
+export function railBottom(progressLabel: string, track = `<span class="ticks" id="ticks"></span>`): string {
+  return `<footer class="rail bot">
+    <div id="progress" role="group" aria-label="${esc(progressLabel)}">
+      <span class="n" id="stepn"></span>${track}
+    </div>
+    <div class="aside"><p id="hint" aria-hidden="true"></p><nav class="colophon" aria-label="Elsewhere">${colophon()}</nav></div>
+  </footer>`;
+}
+
+/** The ending's last lines: the sources, then the credit, set apart as the
+ *  closing line of the chapter. It is said once per chapter, at its end, so a
+ *  reader who stops after the first still meets it. (The way out, the canon
+ *  and the library, is already on the frame's bottom edge.) */
+export function endColophon(): string {
+  return `<footer class="end-colophon"><p class="src">${SITE.sources}</p><p class="credit">${SITE.attribution}</p></footer>`;
 }
 
 /* ---------------------------------------------------------------------------
@@ -357,13 +1100,41 @@ export function shell(o: {
   css?: string;
   body: string;
   scripts?: string[];
+  /** The page's path under SITE.url ("" for the landing, "veil.html", …).
+   *  When given, the page gets a canonical URL and og:url. */
+  path?: string;
+  /** Social image path under SITE.url; false to omit. Defaults to SITE.image. */
+  image?: string | false;
 }): string {
+  const desc = o.description ?? o.title;
+  const url = o.path != null ? SITE.url + o.path : null;
+  const img = o.image === false ? "" : (o.image ?? SITE.image);
+  const imgUrl = img ? SITE.url + img : "";
+  const meta = [
+    `<meta name="description" content="${esc(desc)}">`,
+    `<meta name="theme-color" content="${C.paper2}">`,
+    `<link rel="icon" type="image/svg+xml" href="${FAVICON}">`,
+    url ? `<link rel="canonical" href="${url}">` : "",
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:site_name" content="${SITE.name}">`,
+    `<meta property="og:title" content="${esc(o.title)}">`,
+    `<meta property="og:description" content="${esc(desc)}">`,
+    url ? `<meta property="og:url" content="${url}">` : "",
+    imgUrl ? `<meta property="og:image" content="${imgUrl}">` : "",
+    imgUrl ? `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">` : "",
+    imgUrl ? `<meta property="og:image:alt" content="${esc(SITE.imageAlt)}">` : "",
+    `<meta name="twitter:card" content="${imgUrl ? "summary_large_image" : "summary"}">`,
+    `<meta name="twitter:title" content="${esc(o.title)}">`,
+    `<meta name="twitter:description" content="${esc(desc)}">`,
+    imgUrl ? `<meta name="twitter:image" content="${imgUrl}">` : "",
+  ].filter(Boolean).join("\n");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
-${o.description ? `<meta name="description" content="${o.description}">\n` : ""}<title>${o.title}</title>
+<title>${o.title}</title>
+${meta}
 <style>
-${sheet(TOKENS, BASE, CONTROLS, CHROME, o.css ?? "")}
+${sheet(TOKENS, BASE, CONTROLS, CHROME, EXPLORE, o.css ?? "")}
 </style></head><body>
 ${o.body}
 ${(o.scripts ?? []).map((s) => `<script>${s}</script>`).join("\n")}
@@ -377,9 +1148,11 @@ export const MOTION = {
   fast: 120,
   base: 240,
   slow: 400,
-  stagger: 60,    /* between prose lines — was 550 */
-  voice: 180,     /* between the five voices — was 1120–1650 */
+  stagger: 90,    /* between prose lines: enough to read as a sentence arriving */
+  voice: 240,     /* between the five voices: one breath each, not a list loading */
   approach: 900,  /* the trolley closing on the junction — was 4200 */
   travel: 450,    /* the trolley taking the track you set — was 1650 */
-  veil: 700,      /* the veil parting — was 2100 */
+  veil: 900,      /* the veil parting: the one slow reveal in chapter two */
+  hold: 260,      /* the chosen row holding before the words change */
+  card: 760,      /* the title card holding the white between moments */
 } as const;
