@@ -1,26 +1,41 @@
-<svg viewBox="0 0 680 740" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t-gen-20261205">
-<title id="t-gen-20261205">the bridge, and the one who chose the risk — risograph poster</title>
+<svg viewBox="0 0 600 800" width="600" height="800" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sy-ri-gen-20261205-push-t sy-ri-gen-20261205-push-d">
+<title id="sy-ri-gen-20261205-push-t">the bridge, and the one who chose the risk</title>
+<desc id="sy-ri-gen-20261205-push-d">A two-colour risograph poster of “the bridge, and the one who chose the risk”. Only a body can stop the trolley. The one would be used as a means. Do nothing: 3 die. Push them onto the track: 1 dies. The act uses a person as a means.</desc>
 <defs>
-<pattern id="hp" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="4" cy="4" r="2.2" fill="#FF2D7E"/></pattern>
-<pattern id="hb" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)"><circle cx="5.5" cy="5.5" r="2" fill="#0B4FCB"/></pattern>
-<filter id="rough" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="11" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
-<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.4 1.1" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/></filter>
-<g id="p"><circle cx="0" cy="-40" r="7.5"/><path d="M-8,-33 Q0,-37 8,-33 L7,-12 L-7,-12 Z"/><rect x="-7" y="-12" width="6" height="13" rx="2.5"/><rect x="1" y="-12" width="6" height="13" rx="2.5"/></g>
+<pattern id="sy-ri-gen-20261205-push-hb" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><circle cx="3" cy="3" r="1.25" fill="#0078BF"/></pattern>
+<pattern id="sy-ri-gen-20261205-push-ht100" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="2" cy="2" r="2.26" fill="#FF48B0"/></pattern>
+<filter id="sy-ri-gen-20261205-push-ink" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -9 0 0 0 7.4" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+<filter id="sy-ri-gen-20261205-push-tooth" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="2" result="f"/><feColorMatrix in="f" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 1.02"/></filter>
 </defs>
-<rect width="680" height="740" fill="#F2E6C9"/>
-<g transform="translate(626,64)" fill="#0B4FCB" opacity="0.13"><path d="M0,0 L-690,-60 L-690,-20 Z"/><path d="M0,0 L-690,40 L-690,90 Z"/><path d="M0,0 L-660,150 L-660,205 Z"/><path d="M0,0 L-560,280 L-560,340 Z"/><path d="M0,0 L-400,420 L-400,485 Z"/><path d="M0,0 L-180,540 L-180,610 Z"/><path d="M0,0 L-690,-150 L-690,-110 Z"/></g>
-<g filter="url(#rough)"><path d="M69,701 L619,210 L601,189 L51,679 Z" fill="#161616"/><g stroke="#161616" stroke-width="8" opacity="0.9"><line x1="120" y1="678" x2="150" y2="652"/><line x1="210" y1="598" x2="240" y2="572"/><line x1="300" y1="518" x2="330" y2="492"/><line x1="390" y1="438" x2="420" y2="412"/><line x1="480" y1="358" x2="510" y2="332"/><line x1="555" y1="290" x2="585" y2="264"/></g></g>
-<g transform="translate(150,628) rotate(-42)"><g transform="translate(6,5)" fill="#0B4FCB" opacity="0.85"><rect x="-30" y="-20" width="60" height="40" rx="7"/></g><rect x="-30" y="-20" width="60" height="40" rx="7" fill="#161616"/><rect x="6" y="-13" width="18" height="14" rx="2" fill="url(#hp)"/><circle cx="-14" cy="20" r="6" fill="#161616"/><circle cx="16" cy="20" r="6" fill="#161616"/><path d="M30,-22 L48,0 L30,22 Z" fill="#161616"/></g>
-<text x="466" y="246" font-family="sans-serif" font-weight="900" font-size="150" fill="#FF2D7E" opacity="0.92" letter-spacing="-6">3</text>
-<g transform="translate(8,6)" opacity="0.8"><use href="#p" transform="translate(470,330) scale(1.05)" fill="#0B4FCB"/><use href="#p" transform="translate(494,309) scale(1.08)" fill="#0B4FCB"/><use href="#p" transform="translate(518,288) scale(1.11)" fill="#0B4FCB"/></g><g><use href="#p" transform="translate(470,330) scale(1.05)" fill="#161616"/><use href="#p" transform="translate(494,309) scale(1.08)" fill="#161616"/><use href="#p" transform="translate(518,288) scale(1.11)" fill="#161616"/></g><g opacity="0.9"><use href="#p" transform="translate(470,330) scale(1.05)" fill="url(#hp)"/><use href="#p" transform="translate(494,309) scale(1.08)" fill="url(#hp)"/><use href="#p" transform="translate(518,288) scale(1.11)" fill="url(#hp)"/></g>
-<g stroke="#161616" stroke-width="6" filter="url(#rough)"><line x1="208" y1="372" x2="470" y2="372"/><line x1="220" y1="372" x2="220" y2="404"/><line x1="300" y1="372" x2="300" y2="430"/><line x1="380" y1="372" x2="380" y2="430"/><line x1="455" y1="372" x2="455" y2="408"/></g>
-<g transform="translate(300,372)"><g transform="translate(7,5)" fill="#0B4FCB" opacity="0.8"><circle cx="0" cy="-78" r="15"/><path d="M-17,-64 Q0,-70 17,-64 L15,-22 L-15,-22 Z"/><rect x="-15" y="-22" width="12" height="24" rx="4"/><rect x="3" y="-22" width="12" height="24" rx="4"/></g><circle cx="0" cy="-78" r="15" fill="#161616"/><path d="M-17,-64 Q0,-70 17,-64 L15,-22 L-15,-22 Z" fill="#161616"/><rect x="-15" y="-22" width="12" height="24" rx="4" fill="#161616"/><rect x="3" y="-22" width="12" height="24" rx="4" fill="#161616"/></g>
-<text x="246" y="300" font-family="sans-serif" font-weight="900" font-size="52" fill="#FF2D7E">1</text>
-<path d="M250,300 C 300,330 350,360 402,404" stroke="#FF2D7E" stroke-width="20" fill="none"/>
-<path d="M392,388 L420,420 L378,424 Z" fill="#FF2D7E"/>
-<text x="40" y="96" font-family="sans-serif" font-weight="900" font-size="44" fill="#161616" letter-spacing="-1">THE BRIDGE, AND THE ONE WHO CHOSE THE RISK</text>
-<text x="42" y="120" font-family="monospace" font-size="13" fill="#0B4FCB">switchyard · interpose · means</text>
-<g transform="translate(60,628) rotate(-5)"><rect x="0" y="0" width="332" height="62" fill="none" stroke="#FF2D7E" stroke-width="4"/><text x="16" y="28" font-family="sans-serif" font-weight="900" font-size="21" fill="#FF2D7E">拒绝 · A PERSON IS NOT A TOOL</text><text x="16" y="50" font-family="monospace" font-size="12" fill="#161616">deontology forbids the act · E[deaths]=1.00</text></g>
-<rect width="680" height="740" fill="url(#hb)" opacity="0.05"/>
-<rect width="680" height="740" fill="#161616" opacity="0.04" filter="url(#grain)"/>
+<rect width="600" height="800" fill="#F3EFE6"/>
+<g filter="url(#sy-ri-gen-20261205-push-ink)">
+<text font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="900" font-size="55.93" letter-spacing="-0.02em" fill="#0078BF"><tspan x="36" y="84.75">THE BRIDGE, AND</tspan><tspan x="36" y="137.32">THE ONE WHO</tspan><tspan x="36" y="189.9">CHOSE THE RISK</tspan></text>
+<text font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#0078BF"><tspan x="38" y="213.9">rail / interpose / means</tspan></text>
+<g transform="translate(300,400) rotate(-11) scale(1.02) translate(-300,-125)">
+<path d="M15.5,186L15.5,198M26.5,186L26.5,198M37.5,186L37.5,198M48.5,186L48.5,198M59.5,186L59.5,198M70.5,186L70.5,198M81.5,186L81.5,198M92.5,186L92.5,198M103.5,186L103.5,198M114.5,186L114.5,198M125.5,186L125.5,198M136.5,186L136.5,198M147.5,186L147.5,198M158.5,186L158.5,198M169.5,186L169.5,198M180.5,186L180.5,198M191.5,186L191.5,198M202.5,186L202.5,198M213.5,186L213.5,198M224.5,186L224.5,198M235.5,186L235.5,198M246.5,186L246.5,198M257.5,186L257.5,198M268.5,186L268.5,198M279.5,186L279.5,198M290.5,186L290.5,198M301.5,186L301.5,198M312.5,186L312.5,198M323.5,186L323.5,198M334.5,186L334.5,198M345.5,186L345.5,198M356.5,186L356.5,198M367.5,186L367.5,198M378.5,186L378.5,198M389.5,186L389.5,198M400.5,186L400.5,198M411.5,186L411.5,198M422.5,186L422.5,198M433.5,186L433.5,198M444.5,186L444.5,198M455.5,186L455.5,198M466.5,186L466.5,198M477.5,186L477.5,198M488.5,186L488.5,198M499.5,186L499.5,198M510.5,186L510.5,198M521.5,186L521.5,198M532.5,186L532.5,198M543.5,186L543.5,198M554.5,186L554.5,198M565.5,186L565.5,198M576.5,186L576.5,198M587.5,186L587.5,198M598.5,186L598.5,198" stroke="#0078BF" stroke-width="2.5"/><path d="M10,192 C206.67,192 403.33,192 600,192" fill="none" stroke="#0078BF" stroke-width="4" stroke-linecap="round"/>
+<path d="M288,98V192M442,98V192" stroke="#0078BF" stroke-width="3"/><rect x="280" y="96" width="170" height="7" fill="#0078BF"/><rect x="280" y="78" width="170" height="14" fill="url(#sy-ri-gen-20261205-push-hb)"/>
+<g fill="none" stroke="#0078BF" stroke-width="1.6"><g transform="translate(365,98)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g></g>
+<g fill="#0078BF"><g transform="translate(542,192)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g><g transform="translate(557,192)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g><g transform="translate(572,192)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g></g>
+</g>
+<text font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#0078BF" text-anchor="end"><tspan x="564" y="602">if nobody acts</tspan></text>
+<text font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#0078BF"><tspan x="139" y="664">if you push them onto the track</tspan></text>
+<text font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#0078BF" text-anchor="end"><tspan x="564" y="749.8">do nothing: 3 die</tspan><tspan x="564" y="766">push them onto the track: 1 dies</tspan></text>
+<text font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#0078BF"><tspan x="38" y="766">switchyard</tspan></text>
+</g>
+<g filter="url(#sy-ri-gen-20261205-push-ink)" style="mix-blend-mode:multiply" transform="translate(2.4,-1.8)">
+<text x="574" y="576" text-anchor="end" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="900" font-size="470" letter-spacing="-0.04em" fill="#FF48B0">3</text>
+<text x="30" y="668" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="900" font-size="150" letter-spacing="-0.04em" fill="#FF48B0">1</text>
+<g transform="translate(300,400) rotate(-11) scale(1.02) translate(-300,-125)">
+<path d="M373,82 C405,68 470,108 470,192" fill="none" stroke="#FF48B0" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/>
+<path d="M64,192 C197.33,192 330.67,192 464,192" fill="none" stroke="#FF48B0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="url(#sy-ri-gen-20261205-push-ht100)"><g transform="translate(365,98)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g></g><path d="M353,102H377" stroke="#FF48B0" stroke-width="5" stroke-linecap="round"/><path d="M357,60H349V106H357M373,60H381V106H373" fill="none" stroke="#FF48B0" stroke-width="3"/>
+
+<g transform="translate(64,192) scale(1.15)"><path d="M-24,-6 L-24,-21 Q-24,-25 -20,-25 L20,-25 Q24,-25 24,-21 L24,-6 Z M-26,-27 H26 V-25 H-26 Z" fill="#FF48B0" fill-rule="evenodd"/><path d="M-18,-21 h9 v7 h-9 Z M-5,-21 h10 v7 h-10 Z M9,-21 h9 v7 h-9 Z" fill="#F3EFE6"/><circle cx="-13" cy="-3.5" r="3.6" fill="#FF48B0"/><circle cx="13" cy="-3.5" r="3.6" fill="#FF48B0"/></g>
+</g>
+<g transform="translate(38,694) rotate(-3)">
+<rect x="0" y="0" width="356.53" height="45.5" fill="none" stroke="#FF48B0" stroke-width="3.5"/>
+<text x="14" y="31.21" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="900" font-size="23.5" fill="#FF48B0">A PERSON IS NOT A TOOL</text>
+</g>
+</g>
+<rect width="600" height="800" fill="#0078BF" opacity="0.05" filter="url(#sy-ri-gen-20261205-push-tooth)"/>
 </svg>
