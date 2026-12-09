@@ -1,0 +1,42 @@
+<svg viewBox="0 0 600 800" width="600" height="800" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sy-ri-gen2-20261209-throw-t sy-ri-gen2-20261209-throw-d">
+<title id="sy-ri-gen2-20261209-throw-t">the saboteur, on the side track</title>
+<desc id="sy-ri-gen2-20261209-throw-d">A two-colour risograph poster of “the saboteur, on the side track”. Diverting the trolley saves six and kills the one, as a side effect. Do nothing: 6 die. Throw the switch: 1 dies. The death is a side effect.</desc>
+<defs>
+<pattern id="sy-ri-gen2-20261209-throw-hb" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><circle cx="3" cy="3" r="1.25" fill="#0078BF"/></pattern>
+<pattern id="sy-ri-gen2-20261209-throw-ht100" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="2" cy="2" r="2.26" fill="#FF48B0"/></pattern>
+<filter id="sy-ri-gen2-20261209-throw-ink" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -9 0 0 0 7.4" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+<filter id="sy-ri-gen2-20261209-throw-tooth" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="2" result="f"/><feColorMatrix in="f" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 1.02"/></filter>
+</defs>
+<rect width="600" height="800" fill="#F3EFE6"/>
+<g filter="url(#sy-ri-gen2-20261209-throw-ink)">
+<text font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="900" font-size="51.97" letter-spacing="-0.02em" fill="#0078BF"><tspan x="36" y="81.57">THE SABOTEUR, ON</tspan><tspan x="36" y="130.43">THE SIDE TRACK</tspan></text>
+<text font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#0078BF"><tspan x="38" y="154.43">rail / reroute / side effect</tspan></text>
+<g transform="translate(300,370.43) rotate(-11) scale(1.02) translate(-300,-125)">
+<path d="M15.5,70L15.5,82M26.5,70L26.5,82M37.5,70L37.5,82M48.5,70L48.5,82M59.5,70L59.5,82M70.5,70L70.5,82M81.5,70L81.5,82M92.5,70L92.5,82M103.5,70L103.5,82M114.5,70L114.5,82M125.5,70L125.5,82M136.5,70L136.5,82M147.5,70L147.5,82M158.5,70L158.5,82M169.5,70L169.5,82M180.5,70L180.5,82M191.5,70L191.5,82M202.5,70L202.5,82M213.5,70L213.5,82M224.5,70L224.5,82M235.5,70L235.5,82M246.5,70L246.5,82M257.5,70L257.5,82M268.5,70L268.5,82M279.5,70L279.5,82M290.5,70L290.5,82M301.5,70L301.5,82M312.5,70L312.5,82M323.5,70L323.5,82M334.5,70L334.5,82M345.5,70L345.5,82M356.5,70L356.5,82M367.5,70L367.5,82M378.5,70L378.5,82M389.5,70L389.5,82M400.5,70L400.5,82M411.5,70L411.5,82M422.5,70L422.5,82M433.5,70L433.5,82M444.5,70L444.5,82M455.5,70L455.5,82M466.5,70L466.5,82M477.5,70L477.5,82M488.5,70L488.5,82M499.5,70L499.5,82M510.5,70L510.5,82M521.5,70L521.5,82M532.5,70L532.5,82M543.5,70L543.5,82M554.5,70L554.5,82M565.5,70L565.5,82M576.5,70L576.5,82M587.5,70L587.5,82M598.5,70L598.5,82" stroke="#0078BF" stroke-width="2.5"/><path d="M10,76 C206.67,76 403.33,76 600,76" fill="none" stroke="#0078BF" stroke-width="4" stroke-linecap="round"/>
+<path d="M232.04,70.27L230.94,82.22M243.94,72.22L240.73,83.78M254.99,75.91L250.54,87.06M265.58,81.18L259.61,91.6M275.35,87.54L268.28,97.23M284.29,94.51L276.67,103.79M292.78,102.08L284.6,110.86M300.85,109.88L292.35,118.35M308.62,117.77L300.02,126.14M316.28,125.65L307.69,134.03M323.96,133.41L315.48,141.91M331.71,140.87L323.58,149.7M339.78,147.99L332.01,157.14M348.09,154.42L341.09,164.17M356.76,160.03L350.89,170.5M366.11,164.7L361.21,175.65M375.64,167.9L372.51,179.48M385.42,169.65L384.35,181.6M395.87,170L395.87,182M406.87,170L406.87,182M417.87,170L417.87,182M428.87,170L428.87,182M439.87,170L439.87,182M450.87,170L450.87,182M461.87,170L461.87,182M472.87,170L472.87,182M483.87,170L483.87,182M494.87,170L494.87,182M505.87,170L505.87,182M516.87,170L516.87,182M527.87,170L527.87,182M538.87,170L538.87,182M549.87,170L549.87,182M560.87,170L560.87,182" stroke="#0078BF" stroke-width="2.5"/><path d="M226,76 C294,76 322,176 392,176 C450,176 508,176 566,176" fill="none" stroke="#0078BF" stroke-width="4" stroke-linecap="round"/>
+<path d="M570,167V185" stroke="#0078BF" stroke-width="5"/>
+<g transform="translate(226,76)"><path transform="rotate(32)" d="M0,0H18" stroke="#0078BF" stroke-width="3.5" stroke-linecap="round"/><circle r="5" fill="#0078BF"/></g>
+<g fill="#0078BF"><g transform="translate(491,76)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g><g transform="translate(506,76)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g><g transform="translate(521,76)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g><g transform="translate(536,76)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g><g transform="translate(551,76)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g><g transform="translate(566,76)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g></g>
+<g fill="none" stroke="#0078BF" stroke-width="1.6"><g transform="translate(550,176)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g></g>
+</g>
+<text font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#0078BF" text-anchor="end"><tspan x="564" y="572.43">if nobody acts</tspan></text>
+<text font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#0078BF"><tspan x="139" y="664">if you throw the switch</tspan></text>
+<text font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#0078BF" text-anchor="end"><tspan x="564" y="749.8">do nothing: 6 die</tspan><tspan x="564" y="766">throw the switch: 1 dies</tspan></text>
+<text font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#0078BF"><tspan x="38" y="766">switchyard</tspan></text>
+</g>
+<g filter="url(#sy-ri-gen2-20261209-throw-ink)" style="mix-blend-mode:multiply" transform="translate(2.4,-1.8)">
+<text x="574" y="546.43" text-anchor="end" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="900" font-size="470" letter-spacing="-0.04em" fill="#FF48B0">6</text>
+<text x="30" y="668" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="900" font-size="150" letter-spacing="-0.04em" fill="#FF48B0">1</text>
+<g transform="translate(300,370.43) rotate(-11) scale(1.02) translate(-300,-125)">
+<path d="M62,76 C116.67,76 171.33,76 226,76 C294,76 322,176 392,176 C440.67,176 489.33,176 538,176" fill="none" stroke="#FF48B0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+
+<g fill="url(#sy-ri-gen2-20261209-throw-ht100)"><g transform="translate(550,176)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g></g><path d="M538,180H562" stroke="#FF48B0" stroke-width="5" stroke-linecap="round"/>
+<g transform="translate(62,76) scale(1.15)"><path d="M-24,-6 L-24,-21 Q-24,-25 -20,-25 L20,-25 Q24,-25 24,-21 L24,-6 Z M-26,-27 H26 V-25 H-26 Z" fill="#FF48B0" fill-rule="evenodd"/><path d="M-18,-21 h9 v7 h-9 Z M-5,-21 h10 v7 h-10 Z M9,-21 h9 v7 h-9 Z" fill="#F3EFE6"/><circle cx="-13" cy="-3.5" r="3.6" fill="#FF48B0"/><circle cx="13" cy="-3.5" r="3.6" fill="#FF48B0"/></g>
+</g>
+<g transform="translate(38,694) rotate(-3)">
+<rect x="0" y="0" width="356.24" height="44" fill="none" stroke="#FF48B0" stroke-width="3.5"/>
+<text x="14" y="29.92" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="900" font-size="22" fill="#FF48B0">FORESEEN, NOT INTENDED</text>
+</g>
+</g>
+<rect width="600" height="800" fill="#0078BF" opacity="0.05" filter="url(#sy-ri-gen2-20261209-throw-tooth)"/>
+</svg>
