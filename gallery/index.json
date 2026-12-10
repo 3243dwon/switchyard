@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-10",
+    "seed": 20261210,
+    "title": "the saboteur, on the side track",
+    "mechanism": "reroute",
+    "causation": "side_effect",
+    "ed": 1,
+    "split": "unanimous",
+    "generator": 2
+  },
+  {
     "date": "2026-12-09",
     "seed": 20261209,
     "title": "the saboteur, on the side track",
