@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-11",
+    "seed": 20261211,
+    "title": "the uncertain ward, and the saboteur",
+    "mechanism": "consume",
+    "causation": "means",
+    "ed": 1,
+    "split": "contested",
+    "generator": 2
+  },
+  {
     "date": "2026-12-10",
     "seed": 20261210,
     "title": "the saboteur, on the side track",
