@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-12",
+    "seed": 20261212,
+    "title": "the uncertain loop, and the saboteur",
+    "mechanism": "reroute",
+    "causation": "means",
+    "ed": 0.8,
+    "split": "contested",
+    "generator": 2
+  },
+  {
     "date": "2026-12-11",
     "seed": 20261211,
     "title": "the uncertain ward, and the saboteur",
