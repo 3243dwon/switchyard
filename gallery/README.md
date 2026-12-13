@@ -1,6 +1,14 @@
 # Switchyard — daily dilemma gallery
 
-One algorithmically-composed moral dilemma a day, rendered by the [engine](../). Each is seeded by its date, so every frame is reproducible. 178 dilemmas and counting.
+One algorithmically-composed moral dilemma a day, rendered by the [engine](../). Each is seeded by its date, so every frame is reproducible. 179 dilemmas and counting.
+
+---
+
+### 2026-12-13 — *the directive, and someone you love*
+
+<img src="2026-12-13.risograph.svg" width="420" alt="the directive, and someone you love, risograph"> <img src="2026-12-13.inkwash.svg" width="280" alt="the directive, and someone you love, ink wash">
+
+`consume` · `means` · **contested** · E[deaths]=1 — also [editorial](2026-12-13.editorial.svg) · [animated](2026-12-13.animated.svg) · `node scripts/gallery.ts 2026-12-13`
 
 ---
 
