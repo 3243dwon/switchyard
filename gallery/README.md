@@ -1,6 +1,14 @@
 # Switchyard — daily dilemma gallery
 
-One algorithmically-composed moral dilemma a day, rendered by the [engine](../). Each is seeded by its date, so every frame is reproducible. 179 dilemmas and counting.
+One algorithmically-composed moral dilemma a day, rendered by the [engine](../). Each is seeded by its date, so every frame is reproducible. 180 dilemmas and counting.
+
+---
+
+### 2026-12-14 — *the lifeboat, two or one*
+
+<img src="2026-12-14.risograph.svg" width="420" alt="the lifeboat, two or one, risograph"> <img src="2026-12-14.inkwash.svg" width="280" alt="the lifeboat, two or one, ink wash">
+
+`withhold` · `side_effect` · **unanimous** · E[deaths]=0.75 — also [editorial](2026-12-14.editorial.svg) · [animated](2026-12-14.animated.svg) · `node scripts/gallery.ts 2026-12-14`
 
 ---
 
