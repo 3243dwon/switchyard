@@ -1,6 +1,14 @@
 # Switchyard — daily dilemma gallery
 
-One algorithmically-composed moral dilemma a day, rendered by the [engine](../). Each is seeded by its date, so every frame is reproducible. 180 dilemmas and counting.
+One algorithmically-composed moral dilemma a day, rendered by the [engine](../). Each is seeded by its date, so every frame is reproducible. 181 dilemmas and counting.
+
+---
+
+### 2026-12-15 — *the uncertain loop, and the saboteur*
+
+<img src="2026-12-15.risograph.svg" width="420" alt="the uncertain loop, and the saboteur, risograph"> <img src="2026-12-15.inkwash.svg" width="280" alt="the uncertain loop, and the saboteur, ink wash">
+
+`reroute` · `means` · **unanimous** · E[deaths]=0.8 — also [editorial](2026-12-15.editorial.svg) · [animated](2026-12-15.animated.svg) · `node scripts/gallery.ts 2026-12-15`
 
 ---
 
