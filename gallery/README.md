@@ -1,6 +1,14 @@
 # Switchyard — daily dilemma gallery
 
-One algorithmically-composed moral dilemma a day, rendered by the [engine](../). Each is seeded by its date, so every frame is reproducible. 182 dilemmas and counting.
+One algorithmically-composed moral dilemma a day, rendered by the [engine](../). Each is seeded by its date, so every frame is reproducible. 183 dilemmas and counting.
+
+---
+
+### 2026-12-17 — *the bridge, and the reckless one*
+
+<img src="2026-12-17.risograph.svg" width="420" alt="the bridge, and the reckless one, risograph"> <img src="2026-12-17.inkwash.svg" width="280" alt="the bridge, and the reckless one, ink wash">
+
+`interpose` · `means` · **contested** · E[deaths]=1 — also [editorial](2026-12-17.editorial.svg) · [animated](2026-12-17.animated.svg) · `node scripts/gallery.ts 2026-12-17`
 
 ---
 

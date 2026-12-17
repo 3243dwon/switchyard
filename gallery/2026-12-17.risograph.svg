@@ -1,0 +1,41 @@
+<svg viewBox="0 0 600 800" width="600" height="800" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sy-ri-gen2-20261217-push-t sy-ri-gen2-20261217-push-d">
+<title id="sy-ri-gen2-20261217-push-t">the bridge, and the reckless one</title>
+<desc id="sy-ri-gen2-20261217-push-d">A two-colour risograph poster of “the bridge, and the reckless one”. Only a body can stop the trolley. The one would be used as a means. Do nothing: 3 die. Push them onto the track: 1 dies. The act uses a person as a means.</desc>
+<defs>
+<pattern id="sy-ri-gen2-20261217-push-hb" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><circle cx="3" cy="3" r="1.25" fill="#0078BF"/></pattern>
+<pattern id="sy-ri-gen2-20261217-push-ht100" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="2" cy="2" r="2.26" fill="#FF48B0"/></pattern>
+<filter id="sy-ri-gen2-20261217-push-ink" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -9 0 0 0 7.4" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+<filter id="sy-ri-gen2-20261217-push-tooth" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="2" result="f"/><feColorMatrix in="f" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 1.02"/></filter>
+</defs>
+<rect width="600" height="800" fill="#F3EFE6"/>
+<g filter="url(#sy-ri-gen2-20261217-push-ink)">
+<text font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="900" font-size="49.81" letter-spacing="-0.02em" fill="#0078BF"><tspan x="36" y="79.85">THE BRIDGE, AND</tspan><tspan x="36" y="126.67">THE RECKLESS ONE</tspan></text>
+<text font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#0078BF"><tspan x="38" y="150.67">rail / interpose / means</tspan></text>
+<g transform="translate(300,366.67) rotate(-11) scale(1.02) translate(-300,-125)">
+<path d="M15.5,186L15.5,198M26.5,186L26.5,198M37.5,186L37.5,198M48.5,186L48.5,198M59.5,186L59.5,198M70.5,186L70.5,198M81.5,186L81.5,198M92.5,186L92.5,198M103.5,186L103.5,198M114.5,186L114.5,198M125.5,186L125.5,198M136.5,186L136.5,198M147.5,186L147.5,198M158.5,186L158.5,198M169.5,186L169.5,198M180.5,186L180.5,198M191.5,186L191.5,198M202.5,186L202.5,198M213.5,186L213.5,198M224.5,186L224.5,198M235.5,186L235.5,198M246.5,186L246.5,198M257.5,186L257.5,198M268.5,186L268.5,198M279.5,186L279.5,198M290.5,186L290.5,198M301.5,186L301.5,198M312.5,186L312.5,198M323.5,186L323.5,198M334.5,186L334.5,198M345.5,186L345.5,198M356.5,186L356.5,198M367.5,186L367.5,198M378.5,186L378.5,198M389.5,186L389.5,198M400.5,186L400.5,198M411.5,186L411.5,198M422.5,186L422.5,198M433.5,186L433.5,198M444.5,186L444.5,198M455.5,186L455.5,198M466.5,186L466.5,198M477.5,186L477.5,198M488.5,186L488.5,198M499.5,186L499.5,198M510.5,186L510.5,198M521.5,186L521.5,198M532.5,186L532.5,198M543.5,186L543.5,198M554.5,186L554.5,198M565.5,186L565.5,198M576.5,186L576.5,198M587.5,186L587.5,198M598.5,186L598.5,198" stroke="#0078BF" stroke-width="2.5"/><path d="M10,192 C206.67,192 403.33,192 600,192" fill="none" stroke="#0078BF" stroke-width="4" stroke-linecap="round"/>
+<path d="M288,98V192M442,98V192" stroke="#0078BF" stroke-width="3"/><rect x="280" y="96" width="170" height="7" fill="#0078BF"/><rect x="280" y="78" width="170" height="14" fill="url(#sy-ri-gen2-20261217-push-hb)"/>
+<g fill="none" stroke="#0078BF" stroke-width="1.6"><g transform="translate(365,98)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g></g>
+<g fill="#0078BF"><g transform="translate(542,192)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g><g transform="translate(557,192)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g><g transform="translate(572,192)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g></g>
+</g>
+<text font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#0078BF" text-anchor="end"><tspan x="564" y="568.67">if nobody acts</tspan></text>
+<text font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#0078BF"><tspan x="139" y="664">if you push them onto the track</tspan></text>
+<text font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#0078BF" text-anchor="end"><tspan x="564" y="749.8">do nothing: 3 die</tspan><tspan x="564" y="766">push them onto the track: 1 dies</tspan></text>
+<text font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#0078BF"><tspan x="38" y="766">switchyard</tspan></text>
+</g>
+<g filter="url(#sy-ri-gen2-20261217-push-ink)" style="mix-blend-mode:multiply" transform="translate(2.4,-1.8)">
+<text x="574" y="542.67" text-anchor="end" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="900" font-size="470" letter-spacing="-0.04em" fill="#FF48B0">3</text>
+<text x="30" y="668" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="900" font-size="150" letter-spacing="-0.04em" fill="#FF48B0">1</text>
+<g transform="translate(300,366.67) rotate(-11) scale(1.02) translate(-300,-125)">
+<path d="M373,82 C405,68 470,108 470,192" fill="none" stroke="#FF48B0" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/>
+<path d="M64,192 C197.33,192 330.67,192 464,192" fill="none" stroke="#FF48B0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="url(#sy-ri-gen2-20261217-push-ht100)"><g transform="translate(365,98)"><circle cx="0" cy="-26" r="5"/><path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/></g></g><path d="M353,102H377" stroke="#FF48B0" stroke-width="5" stroke-linecap="round"/><path d="M357,60H349V106H357M373,60H381V106H373" fill="none" stroke="#FF48B0" stroke-width="3"/>
+
+<g transform="translate(64,192) scale(1.15)"><path d="M-24,-6 L-24,-21 Q-24,-25 -20,-25 L20,-25 Q24,-25 24,-21 L24,-6 Z M-26,-27 H26 V-25 H-26 Z" fill="#FF48B0" fill-rule="evenodd"/><path d="M-18,-21 h9 v7 h-9 Z M-5,-21 h10 v7 h-10 Z M9,-21 h9 v7 h-9 Z" fill="#F3EFE6"/><circle cx="-13" cy="-3.5" r="3.6" fill="#FF48B0"/><circle cx="13" cy="-3.5" r="3.6" fill="#FF48B0"/></g>
+</g>
+<g transform="translate(38,694) rotate(-3)">
+<rect x="0" y="0" width="356.53" height="45.5" fill="none" stroke="#FF48B0" stroke-width="3.5"/>
+<text x="14" y="31.21" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="900" font-size="23.5" fill="#FF48B0">A PERSON IS NOT A TOOL</text>
+</g>
+</g>
+<rect width="600" height="800" fill="#0078BF" opacity="0.05" filter="url(#sy-ri-gen2-20261217-push-tooth)"/>
+</svg>
