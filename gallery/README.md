@@ -1,6 +1,14 @@
 # Switchyard — daily dilemma gallery
 
-One algorithmically-composed moral dilemma a day, rendered by the [engine](../). Each is seeded by its date, so every frame is reproducible. 185 dilemmas and counting.
+One algorithmically-composed moral dilemma a day, rendered by the [engine](../). Each is seeded by its date, so every frame is reproducible. 186 dilemmas and counting.
+
+---
+
+### 2026-12-21 — *the uncertain swerve, and the reckless one*
+
+<img src="2026-12-21.risograph.svg" width="420" alt="the uncertain swerve, and the reckless one, risograph"> <img src="2026-12-21.inkwash.svg" width="280" alt="the uncertain swerve, and the reckless one, ink wash">
+
+`reroute` · `side_effect` · **unanimous** · E[deaths]=2.2 — also [editorial](2026-12-21.editorial.svg) · [animated](2026-12-21.animated.svg) · `node scripts/gallery.ts 2026-12-21`
 
 ---
 
