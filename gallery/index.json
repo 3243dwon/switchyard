@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-24",
+    "seed": 20261224,
+    "title": "the uncertain ward, and a lone stranger",
+    "mechanism": "consume",
+    "causation": "means",
+    "ed": 1,
+    "split": "contested",
+    "generator": 2
+  },
+  {
     "date": "2026-12-23",
     "seed": 20261223,
     "title": "the ward, and someone you love",
