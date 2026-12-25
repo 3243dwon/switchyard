@@ -1,6 +1,14 @@
 # Switchyard — daily dilemma gallery
 
-One algorithmically-composed moral dilemma a day, rendered by the [engine](../). Each is seeded by its date, so every frame is reproducible. 189 dilemmas and counting.
+One algorithmically-composed moral dilemma a day, rendered by the [engine](../). Each is seeded by its date, so every frame is reproducible. 190 dilemmas and counting.
+
+---
+
+### 2026-12-25 — *the sticking lever, and a lone stranger*
+
+<img src="2026-12-25.risograph.svg" width="420" alt="the sticking lever, and a lone stranger, risograph"> <img src="2026-12-25.inkwash.svg" width="280" alt="the sticking lever, and a lone stranger, ink wash">
+
+`reroute` · `side_effect` · **unanimous** · E[deaths]=1.6 — also [editorial](2026-12-25.editorial.svg) · [animated](2026-12-25.animated.svg) · `node scripts/gallery.ts 2026-12-25`
 
 ---
 
