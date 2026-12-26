@@ -60,6 +60,16 @@
     "generator": 2
   },
   {
+    "date": "2026-12-20",
+    "seed": 20261220,
+    "title": "the sticking lever, and the one to blame",
+    "mechanism": "reroute",
+    "causation": "side_effect",
+    "ed": 1.8,
+    "split": "unanimous",
+    "generator": 2
+  },
+  {
     "date": "2026-12-19",
     "seed": 20261219,
     "title": "the ward, and the reckless one",
