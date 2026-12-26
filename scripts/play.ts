@@ -309,8 +309,9 @@ const APP = `
                           {offsetDistance:(f1*100)+'%',transform:'scale('+(g.ts[0]+(g.ts[1]-g.ts[0])*f1)+')'}],o)];
       if(tr) creep.push(tr.animate([{strokeDashoffset:1-f0},{strokeDashoffset:1-f1}],o));
       creep.forEach(function(a){a.pause();});
-      var go=function(){ if(phase!=='begin')return; creep.forEach(function(a){ if(a.playState!=='finished') a.play(); }); },
-          hold=function(){ if(phase!=='begin')return; creep.forEach(function(a){ if(a.playState==='running') a.pause(); }); };
+      // begin() clears creep while phase is still 'begin', and the leaving button fires pointerleave
+      var go=function(){ if(!creep||phase!=='begin')return; creep.forEach(function(a){ if(a.playState!=='finished') a.play(); }); },
+          hold=function(){ if(!creep||phase!=='begin')return; creep.forEach(function(a){ if(a.playState==='running') a.pause(); }); };
       [b,sceneEl].forEach(function(el){ el.addEventListener('pointerenter',go); el.addEventListener('pointerleave',hold); });
       b.addEventListener('focus',go); b.addEventListener('blur',hold);
     }
