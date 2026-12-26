@@ -38,6 +38,16 @@ describe("README: the doctrine of double effect, derived from structure", () => 
     assert.deepEqual(lpAct, swAct);
     const switchOnALoop: Dilemma = { ...theSwitch, topology: loop.topology };
     assert.equal(deriveCausation(switchOnALoop, actOf(switchOnALoop), "side"), "means");
+    const changed = SCORERS.filter((s) => s(theSwitch).recommends !== s(switchOnALoop).recommends);
+    assert.equal(changed.length, 2, "README: bending the track changes two of the five");
+  });
+
+  test("the limit README.md admits: a loop with its layout left out is valid and reads as a switch", () => {
+    const { topology: _t, ...untold } = clone(loop);
+    assert.deepEqual(validate(untold), []);
+    assert.equal(deriveCausation(untold, actOf(untold), "side"), "side_effect");
+    assert.equal(isContested(loop), true);
+    assert.equal(isContested(untold), false);
   });
 });
 
