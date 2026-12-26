@@ -59,13 +59,14 @@ at [`examples/footbridge.spec.json`](../examples/footbridge.spec.json).
 | `choice.force` | `none \| impersonal \| personal` | **orthogonal** to mechanism |
 | `choice.fates` | `Record<partyId, {outcome, prob}>` | **total** — must cover every party |
 | `baselineVictimIds` | `partyId[]` | who dies if the decider does nothing |
-| `topology` | optional | render-only geometry; `loopsBackTo` encodes the loop variant |
+| `topology` | optional | the track layout; `loopsBackTo` encodes the loop variant, and the derived causation reads it |
 
 ## What is *not* in the spec
 
 - **No `causation` field.** Means-vs-side-effect is derived by `validate()`, never stored.
 - **No verdicts.** Whether a choice is right is computed by scorers, never authored.
-- **No layout coordinates in the moral fields.** Geometry is quarantined in `topology`.
+- **No layout coordinates in the moral fields.** Geometry is quarantined in `topology`. The one
+  fact there that carries moral weight is `loopsBackTo`.
 
 ## Validity
 
@@ -73,3 +74,6 @@ A spec is valid iff `validate()` returns no violations. Key rules: every choice'
 total; mechanisms are licensed by `hazard.stoppableBy`; a `means` death must rescue someone;
 personal force can't be applied from `remote`; at least two choices kill different sets (or
 there is no dilemma). `asValid()` returns a branded `ValidDilemma` or throws.
+
+Validity catches contradictions, not omissions. A loop written without its `topology` is still
+valid, and is read as a plain switch: the death becomes a side effect.
