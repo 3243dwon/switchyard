@@ -82,12 +82,12 @@ The contractualist asks a version of one question after every choice ("Blind to 
 
 ### Chapter two: three rules, then a life (rolled out 2026-12-05)
 
-Same treatment as chapter one: something to play, a fact after every choice, voices tapped rather than read.
+Same treatment as chapter one: something to play, a name for every choice if you ask for it, voices tapped rather than read.
 
 1. **Cover.** `two.begin.hook` is the one-breath invitation: "Three rules, four lives, one of them yours. Write the rules blind, then switch any rule and watch whose life changes." It is the most important line on the page, and it rhymes with chapter one's hook on purpose. Then `sub`, `note` and `meta`.
 2. **Each of the three rounds** ("Rule {n} of 3", `two.play.round`): the `lede` says which rule this is, and the reader chooses one of three. The order is harvest (what everyone makes together), then floor (what happens to anyone who falls), then stranger (who counts as one of us).
    - **The outcome** of the choice.
-   - **The learn card**, the learning payoff of each round: `two.play.learnLead` ("Your rule has a name"), then `_veil.json leans[choice.lean]`, which gives `name`, `who` (blank when no single name is honest) and `line` (one verified fact, sources in §10). Each lean is reached from more than one round (equal: harvest and stranger; worstoff: all three; desert: all three; sum: floor only), so every `line` has to read well after each choice that leads to it.
+   - **The learn card**, folded under one line until the reader opens it: `two.play.learnLead` ("Your rule has a name"), then `_veil.json leans[choice.lean]`, which gives `name`, `who` (blank when no single name is honest) and `line` (one verified fact, sources in §10). Each lean is reached from more than one round (equal: harvest and stranger; worstoff: all three; desert: all three; sum: floor only), so every `line` has to read well after each choice that leads to it.
    - **The five voices**, tap to hear: `two.play.voicesPrompt`, then one chip per voice (`voices.short`, with the full `label`, the `school` and the line), in any order, one at a time.
    - Continue.
 3. **The veil lifts.** One of four lives is drawn: `two.born` + `positions[].label`, the life's `fate[lean][pos]` (where `lean` is the lean of the rule that governs that life, §6b), and its three `revealVoices`.
@@ -140,15 +140,15 @@ Timings use the `MOTION` tokens in `_design.ts` as they stand now (`stagger 90`,
 | `one.begin.yardLabel` | aria-label (or caption) of the yard map: six junctions, 64 routes |
 | `one.play.junction` | during play, "Junction {n} of 6" (`{n}` = 1–6) |
 | `one.play.voicesPrompt` | during play, above the five voice chips, every junction. The voices are tap to hear: any order, any number, or none. |
-| `one.play.learnLead` | right after each choice: a small lead above `moments[id].term`, then `moments[id].learn` |
+| `one.play.learnLead` | after each choice, once the picture has been held: the line the reader taps to open `moments[id].term` and `moments[id].learn` |
 | `one.progressLabel` | `#progress` aria-label |
 | `one.order` | Must equal the id order of `_prose.json`. Assert it at build time so the two can't drift. |
 | `one.moments.<id>.title` | the moment's title, and the between-moments card's `t` (replaces `COPY.titles`) |
 | `one.moments.<id>.change` | **Every moment, including the first.** It is the first `.line` in `.ca`, *before* `#mtitle`: `<p class="line change">`. Reveal it as line 0 at `start` (`MOTION.base`); everything else shifts by one stagger (90ms). Style it as an italic serif note in ink-3 at `--t-sub`: clearly not the fiction, clearly not chrome. It is not on the card: the card holds only 760ms, which is too short to read 15 to 20 words, and moment 1 has no card. |
 | `one.moments.beloved.signpost` | beloved only: one more `.line.change` *before* its change line (line 0; change becomes line 1) |
 | `one.moments.<id>.past[0 or 1]` | ending record: "You {past}." in the plate's figcaption (`.rc`), indexed by which choice was taken (0 = do nothing). Replaces the present-tense `e.label`. |
-| `one.moments.<id>.term` | (a) right after the choice, under `play.learnLead`; (b) ending record, a caption under `.rc`. These are the names to look up. |
-| `one.moments.<id>.learn` | right after the choice, under `term`. One verified fact: who posed it, when, and the twist or the study. At most 2 sentences and 45 words. True and interesting whichever way the reader chose; it never tells them which way was right. Sources are in §10. |
+| `one.moments.<id>.term` | (a) after the choice, when `play.learnLead` is opened; (b) ending record, a caption under `.rc`. These are the names to look up. |
+| `one.moments.<id>.learn` | after the choice, under `term`. One verified fact: who posed it, when, and the twist or the study. At most 2 sentences and 45 words. True and interesting whichever way the reader chose; it never tells them which way was right. Sources are in §10. |
 | `one.ending.title` | "After" |
 | `one.ending.tally / how / ward / beloved / self / numberWords` | the three ending paragraphs, composed by §6. Revealed as `.endline` with the existing stagger, after the record plates as now. |
 | `one.ending.councilLead` | above the council (unchanged string) |
@@ -174,7 +174,7 @@ The order of the ch1 ending screen: title → the yard (six junctions) → tally
 | `two.begin.kicker / title / sub / note / meta` | begin screen, same layout as chapter one. `sub` reads correctly whether or not chapter one was played. |
 | `two.begin.hook` | cover, the first thing read: the one-breath invitation (§3, chapter two) |
 | `two.play.round` | "Rule {n} of 3", `{n}` a digit |
-| `two.play.learnLead` | the learn card's lead, above `leans[lean].name` / `who` / `line` |
+| `two.play.learnLead` | the line that opens the learn card: `leans[lean].name` / `who` / `line` |
 | `two.play.voicesPrompt` | above the five voice chips, every round |
 | `two.progressLabel` | `#progress` aria-label |
 | `two.introTitle` | intro heading (was hard-coded "Before you are anyone") |

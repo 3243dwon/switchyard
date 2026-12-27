@@ -20,8 +20,12 @@
  * never leaves the room until it opens. Reaching for Begin, the glass parts a
  * little and a bracket moves from life to life behind it: one of them is yours.
  *
- * The four lives are drawn the same size except the weakest. What differs is the
- * ground under them — a threshold, a frame, a dais. The old build encoded the
+ * The four lives stand in chapter one's world, drawn by the same module
+ * (scene_lives in _modules/scene.js), all to one scale. What differs is what is
+ * around them, and that is what the rules change: the year's sacks are divided,
+ * the ground under the weakest holds or drops, the door opens or does not.
+ * Reaching for a rule shows it through the glass before it is written, as
+ * chapter one's aim does. The old build encoded the
  * fortunate as *brighter* (bright: 1.15 against 0.7), which says they are more of
  * a person, and that is the opposite of the chapter's argument.
  *
@@ -32,7 +36,7 @@
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { C, MOTION, SITE, STORY, icon, shell, railTop, railBottom, endColophon, yard, voiceRow } from "./_design.ts";
+import { C, MOTION, SITE, STORY, icon, shell, railTop, railBottom, endColophon, yard, voiceRow, learnBox } from "./_design.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "out");
@@ -46,39 +50,11 @@ const STORYJS = mod("story");
 const PROGRESSJS = mod("progress");
 
 /* ---- the chamber ---------------------------------------------------------
-   Same band and same glyph as chapter one, so the two chapters share a visual
-   vocabulary instead of only sharing class names.                           */
-const PERSON_H = 31;                       // the glyph's own height, in units
-const person = (x: number, base: number, h: number, id?: string) => {
-  const s = (h / PERSON_H).toFixed(3);
-  return `<g${id ? ` id="life-${id}"` : ""} class="life"><g class="fig" transform="translate(${x},${base}) scale(${s})">` +
-    `<circle cx="0" cy="-26" r="5"/>` +
-    `<path d="M0,-21 C-5,-21 -6,-16 -6,-2 L6,-2 C6,-16 5,-21 0,-21 Z"/>` +
-    `</g><line class="tick" x1="${x - 26}" y1="${base}" x2="${x + 26}" y2="${base}"/>` +
-    `<g class="brk"><path d="M${x - 40} ${base - h - 16} H${x - 52} V${base + 12} H${x - 40}"/>` +
-    `<path d="M${x + 40} ${base - h - 16} H${x + 52} V${base + 12} H${x + 40}"/></g></g>`;
-};
-
-const BASE_Y = 700;
-const LIVES =
-  // the weakest: the only one drawn smaller, and standing on nothing
-  person(300, BASE_Y, 120, "weakest") +
-  // a stranger: at a threshold, outside it
-  `<path class="edge" d="M470 ${BASE_Y} V566 Q540 542 610 566 V${BASE_Y}"/>` +
-  person(540, BASE_Y, 190, "stranger") +
-  // an ordinary life: inside a plain frame
-  `<rect class="edge" x="700" y="546" width="120" height="${BASE_Y - 546}"/>` +
-  person(760, BASE_Y, 190, "average") +
-  // the fortunate: the same person, thirty units higher off the ground
-  `<rect class="edge" x="936" y="${BASE_Y - 16}" width="148" height="16"/>` +
-  `<rect class="edge" x="952" y="${BASE_Y - 30}" width="116" height="14"/>` +
-  person(1010, BASE_Y - 30, 190, "fortunate");
-
-const CHAMBER = `<svg id="sy-scene" viewBox="0 400 1280 400" preserveAspectRatio="xMidYMid meet"
- xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<line class="horizon" x1="0" y1="${BASE_Y}" x2="1280" y2="${BASE_Y}"/>
-<g id="sy-world">${LIVES}</g>
-</svg>`;
+   Built here once, wider than any plate; the page crops the viewBox to the
+   box it is in (fitChamber). The module's own edge fade is measured for one
+   fixed box, so it is left off and the page fades the edges in CSS.         */
+const buildScene = new Function("C", `${mod("scene")}\nreturn buildScene;`)(C) as (id: string, mood: string, counts: object, aspect: number) => string;
+const CHAMBER = buildScene("lives", "warm", {}, 5).replace(/(<g id="sy-world") mask="[^"]*"/, "$1").replace(/<defs>.*?<\/defs>/s, "");
 
 /* The glass: two panes over the plate, meeting at a hairline seam. Over the
    glass, on the cover only, a bracket that moves from life to life: one of
@@ -149,12 +125,7 @@ const APP = `
   function clearTimers(){timers.forEach(clearTimeout);timers=[];}
   /* On one column the voices and the way on arrive below the fold. The room
      follows what the reader called, so nothing they asked for lands unseen. */
-  var NARROW=window.matchMedia?window.matchMedia('(max-width:899px)'):{matches:false};
-  function follow(el){
-    if(!el||!NARROW.matches||!room) return;
-    var over=el.getBoundingClientRect().bottom-(room.getBoundingClientRect().bottom-16);
-    if(over>0) room.scrollBy({top:over,behavior:T.reduced?'auto':'smooth'});
-  }
+  function follow(el){ T.follow(el,room,sceneEl); }
   function later(ms,fn){timers.push(setTimeout(fn,ms));}
   function say(s){ if(liveEl) liveEl.textContent=s; }
   function qs(s){return sceneEl.querySelector(s);}
@@ -164,6 +135,33 @@ const APP = `
   function reveal(start){ T.revealLines(textEl,{selector:'.line',stagger:${MOTION.stagger},start:start==null?${MOTION.base}:start}); }
   /* a selection, {round id: choice index}, as the picks story.js reads */
   function picksOf(sel){ return DATA.rounds.map(function(r){ return {round:r.id,lean:r.choices[sel[r.id]].lean}; }); }
+
+  /* ---- the picture under the rules: chamberState (story.js) says what is
+     so, and the plate shows it, behind the glass or in front of it. trying is
+     one rule not yet written, {round id: lean}. --------------------------- */
+  function leansOf(sel){ var o={}; DATA.rounds.forEach(function(r){ o[r.id]=sel[r.id]==null?null:r.choices[sel[r.id]].lean; }); return o; }
+  function written(){ var o={}; picks.forEach(function(p){ o[p.round]=p.i; }); return leansOf(o); }
+  function paintChamber(leans){
+    var s=$('sy-scene'); if(!s) return;
+    var S=chamberState(leans||written());
+    s.setAttribute('data-floor',S.floor); s.setAttribute('data-door',S.door);
+    Array.prototype.forEach.call(s.querySelectorAll('.heap'),function(h){
+      var n=S.sacks[h.getAttribute('data-for')]||0;
+      Array.prototype.forEach.call(h.children,function(k,i){ k.classList.toggle('on',i<n); });
+    });
+  }
+  function tryRule(r,c){ var L=written(); L[r.id]=c.lean; paintChamber(L); }
+  /* all four lives always in frame; a wider plate shows more ground */
+  var VB0=null;
+  function fitChamber(){
+    var s=$('sy-scene'); if(!s||!s.parentNode) return;
+    if(!VB0) VB0=s.getAttribute('viewBox').split(' ').map(parseFloat);
+    var w=s.parentNode.clientWidth, h=s.parentNode.clientHeight; if(!w||!h) return;
+    var A=Math.max(1,Math.min(5,w/h)), H=VB0[3]*1.12, W=H*A, need=H*3.2;
+    if(W<need){ W=need; H=W/A; }
+    s.setAttribute('viewBox',[VB0[0]+(VB0[2]-W)/2,VB0[1]-(H-VB0[3])*.7,W,H].map(function(x){return Math.round(x*10)/10;}).join(' '));
+  }
+  window.addEventListener('resize',function(){ fitChamber(); });
 
   /* ---- the rail: the three rules as three junctions of the yard -------- */
   function paintStrip(){
@@ -210,7 +208,7 @@ const APP = `
   function cover(){
     setPhase('begin');
     ledeEl.hidden=false; ledeEl.innerHTML=LEDE;
-    sceneEl.innerHTML=VEIL_SVG+VEIL+PICK; veilEl=$('veil'); pickEl=$('vpick');
+    sceneEl.innerHTML=VEIL_SVG+VEIL+PICK; veilEl=$('veil'); pickEl=$('vpick'); fitChamber(); paintChamber();
     textEl.className='solo'; textEl.innerHTML=BEGIN;
     T.revealLines(room,{selector:'.line',stagger:${MOTION.stagger},start:120});
     var b=$('beginBtn');
@@ -276,7 +274,7 @@ const APP = `
       var n=RES.length, life=LIFE, tr=TRY; RES=LIFE=TRY=null;
       if(n<LIM.length){ T.swap(function(){ round(n); },{out:${MOTION.base - 20}}); return; }
       if(!life){ lift(); return; }
-      drawn={pos:life,round:lifeUnder(picks,life,DATA).round};
+      drawn={pos:life,round:lifeUnder(picks,life,DATA).round}; paintChamber();
       picks.forEach(function(p){ WROTE[p.round]=p.i; });
       settle(life); A.setMood('warm'); paintStrip();
       T.swap(function(){ ending();
@@ -315,16 +313,16 @@ const APP = `
       '<h2 class="title line" id="mtitle" tabindex="-1">'+r.title+'</h2>'+
       '<p class="line sit lede">'+r.question+'</p></div>'+
       '<div class="cb low"><div class="line choices" id="choices" role="group" aria-label="'+UI.choices+'"></div></div>';
-    textEl.innerHTML=h; reveal(); paintStrip();
+    textEl.innerHTML=h; reveal(); paintStrip(); paintChamber();
     var cw=$('choices');
     r.choices.forEach(function(c,idx){
       var b=document.createElement('button'); b.className='choice'; b.type='button';
       b.innerHTML='<span class="dot" aria-hidden="true"></span><span class="lbl">'+c.label+'</span>'+
         '<kbd class="key" aria-hidden="true">'+(idx+1)+'</kbd><span class="chev" aria-hidden="true">'+CHEV+'</span>';
-      b.addEventListener('pointerenter',function(){ if(phase==='choose')A.choiceHover(true,false);});
-      b.addEventListener('pointerleave',function(){ if(phase==='choose')A.choiceHover(false,false);});
-      b.addEventListener('focus',function(){ if(phase==='choose')A.choiceHover(true,false);});
-      b.addEventListener('blur',function(){ if(phase==='choose')A.choiceHover(false,false);});
+      b.addEventListener('pointerenter',function(){ if(phase==='choose'){A.choiceHover(true,false);tryRule(r,c);}});
+      b.addEventListener('pointerleave',function(){ if(phase==='choose'){A.choiceHover(false,false);paintChamber();}});
+      b.addEventListener('focus',function(){ if(phase==='choose'){A.choiceHover(true,false);tryRule(r,c);}});
+      b.addEventListener('blur',function(){ if(phase==='choose'){A.choiceHover(false,false);paintChamber();}});
       b.onclick=function(){choose(c,idx,b,r);};
       cw.appendChild(b);
     });
@@ -332,8 +330,8 @@ const APP = `
     say(r.title+'. '+r.question);
   }
 
-  /* After a rule: what you wrote, then its name as a card that arrives on its
-     own, then the five voices called up one at a time, then the way on. */
+  /* After a rule: what you wrote, while the lives behind the glass change;
+     then the five voices, its name if you ask for it, and the way on. */
   function hear(b,c){
     var k=b.getAttribute('data-k'), idx=+b.getAttribute('data-i');
     A.voice(idx,{});
@@ -349,32 +347,32 @@ const APP = `
     clearTimers(); setPhase('voices');
     picks.push({round:r.id,title:r.title,label:c.label,lean:c.lean,i:i}); savePicks();
     A.choiceHover(false,false); A.voice(0,{});
-    paintStrip();
+    paintStrip(); paintChamber();
     var cw=$('choices');
     if(cw){ cw.classList.add('decided');
       Array.prototype.forEach.call(cw.children,function(b){b.classList.add(b===btn?'chosen':'declined');b.setAttribute('aria-disabled','true');}); }
     var last=ri===DATA.rounds.length-1;
     var go=function(){ A.whoosh(); if(last) lift(); else turnTo(function(){round(ri+1);}); };
-    var rendered=false;
+    var rendered=false, spoken=false;
+    function speak(){ if(spoken)return; spoken=true;
+      T.revealLines(textEl,{selector:'.rise',stagger:${MOTION.stagger},start:0}); showNext(go,false); }
     later(T.reduced?0:${MOTION.hold},function(){
       T.swap(function(){
         var L=DATA.leans[c.lean]||{};
         textEl.innerHTML='<div class="ca"><p class="title line">'+r.title+'</p>'+
           '<p class="did line" id="did" tabindex="-1">'+c.label+'</p>'+
-          '<aside class="fact rise" aria-label="'+esc(P.learnLead)+'"><p class="flead">'+P.learnLead+'</p>'+
-          '<p class="fterm">'+L.name+'</p>'+(L.who?'<p class="fwho">'+L.who+'</p>':'')+
-          '<p class="flearn">'+L.line+'</p></aside></div>'+
+          LEARN.replace('{body}',function(){ return '<p class="fterm">'+L.name+'</p>'+(L.who?'<p class="fwho">'+L.who+'</p>':'')+
+          '<p class="flearn">'+L.line+'</p>'; })+'</div>'+
           '<div class="cb">'+VROW+'</div>'+nextBtn(last?W.lastRoundButton:UI.next);
         Array.prototype.forEach.call(textEl.querySelectorAll('.tok'),function(b){ b.onclick=function(){hear(b,c);}; });
-        T.recompose($('speech'),'');
+        T.recompose($('speech'),''); T.disclose($('ask'),follow);
         T.revealLines(textEl,{selector:'.line',stagger:0,start:0});
-        T.revealLines(textEl,{selector:'.rise',stagger:${MOTION.stagger},start:T.reduced?0:${MOTION.base}});
         focusQuiet($('did')); rendered=true;
-        showNext(go,false);
-        say(r.title+'. '+c.label+' '+P.learnLead+': '+L.name+'.');
+        later(${MOTION.settle},speak);
+        say(r.title+'. '+c.label);
       });
     });
-    skip=function(){ if(!rendered)return; clearTimers();
+    skip=function(){ if(!rendered)return; clearTimers(); speak();
       Array.prototype.forEach.call(textEl.querySelectorAll('.rise'),function(p){p.classList.add('show');}); };
     room.onclick=function(e){if(e.target.closest&&e.target.closest('button,a'))return;if(skip)skip();};
   }
@@ -404,13 +402,14 @@ const APP = `
     // This is chapter two's one slow reveal, so it uses the whole of its time:
     // an in-out curve, and the glass stays glass until the last fifth.
     var panes=veilEl?veilEl.querySelectorAll('.vpane'):[];
-    var dur=T.reduced?1:${MOTION.veil}, EASE='cubic-bezier(.77,0,.175,1)';
+    var dur=T.reduced?1:${MOTION.veil}, EASE='cubic-bezier(.77,0,.175,1)',
+        BLUR=(veilEl&&getComputedStyle(veilEl).getPropertyValue('--blur').trim())||'16px';
     if(veilEl) veilEl.classList.add('open');
     Array.prototype.forEach.call(panes,function(p,k){
       if(p.animate){
         p.animate([{transform:'translateX(0)'},{transform:'translateX('+(k?104:-104)+'%)'}],
           {duration:dur,easing:EASE,fill:'forwards'});
-        p.animate([{backdropFilter:'blur(18px) saturate(140%)',webkitBackdropFilter:'blur(18px) saturate(140%)',opacity:1},
+        p.animate([{backdropFilter:'blur('+BLUR+') saturate(140%)',webkitBackdropFilter:'blur('+BLUR+') saturate(140%)',opacity:1},
                    {backdropFilter:'blur(0px) saturate(100%)',webkitBackdropFilter:'blur(0px) saturate(100%)',opacity:1,offset:.8},
                    {backdropFilter:'blur(0px) saturate(100%)',webkitBackdropFilter:'blur(0px) saturate(100%)',opacity:0}],
           {duration:dur,easing:EASE,fill:'forwards'});
@@ -452,6 +451,7 @@ const APP = `
       if(SEL[r.id]!==WROTE[r.id]) n++;
     });
     DATA.positions.forEach(function(p){ T.recompose($('lf-'+p.id),lifeUnder(pk,p,DATA).fate); });
+    paintChamber(leansOf(SEL));
     T.recompose($('dpara'),lifeUnder(pk,drawn.pos,DATA).ending);
     // while the rules are not the ones written, say so: the paragraph still says "You wrote"
     $('walk').classList.toggle('on',n>0);
@@ -488,7 +488,7 @@ const APP = `
       '<h3 class="lives-lead" id="llead">'+E.livesLead+'</h3><p class="lives-hint">'+E.livesHint+'</p></div>'+
       '<div class="walk" id="walk"><span class="wtext" id="wtext"></span>'+
       '<button class="back" type="button" id="back">'+BACK+'<span>'+E.back+'</span></button></div></div>'+
-      '<div class="lgrid">';
+      '<div class="chamber" aria-hidden="true">'+plate+'</div><div class="lgrid">';
     DATA.rounds.forEach(function(r,k){
       h+='<div class="lcol"><p class="lt">'+r.title+(r.id===drawn.round?'<span class="rg">'+E.governs+'</span>':'')+'</p>'+
         '<fieldset class="opts"><legend class="vh">'+r.title+'</legend>';
@@ -508,10 +508,8 @@ const APP = `
       h+='</ul><p class="nlead-m">'+E.namesLead+'</p><div class="lname" id="ln'+k+'"></div></div>';
     });
     h+='<p class="nlead">'+E.namesLead+'</p></div><p class="vh" id="wrote">'+E.wrote+'</p></section>'+
-      '<div class="jbench rise"><figure class="jcard"><div class="face"><div class="plate" aria-hidden="true">'+plate+'</div>'+
-      '<figcaption class="cap"><span class="rt">'+drawn.pos.name+'</span><span class="rc">'+fmt(W.born,{label:drawn.pos.label})+'</span>'+
-      '<span class="rterm">'+E.drawn+'</span></figcaption></div></figure>'+
-      '<div class="r-paras" aria-live="polite"><p class="endline" id="dpara"></p><p class="endline quiet">'+DATA.ending.close+'</p></div></div>'+
+      '<div class="end-grid rise"><div class="ca"><p class="did show">'+fmt(W.born,{label:drawn.pos.label})+'</p></div>'+
+      '<div class="cb r-paras" aria-live="polite"><p class="endline" id="dpara"></p><p class="endline quiet">'+DATA.ending.close+'</p></div></div>'+
       '<div class="end-grid"><div class="ca"><p class="clead">'+E.councilLead+'</p></div><div class="cb"><div class="council">';
     ORDER.forEach(function(k){h+='<div class="cvoice"><div class="clabel">'+vname(k)+'</div><div class="cline">'+V.close[k]+'</div></div>';});
     h+='</div></div></div>'+
@@ -524,6 +522,7 @@ const APP = `
       var k=+inp.name.slice(4);
       inp.addEventListener('change',function(){ if(inp.checked) setRule(k,+inp.value); });
     });
+    fitChamber();
     $('back').onclick=goBack;
     $('again').onclick=function(){ PROG.clear(); writeHash({}); location.reload(); };
     paintLives(); paintStrip();
@@ -589,31 +588,50 @@ const BODY = `
 
 /* The chamber, the glass, and the two states a life can be in. */
 const PAGE_CSS = `
-#sy-scene .horizon{stroke:${C.rule};stroke-width:1;vector-effect:non-scaling-stroke}
-#sy-scene .edge{fill:none;stroke:${C.ink3};stroke-width:1.5;vector-effect:non-scaling-stroke}
-#sy-scene .tick{stroke:${C.rule};stroke-width:1;vector-effect:non-scaling-stroke}
-#sy-scene .fig{fill:${C.ink};stroke:none;transition:fill var(--d-2) var(--e-out)}
+#sy-scene{overflow:hidden!important;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+#sy-scene .sk .tp{fill:#A5A5AB}#sy-scene .sk .fy{fill:#7D7D83}#sy-scene .sk .fx{fill:#68686E}
+#sy-scene .sk path{stroke:${C.ink2};stroke-width:.75;stroke-linejoin:round}
+#sy-scene .tie-l{fill:none;stroke:#C9C9CE;stroke-width:1}
+#sy-scene .inside{fill:#D9D9DE;stroke:${C.ink3};stroke-width:.75}
+#sy-scene .leaf{fill:#BDBDC3;stroke:${C.ink3};stroke-width:.75;stroke-linejoin:round}
+
+/* what the rules change. Nothing here fades a person: things are given, taken
+   away, or moved. */
+#sy-scene .sack{opacity:0;transform:translateY(-14px);transition:opacity 260ms var(--e-out),transform 520ms var(--e-enter)}
+#sy-scene .sack.on{opacity:1;transform:none}
+#sy-scene .fl,#sy-scene .dr{opacity:0;transition:opacity 420ms var(--e-out)}
+#sy-scene[data-floor="none"] .fl-none,#sy-scene[data-floor="worstoff"] .fl-worstoff,#sy-scene[data-floor="sum"] .fl-sum,
+#sy-scene[data-floor="desert"] .fl-desert,#sy-scene[data-door="shut"] .dr-shut,#sy-scene[data-door="ajar"] .dr-ajar,
+#sy-scene[data-door="open"] .dr-open,#sy-scene[data-door="bed"] .dr-open,#sy-scene[data-door="bed"] .dr-bed{opacity:1}
+#sy-fall,#sy-guest{transition:transform 760ms var(--e-bear)}
+#sy-scene[data-floor="sum"] #sy-fall{transform:translateY(35px)}
+#sy-scene[data-floor="desert"] #sy-fall{transform:translateY(70px)}
+#sy-scene[data-door="shut"] #sy-guest,#sy-scene[data-door="ajar"] #sy-guest{transform:translate(-62px,6px)}
 
 /* the bracket only closes around the life you actually drew */
-#sy-scene .brk{fill:none;stroke:${C.signal};stroke-width:1.5;
-  vector-effect:non-scaling-stroke;opacity:0;transition:opacity var(--d-3) var(--e-out) 300ms}
+#sy-scene .brk path{stroke:${C.signal};stroke-width:1.75}
+#sy-scene .brk{opacity:0;transition:opacity var(--d-3) var(--e-out) 300ms}
 #sy-scene .life.lit .brk{opacity:1}
 
 /* the same grammar chapter one uses for a struck party: present, empty */
-#sy-scene .life.gone .fig{fill:none;stroke:${C.ink4};stroke-width:1;vector-effect:non-scaling-stroke}
+#sy-scene .life.gone .fig .fo path{fill:${C.ink2};stroke:${C.ink2};stroke-width:2.4}
+#sy-scene .life.gone .fig .fi path{fill:${C.paper}}
 
 /* the veil: real frosted glass, and the only backdrop-filter in the project.
    It sits on the plate like a pane on a drawing — a radius, a hairline edge,
    a seam where the two halves meet — so it reads as an object in the room. */
-#veil{position:absolute;inset:0;display:flex;pointer-events:none;overflow:hidden;border-radius:var(--r-l)}
+/* the blur follows the size of the drawing: enough to hide who, never what changed */
+#veil{--blur:13px;position:absolute;inset:0;display:flex;pointer-events:none;overflow:hidden;border-radius:var(--r-l)}
 /* the glass's edge: drawn above the panes (an inset shadow on #veil itself
    would sit under them and be blurred away), and gone with the glass, so no
    empty frame is left around the plate once the veil has lifted */
 #veil::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08);transition:opacity var(--d-3) var(--e-out)}
 #veil.open::after{opacity:0}
-.vpane{flex:1;background:rgba(251,251,253,.5);
-  -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+@media (max-width:899px){#veil{--blur:6px}}
+.vpane{flex:1;background:rgba(251,251,253,.36);
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(140%);backdrop-filter:blur(var(--blur)) saturate(140%);
   transition:transform 700ms var(--e-enter)}
 .vpane:first-child{box-shadow:inset -.5px 0 0 rgba(0,0,0,.08)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.vpane{background:rgba(251,251,253,.93)}}
@@ -655,6 +673,7 @@ const html = shell({
     TRANS,
     STORYJS,
     PROGRESSJS,
+    `const LEARN=${JSON.stringify(learnBox(TWO.play.learnLead))};`,
     `const VEIL_SVG=${JSON.stringify(CHAMBER)};`,
     `const VEIL=${JSON.stringify(VEIL)};`,
     `const PICK=${JSON.stringify(PICK)};`,

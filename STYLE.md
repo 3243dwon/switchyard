@@ -127,17 +127,27 @@ plays like a new level of the same game rather than another site.
   and `big all` on the ending. Chapter two uses the same yard with three
   junctions, one per rule. Set legs are drawn in signal, because the route is
   the hazard's own trail, abstracted.
-- **After a choice, always in this order:** the outcome (your choice, restated),
-  then the **learn card** (`aside.fact`: a small label, the idea's name as the
-  headline, the person and year as a byline when there is one, then two or three
-  sentences), then the **voice row** (`voiceRow()`), then Continue. The voice row
-  is five short names in one row under a one-line prompt. Each is a toggle
-  (`aria-pressed`), and all five speak into one shared area (`#speech`,
+- **After a choice, first the picture, then the words.** The scene is held with
+  one line under it (what happened, or the rule as written) and nothing else to
+  press: `MOTION.hush` in chapter one, `MOTION.settle` in chapter two while the
+  lives finish changing. A key or a tap ends the hush early. Then, together: the
+  **voice row** (`voiceRow()`), the folded name (`learnBox()`) and Continue.
+  The voice row is five short names in one row under a one-line prompt. Each is
+  a toggle (`aria-pressed`), and all five speak into one shared area (`#speech`,
   `aria-live`) that shows one voice at a time, full name and school over the
-  line. Hearing one is optional; Continue never waits for it. On a desktop the
-  outcome and card take the left column and the voices and Continue the right,
-  with Continue in a fixed place; on a phone it is plain reading order and
-  Continue is not sticky. Below 532px of row width the tokens wrap 3 + 2.
+  line. The **learn card** (`aside.fact`) stays folded behind a single line
+  ("This question has a name") until the reader opens it. Both are optional;
+  Continue never waits for them. On a desktop the outcome and the name take the
+  left column and the voices and Continue the right. On one column it is
+  outcome, voices, name, Continue, and Continue is pinned to the bottom edge.
+  Below 532px of row width the tokens wrap 3 + 2.
+- **Chapter two's picture obeys the rules.** `buildScene("lives")` is one ground
+  with four people on it, and `chamberState()` in `_modules/story.js` says what
+  it shows: nine sacks and who holds them, how far down the ground goes, and
+  what is at the door. Behind the glass a rule can be seen moving the shapes
+  before and after it is written; on the ending the same drawing stands clear
+  above the rules and changes with every switch. The drawing keeps the lives'
+  own terms: nobody is shown rewarded or punished.
 - **The ending is a place to explore, not a verdict.** Every decision you made
   comes back as a live control: chapter one's switches, chapter two's rules as
   radio buttons. Switching rewrites only what that choice decides, in place

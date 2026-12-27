@@ -26,7 +26,7 @@
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { C, EASE, MOTION, SITE, STORY, icon, shell, railTop, railBottom, endColophon, yard, yardPaths, voiceRow } from "./_design.ts";
+import { C, EASE, MOTION, SITE, STORY, icon, shell, railTop, railBottom, endColophon, yard, yardPaths, learnBox, voiceRow } from "./_design.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "out");
@@ -147,13 +147,7 @@ const APP = `
   function clearTimers(){timers.forEach(clearTimeout);timers=[];}
   /* On one column, something that arrives below the fold is scrolled into
      view, clear of the way on when that rides the bottom edge. */
-  var NARROW=window.matchMedia?window.matchMedia('(max-width:899px)'):{matches:false};
-  function follow(el){
-    if(!el||!NARROW.matches||!room) return;
-    var cc=textEl.querySelector('.cc'), pad=16+(cc&&getComputedStyle(cc).position==='sticky'?cc.offsetHeight:0);
-    var over=el.getBoundingClientRect().bottom-(room.getBoundingClientRect().bottom-pad);
-    if(over>0) room.scrollBy({top:over,behavior:T.reduced?'auto':'smooth'});
-  }
+  function follow(el){ T.follow(el,room,sceneEl); }
   function later(ms,fn){timers.push(setTimeout(fn,ms));}
   function say(s){ if(liveEl) liveEl.textContent=s; }
   function setPhase(p,n){
@@ -435,14 +429,20 @@ const APP = `
       if(tr2&&!trailAnim) tr2.style.strokeDashoffset='0';
     }
 
-    var arrived=false, rendered=false, landed=false;
+    var arrived=false, rendered=false, landed=false, spoken=false;
     function land(){
       if(landed||!arrived||!rendered)return; landed=true;
       A.impact(c.lingers); T.flashImpact();
       if(s){ s.classList.add(c.diesMany?'dead-many':'dead-few'); aim(null); }
       var cons=$('cons'); if(cons) cons.classList.add('show');
       say(c.consequence);
-      T.revealLines(textEl,{selector:'.rise',stagger:${MOTION.stagger},start:T.reduced?0:${MOTION.base}});
+      later(${MOTION.hush},speak);
+    }
+    /* First the picture and one line, and nothing else to do. Then the voices,
+       the question under them, and the way on. */
+    function speak(){
+      if(spoken)return; spoken=true;
+      T.revealLines(textEl,{selector:'.rise',stagger:${MOTION.stagger},start:0});
       var w=$('next'); if(w){ w.classList.add('show'); w.onclick=advance; }
     }
     later(travel,function(){arrived=true;land();});
@@ -451,12 +451,11 @@ const APP = `
         textEl.innerHTML=
           '<div class="ca"><p class="did line" id="did" tabindex="-1">'+fmt(COPY.you,{label:c.label})+'</p>'+
           '<p class="consequence" id="cons">'+c.consequence+'</p>'+
-          '<aside class="fact rise" aria-label="'+esc(P.learnLead)+'"><p class="flead">'+P.learnLead+'</p>'+
-          '<p class="fterm">'+m.term+'</p><p class="flearn">'+m.learn+'</p></aside></div>'+
+          LEARN.replace('{body}',function(){ return '<p class="fterm">'+m.term+'</p><p class="flearn">'+m.learn+'</p>'; })+'</div>'+
           '<div class="cb">'+${JSON.stringify(voiceRow(ONE.play.voicesPrompt))}+'</div>'+
           '<div class="cc"><button class="advance" type="button" id="next">'+UI.next+' '+CHEV+'</button></div>';
         Array.prototype.forEach.call(textEl.querySelectorAll('.tok'),function(b){ b.onclick=function(){hear(b,c);}; });
-        T.recompose($('speech'),'');
+        T.recompose($('speech'),''); T.disclose($('ask'),follow);
         T.revealLines(textEl,{selector:'.line',stagger:0,start:0});
         focusQuiet($('did'));
         rendered=true; land();
@@ -469,7 +468,7 @@ const APP = `
       if(trailAnim){try{trailAnim.finish();}catch(e){}}
       arrived=true;
       if(!rendered) return;     // the words are still changing; the next press lands
-      land(); clearTimers();
+      land(); clearTimers(); speak();
       Array.prototype.forEach.call(textEl.querySelectorAll('.rise'),function(p){p.classList.add('show');});
     };
     room.onclick=function(e){ if(e.target.closest&&e.target.closest('button,a'))return; if(skip)skip(); };
@@ -716,6 +715,7 @@ const html = shell({
     `const DATA=${JSON.stringify(DATA)};`,
     `const COPY=${JSON.stringify(COPY)};`,
     `const UI=${JSON.stringify(UI)};`,
+    `const LEARN=${JSON.stringify(learnBox(ONE.play.learnLead))};`,
     `const YARDP=${JSON.stringify(yardPaths())};`,
     `const LEDE=${JSON.stringify(LEDE)};`,
     `const BEGIN=${JSON.stringify(BEGIN)};`,

@@ -71,8 +71,8 @@
     },
     "progressLabel": "Progress through six junctions",
     "play": {
-      "voicesPrompt": "Five ways of seeing what just happened. Tap any to hear one.",
-      "learnLead": "What this junction tests",
+      "voicesPrompt": "Five ways of seeing it. Tap any to hear one.",
+      "learnLead": "This question has a name",
       "junction": "Junction {n} of 6"
     },
 
