@@ -470,6 +470,16 @@ export const STAGE = `
   #stage[data-phase="choose"] .sit.lede{font-size:var(--t-lead);line-height:1.28}
   #stage[data-phase="choose"] .choice{min-height:54px;padding-top:var(--s3);padding-bottom:var(--s3)}
 }
+/* a shorter phone: nothing the reader needs may start out below the fold */
+@media (max-width:559px) and (max-height:740px){
+  #stage:not([data-cover]):not([data-phase="end"]) #scene{aspect-ratio:2.6}
+  #stage:not([data-cover]):not([data-phase="end"]) #room{gap:var(--s2)}
+  .ch{margin-bottom:var(--s2)}
+  .ch .change{font-size:13px;line-height:1.32}
+  #stage[data-phase="choose"] .sit{font-size:14.5px;line-height:1.38;margin-bottom:6px}
+  #stage[data-phase="choose"] .sit.lede{font-size:18.5px;line-height:1.25;margin-bottom:var(--s2)}
+  #stage[data-phase="choose"] .choice{min-height:46px;padding-top:var(--s2);padding-bottom:var(--s2)}
+}
 @media (max-height:500px) and (min-width:560px){.ch .change{font-size:13px;line-height:1.35}.ch{padding-bottom:0;margin-bottom:var(--s2);border:0}#stage[data-phase="choose"] .sit{font-size:14px;line-height:1.4}#stage[data-phase="choose"] .sit.lede{font-size:17px}#stage[data-phase="choose"] .choice{min-height:42px;font-size:18px}}
 #text:has(.ch){grid-template-areas:"h h" "a b" "c b";grid-template-rows:auto auto 1fr}
 .sit.lede{text-wrap:pretty}
@@ -514,7 +524,12 @@ export const STAGE = `
 .ghost svg{display:block}
 #stage[data-pan] #scene .ghost svg{overflow:visible}
 #stage[data-pan] #scene svg{overflow:hidden}
-#stage[data-pan] #text{opacity:0;transition:opacity 180ms var(--e-out)}
+#stage[data-pan] .rail.top{background:linear-gradient(var(--paper-2) 62%,transparent)}
+/* the words keep their band while the drawing goes by above it */
+#stage[data-pan] #text{position:relative;z-index:2}
+#stage[data-pan] #text::before{content:"";position:absolute;z-index:-1;left:calc(50% - 50vw);width:100vw;top:-44px;height:100vh;background:linear-gradient(transparent,var(--paper-2) 36px);pointer-events:none}
+#stage[data-pan] #text>*{opacity:0;transition:opacity 180ms var(--e-out)}
+#stage[data-pan="on"] #text>*{opacity:1;transition-duration:320ms}
 #stage[data-pan] #scene{background:none;z-index:1}
 /* the route on the rail says what it remembers */
 #snote{color:var(--ink-2);opacity:0;transition:opacity var(--d-2) var(--e-out);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -530,6 +545,7 @@ export const FRONT = `
 .f-name,.f-ask{font-family:var(--serif);color:var(--ink);font-optical-sizing:auto}
 .f-name{font-size:var(--f-name);line-height:1;letter-spacing:-.035em;margin-left:-.035em}
 .f-ask{font-size:var(--f-ask);line-height:1.28;letter-spacing:-.012em;max-width:25em;margin-top:.55em;text-wrap:balance}
+.f-sub{font:400 max(14px,calc(var(--f-ask)*.6))/1.5 var(--serif);color:var(--ink-2);margin-top:.75em;text-wrap:pretty}
 #stage{--f-name:128px;--f-ask:30px;--f-under:-118px}
 #stage[data-cover] .wordmark,#stage[data-cover] .chapters{visibility:hidden}
 .to-next{display:none}
@@ -567,7 +583,7 @@ export const FRONT = `
 #stage[data-settle] #scene::before,#stage[data-settle] #scene::after{display:none}
 
 @media (min-width:1700px) and (min-height:900px){#stage{--f-name:168px;--f-ask:38px;--f-under:-128px}}
-@media (max-height:700px) and (min-width:900px){#stage{--f-name:96px;--f-ask:25px;--f-under:-140px}.f-ask{max-width:none}}
+@media (max-height:700px) and (min-width:900px){#stage{--f-name:96px;--f-ask:25px;--f-under:-140px}#stage[data-cover] #scene{margin-top:14px}.f-ask{max-width:none}}
 @media (min-width:701px) and (max-width:899px){#stage{--f-name:18vw;--f-ask:32px;--f-under:-40px}}
 /* a phone: the name is set to the width of the glass */
 @media (max-width:700px){
@@ -578,10 +594,11 @@ export const FRONT = `
   .front .b-go .advance.quiet{margin:0 auto}
   .front .b-meta{margin-top:var(--s3)}
 }
-@media (max-width:360px){#stage{--f-ask:18px}#stage[data-cover] #scene{min-height:130px}#stage[data-cover] .colophon{gap:var(--s3)}}
+@media (max-width:360px){#stage{--f-ask:18px}.f-sub{display:none}#stage[data-cover] #scene{min-height:130px}#stage[data-cover] .colophon{gap:var(--s3)}}
 /* a phone held sideways: the same poster, cut low */
 @media (max-height:500px) and (min-width:560px){
   #stage{--f-name:60px;--f-ask:17px;--f-under:-84px}
+  .f-sub{display:none}
   .f-ask{max-width:none}
   #stage[data-cover] #room{display:flex;grid-row:1/4;padding-top:0;padding-bottom:calc(var(--rail-h) - var(--s1))}
   #stage[data-cover] #lede{padding-top:var(--s1)}

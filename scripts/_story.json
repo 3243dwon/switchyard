@@ -61,7 +61,8 @@
     "pageDescription": "The trolley problem as a switchyard: six junctions, sixty-four routes, and five voices that answer back. Nothing is scored.",
     "begin": {
       "question": "Five people on one track, one on the other. What would have to change before your answer did?",
-      "meta": "Six junctions, then three rules. About fifteen minutes, best with sound. Nothing is scored.",
+      "sub": "You will meet six junctions like this one. At each, a single thing changes, so you can find out which things change your answer.",
+      "meta": "About fifteen minutes, best with sound. Nothing is scored.",
       "yardLabel": "The switchyard: six junctions, sixty-four routes",
       "resume": "Continue from junction {n}"
     },

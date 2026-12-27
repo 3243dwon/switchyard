@@ -40,10 +40,11 @@
                  swings toward you and the lever stands behind the line, so the
                  man on the loop is always in front of the tram: wherever it
                  stops, he can be seen.
-     ward        a ward in cutaway: five beds and five monitors along the back
-                 wall, a stranger asleep in a chair in the corridor. Nothing
-                 moves: the signal colour is the instrument cart waiting at the
-                 door. When the five die, the monitors go flat.
+     ward        a ward in cutaway, at night: five beds, each with a monitor, a
+                 stand and a chart, and someone in it lying in their own way; a
+                 stranger asleep in a chair in the corridor. Nothing moves: the
+                 signal colour is the instrument cart waiting at the door, your
+                 hand on it. When the five die, the monitors go flat.
      beloved     the switch again, but the one is not a worker: no hard hat, a
                  long coat, an arm raised — the only person in the drawing who is
                  looking at you.
@@ -241,6 +242,17 @@ function buildScene(id, mood, counts, aspect){
       'L' + qp([a[0] - nx * ra, a[1] - ny * ra]) +
       'A' + q(ra) + ' ' + q(ra) + ' 0 0 0 ' + qp([a[0] + nx * ra, a[1] + ny * ra]) + 'Z';
   }
+  /* the edge of a sleeve or a trouser leg: down one side, round the end and up
+     the other, open where it joins the body and with no line across the joint */
+  function limb(a, b, c, ra, rb, rc){
+    function nrm(p, t){ var x = t[0] - p[0], y = t[1] - p[1], l = Math.sqrt(x * x + y * y) || 1; return [-y / l, x / l]; }
+    var n1 = nrm(a, b), n2 = nrm(b, c), m = [n1[0] + n2[0], n1[1] + n2[1]], ml = Math.sqrt(m[0] * m[0] + m[1] * m[1]) || 1;
+    var k = Math.min(1.5, 2 / ml); m = [m[0] / ml * k, m[1] / ml * k];
+    function side(g){ return [[a[0] + n1[0] * ra * g, a[1] + n1[1] * ra * g], [b[0] + m[0] * rb * g, b[1] + m[1] * rb * g], [c[0] + n2[0] * rc * g, c[1] + n2[1] * rc * g]]; }
+    var A = side(1), B = side(-1);
+    function run(q0, q1, q2){ var u = [q1[0] + (q0[0] - q1[0]) * 0.2, q1[1] + (q0[1] - q1[1]) * 0.2], v = [q1[0] + (q2[0] - q1[0]) * 0.2, q1[1] + (q2[1] - q1[1]) * 0.2]; return 'L' + qp(u) + 'Q' + qp(q1) + ' ' + qp(v) + 'L' + qp(q2); }
+    return 'M' + qp(A[0]) + run(A[0], A[1], A[2]) + 'A' + q(rc) + ' ' + q(rc) + ' 0 0 0 ' + qp(B[2]) + run(B[2], B[1], B[0]);
+  }
   function circ(c, r){
     return 'M' + qp([c[0] - r, c[1]]) + 'A' + q(r) + ' ' + q(r) + ' 0 1 0 ' + qp([c[0] + r, c[1]]) +
       'A' + q(r) + ' ' + q(r) + ' 0 1 0 ' + qp([c[0] - r, c[1]]) + 'Z';
@@ -280,6 +292,7 @@ function buildScene(id, mood, counts, aspect){
   function profileParts(k, o){
     var out = [], R = o.heavy ? 1.18 : 1, T = o.heavy ? 1.45 : 1;
     function add(d, det){ out.push({ d: d, det: !!det }); }
+    function seam(d){ out.push({ d: d, det: true, c: 'fs' }); }
     function arm(a){ add(cap(k.S, a.e, 3.3 * R, 2.8 * R)); add(cap(a.e, a.w, 2.8 * R, 2.1 * R)); add(circ(a.w, 2.5 * R)); }
     function leg(l){ add(cap(k.H, l.k, 5.5 * R, 4.2 * R)); add(cap(l.k, l.a, 4.1 * R, 2.8 * R)); add(cap([l.a[0] - 1.2, l.a[1]], l.t, 2.7, 2.2)); }
     arm(k.arms[0]); leg(k.legs[0]);
@@ -288,6 +301,7 @@ function buildScene(id, mood, counts, aspect){
       add(D([mv(k.S, k.f, -7.6), mv(k.S, k.f, 7.0), mv(hem, k.f, 9.4), mv(hem, k.f, -10.6)]));
     }
     add(cap(k.H, mv(k.H, k.u, 20), 6.4 * T, 7.6 * (o.heavy ? 1.25 : 1)));
+    add(cap(mv(k.S, k.u, -3), mv(k.N0, k.u, 2.4), 6.8 * R, 3.2 * R));       // the slope of the shoulders
     if (o.heavy) add(circ(mv(mv(k.H, k.u, 10), k.f, 5.5), 10.8));
     if (o.vest){
       [8.5, 15.5].forEach(function(t){
@@ -309,7 +323,15 @@ function buildScene(id, mood, counts, aspect){
       add(circ(mv(k.Hc, k.hf, -0.9), 7.3));
       add(cap(mv(k.Hc, k.hf, -3.4), mv(mv(k.Hc, k.hf, -4.6), k.hu, -13.5), 5.4, 4.4));
     }
-    leg(k.legs[1]); arm(k.arms[1]);
+    var L = k.legs[1], A = k.arms[1];
+    leg(L);
+    if (o.coat){
+      seam('M' + qp(mv(mv(k.S, k.u, 0), k.f, 5.2)) + 'L' + qp(mv(mv(k.H, k.u, -20.6), k.f, 6)));                       // where it closes
+      seam('M' + qp(mv(mv(k.H, k.u, 0), k.f, 1)) + 'L' + qp(mv(mv(k.H, k.u, -1), k.f, -5)));                            // a pocket
+      seam('M' + qp(mv(mv(k.N0, k.u, 1), k.f, 3)) + 'L' + qp(mv(mv(k.S, k.u, -6), k.f, 5.4)));                          // a lapel
+      seam('M' + qp(mv(mv(k.H, k.u, -20.6), k.f, 9)) + 'L' + qp(mv(mv(k.H, k.u, -20.6), k.f, -10)));                      // the hem
+    } else seam(limb(mv(k.H, [0, 1], 6), L.k, L.a, 4.9 * R, 3.7 * R, 2.3 * R));
+    arm(A); seam(limb(k.S, A.e, A.w, 2.8 * R, 2.4 * R, 1.7 * R));
     return out;
   }
   function toolParts(k, kind){
@@ -345,18 +367,22 @@ function buildScene(id, mood, counts, aspect){
   function frontParts(o){
     var out = [];
     function add(d){ out.push({ d: d, det: false }); }
+    function seam(d){ out.push({ d: d, det: true, c: 'fs' }); }
     if (o.sit){
-      // asleep in a chair: knees toward you, arms folded, the head gone over
-      [-1, 1].forEach(function(s){
-        add(cap([s * 4.6, -27], [s * 5.8, -22], 5.8, 5));
-        add(cap([s * 5.8, -22], [s * 6.2, -4], 4.1, 2.8));
-        add(cap([s * 6.2, -4.2], [s * 6.9, -1.9], 2.7, 2.3));
-      });
-      add('M-8.6 -26C-9.2 -36 -10.8 -46 -10.4 -51.5C-9.6 -54.5 -6 -55.2 0.5 -55.2C7 -55.2 10.6 -54.2 11.8 -51.2C12.4 -46 10.4 -36 9.4 -26C8.8 -22.8 -8 -22.8 -8.6 -26Z');
-      add(cap([-9.8, -50], [-11.6, -38], 3.3, 3)); add(cap([10.8, -50], [12.2, -38], 3.3, 3));
-      add(cap([-11.2, -37.6], [6.4, -40.4], 3, 2.6)); add(cap([11.6, -37.6], [-5.6, -39.6], 3, 2.6));
-      add(cap([1.6, -54], [3.6, -58.6], 3, 2.7));
-      add(circ([5.2, -61.2], 6.7));
+      // asleep in a chair: legs out, ankles crossed, arms folded, the head gone over
+      add('M-9.6 -30L-11.6 -12.5L-5.6 -11.6L-3 -24L3.4 -24L6.6 -11.4L12.6 -12.6L10.4 -30Z');                       // the coat, fallen open over the seat
+      add(cap([-5, -27], [-6.4, -21], 5.6, 4.9)); add(cap([5, -27], [6.4, -21], 5.6, 4.9));
+      add(cap([-6.4, -21], [2.6, -3.4], 4.1, 2.7)); add(cap([2.6, -3.6], [5.4, -1], 2.7, 2.3));
+      add(cap([6.4, -21], [-3.2, -2.2], 4.1, 2.7)); add(cap([-3.2, -2.4], [-6.4, 0.4], 2.7, 2.3));
+      seam('M10 -19.4L0 -1.6M3 -23L-3.4 -10.4');
+      add('M-9 -25C-9.6 -36 -11.6 -45 -11 -50.4C-10.2 -54 -5.6 -56.4 0.8 -56.6C7.4 -56.6 11.4 -53.6 12.4 -50.2C13 -45 10.8 -36 9.8 -25C9 -22.4 -8.2 -22.4 -9 -25Z');
+      add(cap([-9.8, -49.6], [-12.4, -38], 3.7, 3.3)); add(cap([11, -49.6], [13, -38], 3.7, 3.3));
+      add(cap([-12, -37.4], [6.6, -41], 3.3, 2.8)); add(cap([12.6, -37.4], [-6, -36.4], 3.3, 2.8));
+      seam('M12.8 -40.6L-5.8 -38.9M-8.6 -36.2C-8.4 -34 -7 -33.6 -6 -33.8L11 -34.4'); seam('M-10.6 -41.4L5.8 -44.2'); seam('M-7.4 -47L-9.4 -40.6M8.6 -47L10 -41');
+      seam('M-3.4 -55.4L1.4 -46.6L6 -55.2M1.4 -46.6L1.4 -44');
+      add(cap([1.8, -55], [4, -59.6], 3.3, 2.9));
+      add(circ([6, -62.6], 6.7)); add(cap([3.6, -66.6], [9.6, -66], 3.7, 3.4));                                     // hair, seen from above
+      seam('M-0.6 -64.6C2.4 -61.8 8 -61.6 12.6 -63.4');
       return out;
     }
     var st = o.step || 0;           // which leg is lifted: -1, 0, 1
@@ -366,16 +392,24 @@ function buildScene(id, mood, counts, aspect){
       add(cap([s * 5.4, -27.5 - lift * 1.5], [s * 5.9, -4 - lift * 4.5], 4.1, 2.8));
       add(cap([s * 5.9, -4.2 - lift * 4.5], [s * 6.6, -1.9 - lift * 4.2], 2.7, 2.3));
     });
-    add('M-9.6 -80.6C-12 -80 -12.4 -77 -11.8 -74L-9 -52C-8.8 -47.6 -7.2 -45.6 -4 -45.6L4 -45.6C7.2 -45.6 8.8 -47.6 9 -52L11.8 -74C12.4 -77 12 -80 9.6 -80.6Z');
-    if (o.bag) add(D([[8.6, -60], [16.6, -60], [16.6, -46], [8.6, -46]]));
-    var armL = o.arms === 'phone' ? [[-10.8, -76], [-12.6, -60.5], [-3.6, -59.5]] : [[-10.8, -76], [-12.4, -61], [-12.8, -46]];
-    var armR = o.arms === 'phone' ? [[10.8, -76], [12.6, -60.5], [3.6, -59.8]] : [[10.8, -76], [12.4, -61], [12.6, -46.5]];
-    [armL, armR].forEach(function(a){ add(cap(a[0], a[1], 3.3, 2.8)); add(cap(a[1], a[2], 2.8, 2.1)); add(circ(a[2], 2.5)); });
-    if (o.arms === 'phone') add(D([[-3.2, -63.6], [3.2, -63.6], [3.2, -58.2], [-3.2, -58.2]]));
-    var bow = o.bow || 0;
-    add(cap([0, -80], [0, -85 + bow * 0.4], 3, 2.7));
-    add(circ([bow * 0.15, -92.5 + bow], 6.7));
-    if (o.hair) add(cap([-5.8, -95 + bow], [5.8, -95 + bow], 3.6, 3.6));
+    add('M-3 -83.6C-7 -81.6 -11 -81 -11.8 -76.4C-12 -75 -11.9 -74.4 -11.8 -74L-9 -52C-8.8 -47.6 -7.2 -45.6 -4 -45.6L4 -45.6C7.2 -45.6 8.8 -47.6 9 -52L11.8 -74C11.9 -74.4 12 -75 11.8 -76.4C11 -81 7 -81.6 3 -83.6Z');
+    if (o.skirt){ add('M-8.8 -56L-12.4 -27.5C-6 -25.6 6 -25.6 12.4 -27.5L8.8 -56Z'); seam('M-3 -46L-4.4 -27.4M3.4 -46L5 -27.4'); }
+    else seam('M-8.6 -49.4C-4 -48 4 -48 8.6 -49.4');
+    seam('M-3.4 -82.4L0 -74.6L3.4 -82.4M0 -74.6L0 -49.4');
+    if (o.bag){ add(D([[8.6, -47], [18, -47], [18, -34], [8.6, -34]])); seam('M9.6 -43.6L17 -43.6'); }
+    if (o.pack) add('M-9.4 -79L-12.6 -76L-12.6 -58L-9 -56Z'), add('M9.4 -79L12.6 -76L12.6 -58L9 -56Z'), seam('M-6 -80L-6.4 -60M6 -80L6.4 -60');
+    var armL = o.arms === 'phone' ? [[-10.6, -76], [-12.8, -61], [-3.8, -63.5]] : [[-10.6, -76], [-12.6, -61], [-13, -46]];
+    var armR = o.arms === 'phone' ? [[10.6, -76], [12.8, -61], [3.8, -63.8]] : [[10.6, -76], [12.6, -61], [12.8, -46.5]];
+    [armL, armR].forEach(function(a){
+      add(cap(a[0], a[1], 3.4, 2.9)); add(cap(a[1], a[2], 2.9, 2.1)); add(circ(a[2], 2.5));
+      seam(limb(a[0], a[1], a[2], 2.9, 2.5, 1.8));
+    });
+    if (o.arms === 'phone') out.push({ d: D([[-2.6, -69.4], [2.6, -69.4], [2.6, -61], [-2.6, -61]]), det: true, c: 'fl' });
+    var bow = o.bow || 0, hr = o.child ? 8.8 : 6.7, hx = bow * 0.15, hy = -92.5 + bow;
+    add(cap([0, -80], [0, -85 + bow * 0.4], 3.2, 2.8));
+    add(circ([hx, hy], hr));
+    if (o.hair){ add(cap([hx, hy - 1], [hx, hy + 5], 8.2, 7)); seam('M' + q(hx - 5.4) + ' ' + q(hy + 1) + 'C' + q(hx - 3) + ' ' + q(hy - 3.6) + ' ' + q(hx + 3) + ' ' + q(hy - 3.6) + ' ' + q(hx + 5.4) + ' ' + q(hy + 1)); }
+    if (o.hat){ add(cap([hx - 10, hy - 1.6], [hx + 10, hy - 1.6], 1.5, 1.5)); add('M' + q(hx - 6.8) + ' ' + q(hy - 2) + 'L' + q(hx - 6) + ' ' + q(hy - 10) + 'L' + q(hx + 6) + ' ' + q(hy - 10) + 'L' + q(hx + 6.8) + ' ' + q(hy - 2) + 'Z'); seam('M' + q(hx - 6.6) + ' ' + q(hy - 4) + 'L' + q(hx + 6.6) + ' ' + q(hy - 4)); }
     return out;
   }
 
@@ -383,7 +417,7 @@ function buildScene(id, mood, counts, aspect){
     var o = '', i = '';
     parts.forEach(function(p){
       if (!p.det) o += '<path d="' + p.d + '"/>';
-      i += p.det ? '<path class="fd" d="' + p.d + '"/>' : '<path d="' + p.d + '"/>';
+      i += p.det ? '<path class="fd' + (p.c ? ' ' + p.c : '') + '" d="' + p.d + '"/>' : '<path d="' + p.d + '"/>';
     });
     return '<g class="fig' + (cls ? ' ' + cls : '') + '" transform="translate(' + q(tx) + ' ' + q(ty) + ')' +
       (rot ? ' rotate(' + rot + ')' : '') + ' scale(' + q3(sx) + ' ' + q3(sy) + ')">' +
@@ -515,24 +549,32 @@ function buildScene(id, mood, counts, aspect){
     s += pa(dots(rv), 'rivet');
     return '<g id="sy-trolley" class="hz">' + s + '</g>';
   }
-  /* the ward's instruments: a two-shelf cart on casters, the kit laid out on top */
+  /* the ward's instruments: a two-shelf cart on casters. Laid out on top, on a
+     folded cloth, what is needed; below, the box that keeps things cold */
   function cartArt(){
-    var s = '', X = 0.48, Y = 0.3;
-    [[-X + 0.06, -Y + 0.05], [X - 0.06, -Y + 0.05]].forEach(function(c){ s += discXZ(c[0], c[1], 0.06, 0.06, 'whl'); });
-    [[-X, -Y], [X - 0.04, -Y]].forEach(function(c){ s += box(c[0], c[1], 0.1, c[0] + 0.04, c[1] + 0.04, 0.88, 'tro-u'); });
-    s += box(-X, -Y, 0.16, X, Y, 0.2, 'tro');
-    s += box(-X + 0.05, -Y + 0.05, 0.2, -0.05, Y - 0.05, 0.36, 'tro-r');
-    [[-X + 0.06, Y - 0.05], [X - 0.06, Y - 0.05]].forEach(function(c){ s += discXZ(c[0], c[1], 0.06, 0.06, 'whl'); });
-    s += box(-X, -Y, 0.84, X, Y, 0.88, 'tro');
-    s += box(-X, Y - 0.03, 0.88, X, Y, 0.93, 'tro');
-    s += box(X - 0.03, -Y, 0.88, X, Y, 0.93, 'tro');
-    s += box(-0.36, -0.2, 0.88, 0.06, 0.16, 0.96, 'tro-r');
-    s += wline([[0.12, -0.18, 0.89], [0.36, -0.06, 0.89]], 'trim') + wline([[0.12, -0.08, 0.89], [0.38, 0.06, 0.89]], 'trim') +
-      wline([[0.12, 0.02, 0.89], [0.34, 0.16, 0.89]], 'trim');
-    [[-X, Y - 0.04], [X - 0.04, Y - 0.04]].forEach(function(c){ s += box(c[0], c[1], 0.1, c[0] + 0.04, c[1] + 0.04, 0.88, 'tro-u'); });
-    s += box(-X - 0.04, -0.24, 0.88, -X, -0.2, 1.06, 'tro-u') + box(-X - 0.04, 0.2, 0.88, -X, 0.24, 1.06, 'tro-u');
-    s += box(-X - 0.06, -0.26, 1.04, -X - 0.01, 0.26, 1.09, 'tro');
-    return '<g id="sy-trolley" class="hz">' + s + '</g>';
+    var s = '', X = 0.5, Y = 0.3;
+    function castor(c){ return discXZ(c[0], c[1], 0.07, 0.07, 'whl') + discXZ(c[0], c[1] + 0.005, 0.07, 0.028, 'hub'); }
+    [[-X + 0.06, -Y + 0.05], [X - 0.06, -Y + 0.05]].forEach(function(c){ s += castor(c); });
+    [[-X, -Y], [X - 0.04, -Y]].forEach(function(c){ s += box(c[0], c[1], 0.12, c[0] + 0.04, c[1] + 0.04, 0.9, 'tro-u'); });
+    s += box(-X, -Y, 0.18, X, Y, 0.22, 'tro');
+    // the cold box: a lid, a seam, a handle
+    s += box(-0.34, -0.2, 0.22, 0.3, 0.2, 0.5, 'tro-r') + box(-0.36, -0.22, 0.5, 0.32, 0.22, 0.57, 'tro');
+    s += wline([[-0.16, 0.2, 0.42], [-0.16, 0.2, 0.34], [0.12, 0.2, 0.34], [0.12, 0.2, 0.42]], 'trim');
+    [[-X + 0.06, Y - 0.05], [X - 0.06, Y - 0.05]].forEach(function(c){ s += castor(c); });
+    s += box(-X, -Y, 0.86, X, Y, 0.9, 'tro');
+    // the cloth hangs over the near edge
+    s += poly([P(-0.42, -0.24, 0.905), P(0.34, -0.24, 0.905), P(0.34, Y, 0.905), P(-0.42, Y, 0.905)], 'win');
+    s += poly([P(-0.42, Y + 0.005, 0.905), P(0.34, Y + 0.005, 0.905), P(0.34, Y + 0.005, 0.74), P(-0.42, Y + 0.005, 0.74)], 'win');
+    [-0.3, -0.2, -0.1, 0.0].forEach(function(x, k){
+      s += wline([[x, -0.12, 0.91], [x + 0.02, 0.2 - (k % 2) * 0.05, 0.91]], 'tl');
+      s += k % 2 ? wline([[x - 0.025, -0.15, 0.91], [x, -0.1, 0.91], [x + 0.025, -0.15, 0.91]], 'tl') : pa(dots([[x, -0.14, 0.91]]), 'rivet');
+    });
+    s += ringOn(0.2, 0.06, 0.93, 0.1, 0.15, 'dish') + ringOn(0.2, 0.06, 0.93, 0.065, 0.11, 'dish');
+    s += cyl(0.42, -0.16, 0.05, 0.9, 1.1, 'tro-r', 8) + cyl(0.42, -0.16, 0.025, 1.1, 1.15, 'tro-u', 6);
+    [[-X, Y - 0.04], [X - 0.04, Y - 0.04]].forEach(function(c){ s += box(c[0], c[1], 0.12, c[0] + 0.04, c[1] + 0.04, 0.86, 'tro-u'); });
+    s += box(-X - 0.05, -0.24, 0.9, -X, -0.2, 1.08, 'tro-u') + box(-X - 0.05, 0.2, 0.9, -X, 0.24, 1.08, 'tro-u');
+    s += box(-X - 0.07, -0.26, 1.06, -X - 0.01, 0.26, 1.11, 'tro');
+    return '<g id="sy-trolley" class="hz">' + ringOn(0, 0, 0, 0.66, 0.36, 'shd') + s + '</g>';
   }
   /* the car, and you in it */
   function carArt(driver, rider){
@@ -622,6 +664,12 @@ function buildScene(id, mood, counts, aspect){
     '#sy-scene .clip{fill:none;stroke:#A4A4AA;stroke-width:3;stroke-linecap:round}' +
     '#sy-scene .rivet{fill:none;stroke:' + K.ink3 + ';stroke-width:2.2;stroke-linecap:round}' +
     '#sy-scene .rail-s{fill:#D3D3D8}#sy-scene .rail-t{fill:none;stroke:' + K.ink3 + ';stroke-width:1.1;stroke-linecap:round}' +
+    '#sy-scene .night{fill:#8E8E99;stroke:' + K.ink3 + ';stroke-width:.75}#sy-scene .night-r{fill:none;stroke:#FFFFFF;stroke-width:1.6}#sy-scene .moon{fill:#F6F6F8}' +
+    '#sy-scene .pool{fill:#FFFFFF;opacity:.75}#sy-scene .under{fill:' + K.ink + ';opacity:.08}' +
+    '#sy-scene .cv .tp{fill:#D9D9E0}#sy-scene .cv .fy{fill:#C6C6CF}#sy-scene .cv .fx{fill:#B9B9C3}#sy-scene .cv path{stroke:#A2A2AC;stroke-width:.7;stroke-linejoin:round}' +
+    '#sy-scene .cv-l{fill:none;stroke:#A9A9B4;stroke-width:.8;stroke-linecap:round}' +
+    '#sy-scene .cur{fill:#EEEEF2;stroke:' + K.ink4 + ';stroke-width:.7;stroke-linejoin:round}#sy-scene .cur-l{fill:none;stroke:#C4C4CC;stroke-width:.8}' +
+    '#sy-scene .leafy{fill:#A9A9B4;stroke:none}' +
     '#sy-scene .ln{fill:none;stroke:' + K.ink4 + ';stroke-width:.75;stroke-linecap:round}' +
     '#sy-scene .lnf{fill:none;stroke:' + K.rule + ';stroke-width:.6;stroke-linecap:round}' +
     '#sy-scene .shd{fill:' + K.ink + ';opacity:.07}' +
@@ -657,6 +705,11 @@ function buildScene(id, mood, counts, aspect){
       'transition:fill 240ms cubic-bezier(.22,.61,.36,1),stroke 240ms cubic-bezier(.22,.61,.36,1)}' +
     '#sy-scene .fig .fi path{fill:' + K.ink + ';transition:fill 240ms cubic-bezier(.22,.61,.36,1)}' +
     '#sy-scene .fig .fi .fd{fill:none;stroke:#F2F2F4;stroke-width:1;stroke-linecap:round}' +
+    /* seams: where a sleeve lies on a body. Close to the ink, so that from
+       across the room it is still one silhouette */
+    '#sy-scene .fig .fi .fs{stroke:#5E5E64;stroke-width:.8}#sy-scene .fig.you .fi .fs{stroke:#A9A9AF}' +
+    '#sy-scene .fig .fi .fl{fill:#F2F2F4;stroke:none}' +
+    '#sy-scene .fig.you .fi .fd{fill:none}' +
     '#sy-scene .fig.you .fo path{fill:' + K.ink2 + ';stroke:' + K.ink2 + '}#sy-scene .fig.you .fi path{fill:' + K.ink2 + '}' +
 
     /* the hazard: signal, and nothing else is */
@@ -670,6 +723,8 @@ function buildScene(id, mood, counts, aspect){
     '#sy-scene .glass{fill:none;stroke:' + K.signalInk + ';stroke-width:.75}' +
     '#sy-scene .lamp{fill:#FFFFFF;stroke:' + K.signalInk + ';stroke-width:.75}' +
     '#sy-scene .hz .trim{fill:none;stroke:' + K.signalInk + ';stroke-width:.75}' +
+    '#sy-scene .hz .tl{fill:none;stroke:' + K.signalInk + ';stroke-width:1.5;stroke-linecap:round}#sy-scene .hz .dish{fill:#EC8E69;stroke:' + K.signalInk + ';stroke-width:.75}' +
+    '#sy-scene.dead-many .hz .tl,#sy-scene.dead-few .hz .tl{stroke:' + K.ink3 + '}#sy-scene.dead-many .hz .dish,#sy-scene.dead-few .hz .dish{fill:#E4E4E8;stroke:' + K.ink4 + '}' +
     '#sy-scene .hz .rivet{stroke:' + K.signalInk + '}' +
 
     /* the covered line */
@@ -681,7 +736,7 @@ function buildScene(id, mood, counts, aspect){
     /* notation */
     '#sy-scene .brk path{fill:none;stroke:' + K.ink3 + ';stroke-width:1;stroke-linejoin:round}' +
     '#sy-scene .call text{font:500 19px/1 var(--sans,-apple-system,system-ui,sans-serif);' +
-      'fill:' + K.ink2 + ';font-variant-numeric:tabular-nums;transition:fill 240ms ease}' +
+      'fill:' + K.ink2 + ';font-variant-numeric:tabular-nums;transition:fill 240ms ease;paint-order:stroke;stroke:#FBFBFD;stroke-width:5;stroke-linejoin:round}' +
     '#sy-scene .strike{fill:none;stroke:' + K.signalInk + ';stroke-width:6;stroke-linecap:round;' +
       'stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 400ms cubic-bezier(.22,.61,.36,1)}' +
 
@@ -694,7 +749,7 @@ function buildScene(id, mood, counts, aspect){
     '#sy-scene.dead-few #sy-trolley .fig .fo path{fill:' + K.ink + ';stroke:' + K.ink + ';stroke-width:3.2}' +
     '#sy-scene.dead-many #sy-many .fig .fi path,#sy-scene.dead-few #sy-few .fig .fi path,' +
     '#sy-scene.dead-few #sy-trolley .fig .fi path{fill:' + K.paper + '}' +
-    '#sy-scene.dead-many #sy-many .fig .fi .fd,#sy-scene.dead-few #sy-few .fig .fi .fd{stroke:none}' +
+    '#sy-scene.dead-many #sy-many .fig .fi .fd,#sy-scene.dead-few #sy-few .fig .fi .fd,#sy-scene.dead-few #sy-trolley .fig .fi .fd{fill:none;stroke:none}' +
     '#sy-scene.dead-many #sy-many .call text,#sy-scene.dead-few #sy-few .call text{fill:' + K.signalInk + '}' +
     /* the monitors go flat */
     '#sy-scene.dead-many #sy-many .ecg{opacity:0}#sy-scene.dead-many #sy-many .flat{opacity:1}' +
@@ -890,7 +945,7 @@ function buildScene(id, mood, counts, aspect){
     // where he lands: at the foot of the bridge, across the line, before the wheels
     var xFall = xB - 2.6, YP = 2.45;
     var xPark = xB - 5.6 - TF, xStart = xPark - 14;
-    frameAt(2.5, -1.75, 18.6, 6.6);
+    frameAt(2.5, -1.8, 18.6, 7.8);
     var sp = spanX(0);
 
     var main = frames(fnPts(function(){ return 0; }, sp[0], sp[1], 0.2));
@@ -957,101 +1012,154 @@ function buildScene(id, mood, counts, aspect){
       deck + planks + railing(xB - 0.98) + youFig + onDeck + railing(xB + 0.98) + cut;
   }
 
+  /* Night, in a ward cut open so it can be seen into. The corridor is this
+     drawing's line: it runs from one edge of the plate to the other, as the
+     track does in the scenes before it, and the instruments stand on it. */
   function scene_ward(){
-    var RW = 13.6, RD = 4.4, WH = 2.3, CY0 = RD + 0.2, CY1 = RD + 2.4, n = Math.min(N, 6);
-    var bx = []; for (var i = 0; i < n; i++) bx.push(1.3 + i * 10.4 / Math.max(1, n - 1));
-    var doorA = 7.9, doorB = 9.7, xCart = 8.6, yCorr = CY0 + 1.2;
-    var chairs = [10.4, 11.05, 11.7], xS = chairs[2];
-    frameAt(6.0, 1.15, 15.5, 6.6);
-    var cx0 = spanX(CY1)[0];
+    var RD = 3.5, WH = 2.15, CY0 = RD + 0.2, CY1 = RD + 1.95, n = Math.min(N, 6);
+    var step = 9.2 / Math.max(1, n - 1), RW = 12.0;
+    var bx = []; for (var i = 0; i < n; i++) bx.push(1.35 + i * step);
+    var doorA = 6.75, doorB = 8.25, xCart = 7.0, yCorr = CY0 + 0.95;
+    var chairs = [9.35, 10.0, 10.65], xS = chairs[2];
+    frameAt(5.0, 0.98, 17.2, 6.75);
+    var cs = spanX(CY1), cx0 = cs[0], cx1 = cs[1];
 
     var s = '';
-    // the building, as a model on a board
-    s += box(-0.3, -0.3, -0.14, RW + 0.3, CY0, 0, 'lt') + box(cx0, CY0, -0.14, RW + 0.3, CY1, 0, 'lt');
-    s += poly([P(0, 0, 0), P(RW, 0, 0), P(RW, RD, 0), P(0, RD, 0)], 'floor');
-    s += poly([P(cx0, CY0, 0), P(RW + 0.3, CY0, 0), P(RW + 0.3, CY1, 0), P(cx0, CY1, 0)], 'floor2');
+    // the floor of the corridor, and the building standing on it
+    s += box(-0.3, -0.3, -0.14, RW + 0.3, CY0, 0, 'lt') + box(cx0, CY0, -0.14, cx1, CY1, 0, 'lt');
+    s += poly([P(0, 0, 0), P(RW, 0, 0), P(RW, RD, 0), P(0, RD, 0)], 'floor2');
+    s += poly([P(cx0, CY0, 0), P(cx1, CY0, 0), P(cx1, CY1, 0), P(cx0, CY1, 0)], 'floor2');
     for (var tx = 1.2; tx < RW; tx += 1.2) s += wline([[tx, 0, 0], [tx, RD, 0]], 'lnf');
     for (var ty = 1.2; ty < RD; ty += 1.2) s += wline([[0, ty, 0], [RW, ty, 0]], 'lnf');
+    s += wline([[cx0, CY1 - 0.22, 0], [cx1, CY1 - 0.22, 0]], 'ln') + wline([[cx0, CY1 - 0.3, 0], [cx1, CY1 - 0.3, 0]], 'ln');
+    for (var qx = Math.ceil(cx0 / 1.2) * 1.2; qx < cx1; qx += 1.2) s += wline([[qx, CY0, 0], [qx, CY1 - 0.3, 0]], 'lnf');
     // back wall and the end wall, full height; the near walls cut at the sill
     s += box(-0.3, -0.3, 0, 0, RD, WH, 'bx');
     s += box(0, -0.3, 0, RW + 0.3, 0, WH, 'bx');
-    for (var wx = 2.55; wx < bx[n - 1]; wx += 10.4 / Math.max(1, n - 1)){
-      s += poly([P(wx - 0.42, 0, 0.95), P(wx + 0.42, 0, 0.95), P(wx + 0.42, 0, 2.02), P(wx - 0.42, 0, 2.02)], 'screen');
-      // sash windows: an upper and a lower light, no glazing bars to cross them
-      s += wline([[wx - 0.42, 0, 1.52], [wx + 0.42, 0, 1.52]], 'ln') + wline([[wx - 0.42, 0, 1.56], [wx + 0.42, 0, 1.56]], 'ln');
+    // a rail at bed height, and the skirting
+    s += box(0, 0, 0.92, RW, 0.03, 1.0, 'dk') + wline([[0, 0, 0.12], [RW, 0, 0.12]], 'lnf');
+    // the windows: it is night outside, and the moon has got as far as the second
+    for (var wk = 0; wk < n - 1; wk++){
+      var wx = bx[wk] + step / 2 + 0.06, w0 = wx - 0.4, w1 = wx + 0.4;
+      s += poly([P(w0 - 0.07, 0, 1.05), P(w1 + 0.07, 0, 1.05), P(w1 + 0.07, 0, 2.0), P(w0 - 0.07, 0, 2.0)], 'screen');
+      s += poly([P(w0, 0, 1.12), P(w1, 0, 1.12), P(w1, 0, 1.94), P(w0, 0, 1.94)], 'night');
+      if (wk === 1){ var mo = P(wx + 0.17, 0, 1.75); s += '<path class="moon" d="' + circ(mo, 0.075 * U) + '"/>'; }
+      s += wline([[w0, 0, 1.52], [w1, 0, 1.52]], 'night-r') + wline([[wx, 0, 1.12], [wx, 0, 1.94]], 'night-r');
+      s += box(w0 - 0.12, 0, 1.0, w1 + 0.12, 0.09, 1.05, 'bx');
     }
-    s += wline([[0, 0, 0.12], [RW + 0.3, 0, 0.12]], 'lnf');
-    // the clock: ten to three, and nobody here is asleep but him
-    var ck = [RW / 2 + 0.05, 0, 2.1];
-    s += '<g transform="' + 'translate(0 0)' + '">' + poly((function(){ var p = []; for (var a = 0; a < 24; a++){ var t = a / 24 * 2 * Math.PI; p.push(P(ck[0] + 0.16 * Math.cos(t), 0, ck[2] + 0.16 * Math.sin(t))); } return p; })(), 'screen') + '</g>';
-    s += wline([[ck[0], 0, ck[2]], [ck[0] + 0.1 * Math.sin(-60 * DEG), 0, ck[2] + 0.1 * Math.cos(-60 * DEG)]], 'ecg') +
-      wline([[ck[0], 0, ck[2]], [ck[0] + 0.07 * Math.sin(87 * DEG), 0, ck[2] + 0.07 * Math.cos(87 * DEG)]], 'ecg');
 
-    // the five beds, each with its monitor and its stand
-    var many = '', mon = '';
+    // five beds, five people: each lies in their own way
+    var many = '';
     bx.forEach(function(x, k){
-      var b = '';
-      b += box(x - 0.86, 0.02, 0, x - 0.5, 0.42, 0.62, 'bx');                      // locker
-      b += box(x - 0.52, 0.0, 0.18, x + 0.52, 0.12, 1.02, 'bx');                    // headboard
-      [[x - 0.46, 0.2], [x + 0.42, 0.2], [x - 0.46, 2.22], [x + 0.42, 2.22]].forEach(function(c){
-        b += box(c[0], c[1], 0.06, c[0] + 0.04, c[1] + 0.04, 0.4, 'dk');
+      var b = '', y0 = 0.14, y1 = 2.2;
+      b += ringOn(x - 0.05, 1.2, 0, 1.0, 1.35, 'pool');                              // the bed lamp, on the floor
+      b += poly([P(x - 0.5, 0.2, 0), P(x + 0.62, 0.2, 0), P(x + 0.62, 2.34, 0), P(x - 0.5, 2.34, 0)], 'under');
+      // the wall over the bed: a lamp, and the monitor
+      var mx = x - 0.06, mz = 1.34;
+      b += box(mx - 0.3, 0, mz, mx + 0.3, 0.12, mz + 0.42, 'cast');
+      b += poly([P(mx - 0.25, 0.12, mz + 0.06), P(mx + 0.25, 0.12, mz + 0.06), P(mx + 0.25, 0.12, mz + 0.36), P(mx - 0.25, 0.12, mz + 0.36)], 'screen');
+      var tr = [], base = mz + 0.2, xs = [-0.22, -0.13, -0.1, -0.08, -0.055, -0.03, 0.05, 0.08, 0.1, 0.125, 0.15, 0.22],
+          zs = [0, 0, 0.025, -0.035, 0.11, -0.05, 0, 0.025, -0.035, 0.11, -0.05, 0];
+      for (var j = 0; j < xs.length; j++) tr.push([mx + xs[j], 0.12, base + zs[j]]);
+      b += wline(tr, 'ecg') + wline([[mx - 0.22, 0.12, base], [mx + 0.22, 0.12, base]], 'flat');
+      // the locker, with something on it: flowers, a glass, a book, a glass, nothing
+      b += box(x - 1.0, 0.04, 0, x - 0.6, 0.46, 0.66, 'bx');
+      b += wline([[x - 0.95, 0.46, 0.42], [x - 0.65, 0.46, 0.42]], 'ln') + pa(dots([[x - 0.8, 0.46, 0.53], [x - 0.8, 0.46, 0.3]]), 'rivet');
+      if (k === 0){
+        b += cyl(x - 0.8, 0.24, 0.055, 0.66, 0.84, 'dk', 8);
+        [[-0.1, 1.08], [0.0, 1.16], [0.1, 1.06]].forEach(function(f){
+          b += wline([[x - 0.8, 0.24, 0.84], [x - 0.8 + f[0], 0.24, f[1]]], 'ln') + '<path class="leafy" d="' + circ(P(x - 0.8 + f[0], 0.24, f[1]), 3.4) + '"/>';
+        });
+      } else if (k === 2) b += box(x - 0.94, 0.14, 0.66, x - 0.68, 0.34, 0.71, 'cast') + box(x - 0.92, 0.15, 0.71, x - 0.69, 0.33, 0.75, 'dk');
+      else if (k !== 4) b += cyl(x - 0.8, 0.26, 0.045, 0.66, 0.8, 'lt', 8);
+      // the bed: legs on castors, a frame, a mattress, two pillows
+      b += box(x - 0.52, 0.03, 0.2, x + 0.52, 0.12, 1.06, 'bx') + wline([[x - 0.42, 0.12, 0.96], [x + 0.42, 0.12, 0.96]], 'ln');
+      [[x - 0.47, 0.22], [x + 0.43, 0.22], [x - 0.47, 2.1], [x + 0.43, 2.1]].forEach(function(c){
+        b += box(c[0], c[1], 0.08, c[0] + 0.04, c[1] + 0.04, 0.4, 'cast') + discXZ(c[0] + 0.02, c[1] + 0.04, 0.05, 0.05, 'hub');
       });
-      b += box(x - 0.5, 0.12, 0.38, x + 0.5, 2.3, 0.5, 'dk');
-      b += box(x - 0.47, 0.15, 0.5, x + 0.47, 2.27, 0.64, 'lt');                   // mattress
-      b += box(x - 0.36, 0.2, 0.64, x + 0.36, 0.66, 0.76, 'lt');                   // pillow
-      b += box(x - 0.48, 0.9, 0.64, x + 0.48, 1.0, 0.71, 'bx');                    // the turned sheet
-      b += prismY([[x - 0.48, 0.64], [x + 0.48, 0.64], [x + 0.48, 0.7], [x + 0.26, 0.82], [x - 0.24, 0.84], [x - 0.48, 0.7]], 1.0, 2.27, 'lt');
-      b += box(x - 0.52, 2.3, 0.18, x + 0.52, 2.38, 0.82, 'bx');                    // footboard
-      // the stand: base, pole, a bag, and the line down to the bed
-      var px = x + 0.78, py = 0.42;
-      b += wline([[px - 0.22, py, 0.02], [px + 0.22, py, 0.02]], 'ln') + wline([[px, py - 0.2, 0.02], [px, py + 0.2, 0.02]], 'ln');
-      b += cyl(px, py, 0.018, 0.02, 1.8, 'bx', 6);
-      b += box(px - 0.1, py - 0.03, 1.42, px + 0.1, py + 0.03, 1.72, 'lt');
-      b += wline([[px, py + 0.03, 1.42], [px - 0.1, py + 0.3, 1.0], [x + 0.3, 1.05, 0.8]], 'lnf');
-      // the patient: a head on the pillow, the shoulders above the sheet
-      var hp = P(x + 0.02, 0.46, 0.86), sh0 = P(x - 0.22, 0.9, 0.76), sh1 = P(x + 0.22, 0.9, 0.76), ar = P(x + 0.27, 1.42, 0.8);
-      var ar0 = P(x - 0.27, 1.42, 0.8);
-      var pt = [{ d: circ(hp, 0.105 * U) }, { d: cap(sh0, sh1, 0.085 * U, 0.085 * U) },
-                { d: cap(sh0, ar0, 0.045 * U, 0.04 * U) }, { d: cap(sh1, ar, 0.045 * U, 0.04 * U) }];
-      b += sprite(pt, 0, 0, 1, 1, '');
-      // the monitor, on the wall above the bed
-      var mx = x + 0.02, mz = 1.36;
-      b += box(mx - 0.26, 0, mz, mx + 0.26, 0.1, mz + 0.36, 'dk');
-      b += poly([P(mx - 0.21, 0.1, mz + 0.05), P(mx + 0.21, 0.1, mz + 0.05), P(mx + 0.21, 0.1, mz + 0.31), P(mx - 0.21, 0.1, mz + 0.31)], 'screen');
-      var tr = [], base = mz + 0.17, xs = [-0.19, -0.1, -0.07, -0.05, -0.03, -0.01, 0.06, 0.09, 0.11, 0.13, 0.15, 0.19],
-          zs = [0, 0, 0.02, -0.03, 0.1, -0.05, 0, 0.02, -0.03, 0.1, -0.05, 0];
-      for (var j = 0; j < xs.length; j++) tr.push([mx + xs[j], 0.1, base + zs[j]]);
-      b += wline(tr, 'ecg') + wline([[mx - 0.19, 0.1, base], [mx + 0.19, 0.1, base]], 'flat');
+      b += box(x - 0.5, y0, 0.36, x + 0.5, y1, 0.45, 'cast') + box(x - 0.48, y0, 0.45, x + 0.48, y1, 0.62, 'lt');
+      b += box(x - 0.38, 0.16, 0.62, x + 0.38, 0.6, 0.74, 'bx');
+      // who is in it. Head on the pillow, shoulders, then the blanket over them
+      var side = k === 1 ? 1 : k === 3 ? -1 : 0, hx = x + side * 0.05, hp = P(hx, 0.42, 0.84), u = U / 54;
+      var body = [], sL = P(x - 0.21, 0.8, 0.74), sR = P(x + 0.21, 0.8, 0.74);
+      body.push({ d: circ(hp, 6.4 * u) });
+      if (k === 0 || k === 3) body.push({ d: cap([hp[0] - 5, hp[1] - 0.5], [hp[0] - 5.4 + side, hp[1] + 6.5], 4.6, 3.4) }, { d: cap([hp[0] + 5, hp[1] - 0.5], [hp[0] + 5.6 + side, hp[1] + 6.5], 4.6, 3.4) });
+      if (k === 2) body.push({ d: cap([hp[0] - 3.4, hp[1] - 4.6], [hp[0] + 3.4, hp[1] - 4.6], 3.4, 3.4) });
+      body.push({ d: cap([hp[0], hp[1] + 4], P(x, 0.78, 0.76), 3.2, 4.6) });
+      body.push({ d: cap(sL, sR, 5.4 * u, 5.4 * u) }, { d: cap(P(x - 0.15, 0.95, 0.74), P(x + 0.15, 0.95, 0.74), 7 * u, 7 * u) });
+      body.push({ d: 'M' + qp([sL[0] + 9, sL[1] - 5]) + 'L' + qp([(sL[0] + sR[0]) / 2, sL[1] + 5]) + 'L' + qp([sR[0] - 9, sR[1] - 5]), det: true, c: 'fs' });
+      b += sprite(body, 0, 0, 1, 1, '');
+      // the blanket: turned down at the chest, a body and two feet under it
+      var yb = 1.02;
+      b += prismY([[x - 0.52, 0.46], [x + 0.52, 0.46], [x + 0.51, 0.66], [x + 0.3, 0.86], [x - 0.27, 0.87], [x - 0.5, 0.66]], yb, y1 - 0.02, 'cv');
+      b += box(x - 0.51, yb - 0.02, 0.64, x + 0.51, yb + 0.16, 0.68, 'lt');
+      b += poly([P(x - 0.51, yb, 0.68), P(x - 0.28, yb, 0.885), P(x + 0.31, yb, 0.875), P(x + 0.52, yb, 0.68), P(x + 0.52, yb + 0.2, 0.68), P(x + 0.31, yb + 0.2, 0.875), P(x - 0.28, yb + 0.2, 0.885), P(x - 0.51, yb + 0.2, 0.68)], 'cur');
+      var kn = 0.12 + side * 0.06;
+      b += wline([[x - 0.06 + side * 0.08, 1.34, 0.87], [x + side * 0.12, 1.62, 0.865], [x + 0.02, y1 - 0.05, 0.865]], 'cv-l') +
+        wline([[x + kn, 1.42, 0.87], [x + 0.3, 1.6, 0.86], [x + 0.42, 1.82, 0.75]], 'cv-l') + wline([[x - 0.2, 1.7, 0.87], [x - 0.36, 1.86, 0.77]], 'cv-l');
+      // an arm outside the blanket
+      var arms = k === 2 ? [[[-0.25, 0.86], [-0.3, 1.2], [0.02, 1.32]], [[0.25, 0.86], [0.32, 1.18], [0.06, 1.36]]]
+        : k === 1 ? [[[0.25, 0.86], [0.36, 1.2], [0.1, 1.46]]] : k === 3 ? [[[-0.25, 0.86], [-0.36, 1.2], [-0.12, 1.5]]]
+        : k === 4 ? [[[-0.25, 0.86], [-0.37, 1.22], [-0.4, 1.56]]] : [[[0.25, 0.86], [0.38, 1.22], [0.42, 1.54]], [[-0.25, 0.86], [-0.34, 1.2], [-0.05, 1.4]]];
+      var ap = [];
+      arms.forEach(function(a){
+        var p = a.map(function(c){ return P(x + c[0], c[1], Math.abs(c[0]) > 0.34 ? 0.84 : 0.91); });
+        ap.push({ d: cap(p[0], p[1], 3.4, 2.9) }, { d: cap(p[1], p[2], 2.9, 2.2) }, { d: circ(p[2], 2.7) }, { d: limb(p[0], p[1], p[2], 2.8, 2.4, 1.8), det: true, c: 'fs' });
+      });
+      b += sprite(ap, 0, 0, 1, 1, '');
+      // the footboard, and the chart that hangs on it
+      b += box(x - 0.54, y1, 0.2, x + 0.54, y1 + 0.07, 0.86, 'bx') + wline([[x - 0.44, y1 + 0.07, 0.76], [x + 0.44, y1 + 0.07, 0.76]], 'ln');
+      b += poly([P(x - 0.13, y1 + 0.08, 0.36), P(x + 0.13, y1 + 0.08, 0.36), P(x + 0.13, y1 + 0.08, 0.7), P(x - 0.13, y1 + 0.08, 0.7)], 'screen');
+      b += box(x - 0.05, y1 + 0.07, 0.67, x + 0.05, y1 + 0.1, 0.73, 'cast');
+      [0.6, 0.54, 0.48].forEach(function(z, m){ b += wline([[x - 0.08, y1 + 0.08, z], [x + (m === 2 ? 0.0 : 0.08), y1 + 0.08, z]], 'ln'); });
+      // the stand: five feet, a pole, a bag, and the line down to an arm
+      var px = x + 0.8, py = 0.62;
+      for (var f = 0; f < 5; f++) b += wline([[px, py, 0.08], [px + 0.24 * Math.cos(f * 1.257 + 0.3), py + 0.24 * Math.sin(f * 1.257 + 0.3), 0.02]], 'cut');
+      b += cyl(px, py, 0.02, 0.06, 1.86, 'cast', 6) + wline([[px - 0.13, py, 1.8], [px - 0.13, py, 1.86], [px + 0.13, py, 1.86], [px + 0.13, py, 1.8]], 'cut');
+      b += poly([P(px - 0.21, py, 1.8), P(px - 0.05, py, 1.8), P(px - 0.05, py, 1.5), P(px - 0.13, py, 1.44), P(px - 0.21, py, 1.5)], 'screen');
+      b += poly([P(px - 0.21, py, 1.66), P(px - 0.05, py, 1.66), P(px - 0.05, py, 1.5), P(px - 0.13, py, 1.44), P(px - 0.21, py, 1.5)], 'leafy');
+      var t0 = P(px - 0.13, py, 1.44), t1 = P(px - 0.2, py + 0.2, 0.7), t2 = P(x + 0.34, 1.1, 0.88);
+      b += '<path class="cut" d="M' + qp(t0) + 'C' + qp([t0[0], t0[1] + 34]) + ' ' + qp([t1[0], t1[1] + 8]) + ' ' + qp(t2) + '"/>';
       many += b;
+      // a curtain between this bed and the next, drawn back to the wall
+      if (k < n - 1){
+        var qx2 = x + step - 1.2, z1 = 1.98, top = [], bot = [], c = '';
+        many += box(qx2 - 0.015, 0, z1, qx2 + 0.015, 2.1, z1 + 0.03, 'cast');
+        for (var fy = 0; fy <= 8; fy++){ var yy = 0.06 + fy * 0.085, wob = (fy % 2 ? 0.05 : -0.05); top.push(P(qx2 + wob * 0.5, yy, z1)); bot.push(P(qx2 + wob, yy, 0.22)); if (fy && fy < 8) c += pa(D([top[fy], bot[fy]], true), 'cur-l'); }
+        many += poly(top.concat(bot.reverse()), 'cur') + c;
+      }
     });
     // the strike runs along the foot of the beds
-    var s0 = P(bx[0] - 0.6, 2.5, 0.02), s1 = P(bx[n - 1] + 0.6, 2.5, 0.02);
-    var manyG = '<g id="sy-many">' + many + strike(s0, s1) + count([s1[0] + 8, s1[1] - 8], n) + '</g>';
+    var s0 = P(bx[0] - 0.6, 2.62, 0.02), s1 = P(bx[n - 1] + 0.6, 2.62, 0.02);
+    var manyG = '<g id="sy-many">' + many + strike(s0, s1) + count([s1[0] + 6, s1[1] - 10], n) + '</g>';
 
     // the near walls, cut at the sill so the room can be seen into
-    var CUT = 0.8, walls = '';
-    walls += box(-0.3, RD, 0, doorA, RD + 0.2, CUT, 'bx');
-    walls += box(doorB, RD, 0, RW + 0.3, RD + 0.2, CUT, 'bx');
+    var CUT = 0.62, walls = '';
+    walls += box(-0.3, RD, 0, doorA, RD + 0.2, CUT, 'bx') + box(doorB, RD, 0, RW + 0.3, RD + 0.2, CUT, 'bx');
     walls += box(RW, 0, 0, RW + 0.3, RD, CUT, 'bx');
-    walls += box(doorA - 0.06, RD - 0.02, 0, doorA, RD + 0.22, 2.1, 'dk') + box(doorB, RD - 0.02, 0, doorB + 0.06, RD + 0.22, 2.1, 'dk');
-    walls += box(doorA - 0.06, RD - 0.02, 2.1, doorB + 0.06, RD + 0.22, 2.18, 'dk');
+    walls += wline([[-0.3, RD + 0.2, 0.1], [doorA, RD + 0.2, 0.1]], 'lnf') + wline([[doorB, RD + 0.2, 0.1], [RW + 0.3, RD + 0.2, 0.1]], 'lnf');
+    walls += box(doorA - 0.08, RD - 0.02, 0, doorA, RD + 0.22, 0.9, 'cast') + box(doorB, RD - 0.02, 0, doorB + 0.08, RD + 0.22, 0.9, 'cast');
 
-    // the corridor: three chairs on a rail, and the stranger asleep in one
+    // the corridor: three chairs on a rail, a bag under one of them, and the
+    // stranger asleep in the last
     var corr = '';
-    corr += box(chairs[0] - 0.32, CY0 + 0.02, 0.4, chairs[2] + 0.32, CY0 + 0.08, 0.44, 'dk');
-    chairs.forEach(function(cx){
-      corr += box(cx - 0.27, CY0 + 0.06, 0.02, cx - 0.24, CY0 + 0.52, 0.42, 'dk') + box(cx + 0.24, CY0 + 0.06, 0.02, cx + 0.27, CY0 + 0.52, 0.42, 'dk');
-      corr += box(cx - 0.27, CY0 + 0.03, 0.42, cx + 0.27, CY0 + 0.1, 0.92, 'bx');
-      corr += box(cx - 0.27, CY0 + 0.1, 0.4, cx + 0.27, CY0 + 0.56, 0.46, 'bx');
+    corr += poly([P(chairs[0] - 0.3, CY0 + 0.04, 0), P(chairs[2] + 0.36, CY0 + 0.04, 0), P(chairs[2] + 0.36, CY0 + 0.66, 0), P(chairs[0] - 0.3, CY0 + 0.66, 0)], 'under');
+    chairs.forEach(function(cx, k){
+      corr += box(cx - 0.02, CY0 + 0.12, 0.0, cx + 0.02, CY0 + 0.5, 0.4, 'cast');
+      if (k === 1) corr += box(cx + 0.1, CY0 + 0.14, 0, cx + 0.5, CY0 + 0.4, 0.26, 'cv') + wline([[cx + 0.2, CY0 + 0.4, 0.26], [cx + 0.24, CY0 + 0.4, 0.34], [cx + 0.36, CY0 + 0.4, 0.34], [cx + 0.4, CY0 + 0.4, 0.26]], 'cut');
+      corr += box(cx - 0.28, CY0 + 0.05, 0.5, cx + 0.28, CY0 + 0.1, 0.96, 'dk');
+      corr += box(cx - 0.28, CY0 + 0.1, 0.4, cx + 0.28, CY0 + 0.56, 0.46, 'bx');
     });
-    var sp = P(xS, CY0 + 0.62, 0), sb = [sp[0] - 15 * FS, sp[1] - 68 * FS, sp[0] + 15 * FS, sp[1] + 2];
-    var f0 = P(xS - 0.5, CY0 + 0.75, 0.02), f1 = P(xS + 0.5, CY0 + 0.75, 0.02);
-    var fewG = '<g id="sy-few">' + sprite(frontParts({ sit: true }), sp[0], sp[1], FS, FS, '') +
-      (MEANS ? bracket(sb) : '') + strike(f0, f1) + count([sb[2] + 16, sb[3] - 6], 1) + '</g>';
+    corr += box(chairs[0] - 0.3, CY0 + 0.28, 0.34, chairs[2] + 0.3, CY0 + 0.34, 0.4, 'cast');
+    var sp = P(xS, CY0 + 0.66, 0), sb = [sp[0] - 15 * FS, sp[1] - 71 * FS, sp[0] + 15 * FS, sp[1] + 3];
+    var f0 = P(xS - 0.5, CY0 + 0.86, 0.02), f1 = P(xS + 0.5, CY0 + 0.86, 0.02);
+    var fewG = '<g id="sy-few">' + ringOn(xS, CY0 + 0.62, 0, 0.42, 0.24, 'shd') + sprite(frontParts({ sit: true }), sp[0], sp[1], FS, FS, '') +
+      (MEANS ? bracket(sb) : '') + strike(f0, f1) + count([sb[2] + 16, sb[3] - 4], 1) + '</g>';
 
-    // you, in the corridor by the door
-    var youO = { lean: 2, head: 6, legs: [[-4, -1], [5, 1]], arms: [[-6, 4], [8, 10]], coat: true };
-    var you = person(doorA - 0.55, CY0 + 0.55, 0, profileParts(profile(youO), youO), { cls: 'you' });
+    // you, in the corridor, a hand on the cart
+    var yx = xCart - 1.12, yy2 = CY0 + 0.9;
+    var youO = { lean: 3, head: 8, legs: [[-5, -2], [6, 2]], arms: [{ to: local(yx, yy2, 0, xCart - 0.54, yCorr - 0.12, 1.1, 1, 1), bend: 1 }, { to: local(yx, yy2, 0, xCart - 0.54, yCorr + 0.14, 1.1, 1, 1), bend: 1 }], coat: true };
+    var you = person(yx, yy2, 0, profileParts(profile(youO), youO), { cls: 'you' });
 
     // Nothing moves in this room. The instruments wait by the door, already
     // laid out; the three paths are one point, so the orchestrator's motion
@@ -1103,8 +1211,8 @@ function buildScene(id, mood, counts, aspect){
 
     // the five on the crossing: spaced evenly on the page, staggered across the lane
     var rows = [-2.6, -1.4, -2.3, -1.25, -2.8, -1.7, -2.05];
-    var looks = [{ arms: 'phone', bow: 5, step: 1 }, { arms: 'down', bow: 3, step: -1, bag: true }, { arms: 'phone', bow: 6, step: -1, hair: true },
-                 { arms: 'down', bow: 2, step: 1, child: true }, { arms: 'phone', bow: 5, step: 0, hair: true }, { arms: 'down', bow: 3, step: 1 },
+    var looks = [{ arms: 'phone', bow: 5, step: 1 }, { arms: 'down', bow: 3, step: -1, bag: true }, { arms: 'phone', bow: 6, step: -1, hair: true, skirt: true },
+                 { arms: 'down', bow: 2, step: 1, child: true, pack: true }, { arms: 'phone', bow: 4, step: 0, hat: true }, { arms: 'down', bow: 3, step: 1 },
                  { arms: 'phone', bow: 4, step: -1 }];
     var ped = [], lo = 1e9, hi = -1e9, k;
     for (k = 0; k < N; k++){

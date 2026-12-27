@@ -143,7 +143,8 @@ Timings use the `MOTION` tokens in `_design.ts` as they stand now (`stagger 90`,
 |---|---|
 | `one.pageTitle`, `one.pageDescription` | `<title>`, meta description |
 | `one.begin.question` | **The most important line on the site.** The front door, under the name: the first thing a stranger reads. It states the case in one sentence and asks the question the whole piece is about in the next. It must stay true for someone who has answered nothing yet. |
-| `one.begin.meta` | under the Begin button: how much there is, how long it takes, that nothing is scored |
+| `one.begin.sub` | the front door, under the question: what the reader is about to do and why each junction exists. Without it the ward reads as a different story. Hidden only on the smallest screens. |
+| `one.begin.meta` | under the Begin button: how long it takes, that nothing is scored |
 | `one.begin.yardLabel` | aria-label of the yard on the ending: six junctions, 64 routes |
 | `one.play.junction` | during play, "Junction {n} of 6" (`{n}` = 1–6) |
 | `one.play.voicesPrompt` | during play, above the five voice chips, every junction. The voices are tap to hear: any order, any number, or none. |

@@ -151,10 +151,18 @@ plays like a new level of the same game rather than another site.
   it is about stays and the rest goes quiet (`LOOK` in `play.ts`): the counter
   sees two groups, the line what was done and to whom, the carer the one, the
   bargain everyone, the mirror you.
-- **Going on is travelling.** The six drawings are laid end to end on the same
-  line and the camera goes along it (`travel()`), one window's width. There is
-  no title card between junctions; the last step to the ending still turns the
-  page. Pointing at a junction on the bottom rail says what you did there.
+- **Going on is travelling, where there is a track.** The switch, the bridge and
+  the loop are laid end to end on one line and the camera goes along it
+  (`travel()`), one window's width, while the next moment's name and its one
+  change stand alone in the band below; the rest of the words wait `YM.read`
+  after it lands. The ward and the road are other places, so going to them, and
+  back to the line, turns the page with a title card. Never slide a railway into
+  a hospital. Pointing at a junction on the bottom rail says what you did there.
+- **Drawn for the size it is shown.** A figure is one silhouette from across the
+  room and a drawing up close: `seam` lines (class `fs`, close to the ink) mark
+  sleeves, lapels and hems, and vanish when the figure is dead. Anything
+  enlarged is looked at again at 2x before it ships. Nobody's head goes under
+  the header and nobody's feet go into the fade.
 - **The yard is the route map.** `yard({ n })` in `_design.ts` draws a chapter as
   a signal-box diagram: one main line, and at each junction a loop that leaves it
   and comes back. One geometry at two sizes: the strip on the bottom rail while you play,

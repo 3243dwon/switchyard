@@ -105,7 +105,7 @@ const UI = { ...SITE.ui };
    one edge of the window to the other. Pressing Begin (or the drawing) steps
    into that picture: the words leave, the same drawing settles into its plate,
    and the trolley comes on from where it stood. */
-const LEDE = `<p class="f-name line" aria-hidden="true">${SITE.name}</p><p class="f-ask line">${ONE.begin.question}</p>`;
+const LEDE = `<p class="f-name line" aria-hidden="true">${SITE.name}</p><p class="f-ask line">${ONE.begin.question}</p><p class="f-sub line">${ONE.begin.sub}</p>`;
 const BEGIN = `
 <div class="front">
   <div class="b-go line"><button class="advance show" type="button" id="beginBtn">${SITE.ui.begin} ${icon("chevron")}</button></div>
@@ -118,7 +118,8 @@ const YM = {
   creepTo: 0.4,   /* how much of the run-up still ahead of it that takes */
   held: 2600,     /* Begin or the drawing under the pointer: it inches on from there */
   heldTo: 0.45,   /* as a share of what is then left */
-  travel: 1150,   /* on to the next junction: one window's width along the line */
+  read: 900,      /* the next junction's name and its one change stand alone before the rest */
+  travel: 1700,  /* on to the next junction: one window's width along the line */
   settle: 820,    /* Begin: the cover's drawing coming down into the moment's plate */
 } as const;
 
@@ -414,6 +415,10 @@ const APP = `
   }
 
   /* ---- a moment -------------------------------------------------------- */
+  function head(d,c){
+    return '<div class="ch'+c+'"><h2 class="title" id="mtitle" tabindex="-1">'+d.title+'</h2>'+
+      '<p class="change">'+(RET?R.change:(d.signpost?d.signpost+' ':'')+d.change)+'</p></div>';
+  }
   function arrive(){
     clearTimers(); skip=null; room.onclick=null;
     var d=DATA[i], f=crept0; crept0=0;      // the creep belongs to whichever junction the cover showed
@@ -425,8 +430,7 @@ const APP = `
     // the drawing finishes rising before anything on it moves
     if(!RET) later(T.reduced?0:(i===0?${YM.settle - 160}:${MOTION.slow}),function(){approach(f);});
 
-    var h='<div class="ch line"><h2 class="title" id="mtitle" tabindex="-1">'+d.title+'</h2>'+
-      '<p class="change">'+(RET?R.change:(d.signpost?d.signpost+' ':'')+d.change)+'</p></div><div class="ca">';
+    var h=head(d,led?'':' line')+'<div class="ca">';
     d.situationLines.forEach(function(l,k){h+='<p class="line sit'+(k?'':' lede')+'">'+l+'</p>';});
     h+='</div><div class="cb low"><p class="line stakes">'+d.stakes+'</p>'+
        '<div class="line choices" id="choices" role="group" aria-label="'+esc(UI.choices)+'"></div></div>';
@@ -667,13 +671,14 @@ const APP = `
     var m=s.getScreenCTM(), p=ends(geo(s).ap), m0=${TAN};
     return p.x0==null?null:m.f+m.d*p.y0+(x-(m.e+m.a*p.x0))*m0;
   }
+  var LINE={'switch':1,footbridge:1,loop:1}, led=0;     // the three that stand on one track
   function travel(n){
     var over=false, an=null, ghost=null;
     function there(){
       if(over) return; over=true; turning=null;
       if(an){ try{an.cancel();}catch(e){} } if(ghost&&ghost.parentNode) ghost.parentNode.removeChild(ghost);
       if(i!==n){ i=n; renderScene(DATA[n]); }
-      stage.removeAttribute('data-pan'); textEl.innerHTML=''; room.scrollTop=0; arrive();
+      stage.removeAttribute('data-pan'); room.scrollTop=0; late=${YM.read}; led=1; arrive(); led=0;
     }
     turning={hurry:there};
     if(T.reduced||!sceneEl.animate){ there(); return; }
@@ -686,6 +691,7 @@ const APP = `
       ghost=document.createElement('div'); ghost.className='ghost'; ghost.appendChild(document.createElement('div')).appendChild(old);
       troAnim=trailAnim=null;      // what is behind stays as it was left
       i=n; renderScene(DATA[n]); paintStrip();
+      textEl.className=''; textEl.innerHTML=head(DATA[n],''); stage.setAttribute('data-pan','on');      // where you are going, said on the way
       y1=onLine(sc(),r.left);
       var dy=Math.round(y0!=null&&y1!=null?y0-y1:W*${TAN});
 // it runs on a little past its own edge, fading, over the start of the next
@@ -702,8 +708,13 @@ const APP = `
     if(phase!=='voices')return;
     clearTimers(); room.onclick=null; skip=null; setPhase('turn'); A.whoosh();
     var n=i+1;
-    if(n<DATA.length){
-      travel(n);
+    if(n<DATA.length&&LINE[DATA[i].id]&&LINE[DATA[n].id]) travel(n);
+    else if(n<DATA.length){
+      // off the line and into another place: that is a page, not a journey
+      var d=DATA[n];
+      turning=T.turn({ card:{n:fmt(P.junction,{n:n+1}),t:d.title}, hold:${MOTION.card},
+        swap:function(){ look(null); i=n; renderScene(d); textEl.innerHTML=''; paintStrip(); },
+        done:function(){ turning=null; arrive(); } });
     } else {
       turning=T.turn({ swap:function(){ i=n; ending(); }, done:function(){ turning=null; revealEnding(); } });
     }
