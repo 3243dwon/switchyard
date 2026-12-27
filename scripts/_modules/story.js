@@ -18,6 +18,11 @@
      picks — [{round, lean}] one per round, as the reader chose them
      pos   — one of DATA.positions ({id, rule})
      D     — DATA (_veil.json)
+
+   chamberState: what the drawing behind the glass shows under the rules
+   written so far. The harvest is nine sacks however it is divided; the other
+   two rules move the ground and the door. An unwritten rule reads as null.
+     leans — {harvest, floor, stranger}, each a lean id or null
    ============================================================================ */
 function composeEnding(log, E){
   var by={}; log.forEach(function(e){ by[e.id]=e; });
@@ -51,4 +56,16 @@ function lifeUnder(picks, pos, D){
            fortunate: p?'fortunateShares':'fortunateKeeps'}[pos.id];
   return {pos:pos.id, round:g.round, lean:g.lean, protects:p,
           fate:D.fate[g.lean][pos.id], ending:D.ending[key], learn:D.leans[g.lean]};
+}
+
+function chamberState(leans){
+  var h={ equal:    {weakest:3, average:3, fortunate:3},
+          worstoff: {weakest:4, average:3, fortunate:2},
+          desert:   {weakest:0, average:3, fortunate:6} }[leans.harvest];
+  return {
+    sacks:{ pile:h?0:9, weakest:h?h.weakest:0, average:h?h.average:0, fortunate:h?h.fortunate:0,
+            stranger:leans.stranger==='equal'?3:0 },
+    floor:leans.floor||'none',
+    door:{ equal:'open', worstoff:'bed', desert:'ajar' }[leans.stranger]||'shut'
+  };
 }

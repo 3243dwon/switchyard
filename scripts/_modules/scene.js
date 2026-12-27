@@ -678,14 +678,14 @@ function buildScene(id, mood, counts, aspect){
     '#sy-scene .brk path{fill:none;stroke:' + K.ink3 + ';stroke-width:1;stroke-linejoin:round}' +
     '#sy-scene .call text{font:500 19px/1 var(--sans,-apple-system,system-ui,sans-serif);' +
       'fill:' + K.ink2 + ';font-variant-numeric:tabular-nums;transition:fill 240ms ease}' +
-    '#sy-scene .strike{fill:none;stroke:' + K.signalInk + ';stroke-width:4.5;stroke-linecap:round;' +
+    '#sy-scene .strike{fill:none;stroke:' + K.signalInk + ';stroke-width:6;stroke-linecap:round;' +
       'stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 400ms cubic-bezier(.22,.61,.36,1)}' +
 
     /* the strike: one line, drawn left to right, and that is the whole death */
     '#sy-scene.dead-many #sy-many .strike,#sy-scene.dead-few #sy-few .strike{stroke-dashoffset:0}' +
     /* present, empty, and exactly where they were */
     '#sy-scene.dead-many #sy-many .fig .fo path,#sy-scene.dead-few #sy-few .fig .fo path,' +
-    '#sy-scene.dead-few #sy-trolley .fig .fo path{fill:' + K.ink4 + ';stroke:' + K.ink4 + '}' +
+    '#sy-scene.dead-few #sy-trolley .fig .fo path{fill:' + K.ink + ';stroke:' + K.ink + ';stroke-width:3.2}' +
     '#sy-scene.dead-many #sy-many .fig .fi path,#sy-scene.dead-few #sy-few .fig .fi path,' +
     '#sy-scene.dead-few #sy-trolley .fig .fi path{fill:' + K.paper + '}' +
     '#sy-scene.dead-many #sy-many .fig .fi .fd,#sy-scene.dead-few #sy-few .fig .fi .fd{stroke:none}' +
@@ -693,17 +693,20 @@ function buildScene(id, mood, counts, aspect){
     /* the monitors go flat */
     '#sy-scene.dead-many #sy-many .ecg{opacity:0}#sy-scene.dead-many #sy-many .flat{opacity:1}' +
 
-    /* the signal is spent the moment it lands */
-    '#sy-scene.dead-many .hz .fy,#sy-scene.dead-few .hz .fy{fill:#7C7C82}' +
-    '#sy-scene.dead-many .hz .fx,#sy-scene.dead-few .hz .fx{fill:#5F5F64}' +
-    '#sy-scene.dead-many .hz .tp,#sy-scene.dead-few .hz .tp{fill:#9C9CA1}' +
+    /* the signal is spent the moment it lands, and the hazard goes back to
+       paper: from here on the outline it left is the darkest line near it */
+    '#sy-scene.dead-many .hz .fy,#sy-scene.dead-few .hz .fy{fill:#E4E4E8}' +
+    '#sy-scene.dead-many .hz .fx,#sy-scene.dead-few .hz .fx{fill:#D3D3D8}' +
+    '#sy-scene.dead-many .hz .tp,#sy-scene.dead-few .hz .tp{fill:#F1F1F3}' +
+    '#sy-scene.dead-many .hz .whl,#sy-scene.dead-few .hz .whl{fill:' + K.ink4 + '}' +
+    '#sy-scene.dead-many .hz .hub,#sy-scene.dead-few .hz .hub{fill:#E4E4E8}' +
     '#sy-scene.dead-many .hz [class^=tro] path,#sy-scene.dead-few .hz [class^=tro] path,' +
       '#sy-scene.dead-many .hz .trim,#sy-scene.dead-few .hz .trim,#sy-scene.dead-many .hz .win,' +
-      '#sy-scene.dead-few .hz .win,#sy-scene.dead-many .hz .lamp,#sy-scene.dead-few .hz .lamp{stroke:' + K.ink2 + '}' +
+      '#sy-scene.dead-few .hz .win,#sy-scene.dead-many .hz .lamp,#sy-scene.dead-few .hz .lamp{stroke:' + K.ink4 + '}' +
     '#sy-scene.dead-many .hz .win,#sy-scene.dead-few .hz .win,#sy-scene.dead-many .hz .lamp,' +
       '#sy-scene.dead-few .hz .lamp{fill:#FFFFFF}' +
     '#sy-scene.dead-many .hz .rivet,#sy-scene.dead-few .hz .rivet,#sy-scene.dead-many .hz .glass,' +
-      '#sy-scene.dead-few .hz .glass{stroke:' + K.ink + '}' +
+      '#sy-scene.dead-few .hz .glass{stroke:' + K.ink4 + '}' +
 
     /* states that exist only once you have acted */
     '#sy-scene .when-act{visibility:hidden}' + thrown('.when-act') + '{visibility:visible}' +
@@ -1142,6 +1145,79 @@ function buildScene(id, mood, counts, aspect){
     return s + trail(GEO.approach) + carArt(driver, mine) + pillar() + manyG;
   }
 
+  /* Chapter two's chamber: four lives on one ground, in chapter one's world,
+     drawn by the same hand. Everything a rule can change is here at once and
+     hidden; veil.ts sets data-floor / data-door on the plate and .on on the
+     sacks from chamberState() in story.js, and its CSS shows what is so.
+       .heap[data-for]   sacks beside a life, or the year's one pile
+       .fl-*, #sy-fall   what is under the weakest, and how far down they are
+       .dr-*, #sy-guest  the door, and where the stranger stands to it       */
+  function scene_lives(){
+    var X = { weakest: -5.3, stranger: -1.9, average: 1.7, fortunate: 5.3 }, EDGE = -3.7, DEEP = -1.5;
+    frameAt(0.35, -0.35, 14.6, 4.5);
+    var sp = spanX(0), xa = sp[0] - 4, xb = sp[1] + 4, s = '';
+    function ground(x0, x1, z, c){ return box(x0, -1.3, DEEP - 0.5, x1, 1.15, z, c); }
+    // under the weakest: not yet written, a floor, a lower step, or a drop
+    s += '<g class="fl fl-none">' + pa(D([P(xa, -1.3, 0), P(EDGE, -1.3, 0), P(EDGE, 1.15, 0), P(xa, 1.15, 0)]), 'phantom') + '</g>';
+    s += '<g class="fl fl-worstoff">' + ground(xa, EDGE, 0, 'dk') + '</g>';
+    s += '<g class="fl fl-sum">' + ground(xa, EDGE, -0.75, 'dk') + '</g>';
+    s += '<g class="fl fl-desert">' + ground(xa, EDGE, DEEP, 'dk') + '</g>';
+    s += ground(EDGE, xb, 0, 'dk');
+
+    function sacks(who, cx, cy, n, wide){
+      var o = '';
+      for (var k = 0; k < n; k++){
+        var c = k % wide, r = Math.floor(k / wide), x = cx + c * 0.56, z = r * 0.3;
+        o += '<g class="sack">' + box(x - 0.26, cy - 0.2, z, x + 0.26, cy + 0.2, z + 0.28, 'sk') +
+          wline([[x - 0.05, cy + 0.2, z + 0.02], [x - 0.05, cy + 0.2, z + 0.26]], 'tie-l') + '</g>';
+      }
+      return '<g class="heap" data-for="' + who + '">' + o + '</g>';
+    }
+    function life(id, art, b){ return '<g id="life-' + id + '" class="life">' + art + bracket(b, 11) + '</g>'; }
+
+    // too sick to work: in a chair, which goes down with them
+    var w = P(X.weakest, 0, 0);
+    s += '<g id="sy-fall">' + life('weakest',
+      ringOn(X.weakest, 0, 0, 0.5, 0.28, 'shd') +
+      box(X.weakest - 0.36, -0.5, 0.42, X.weakest + 0.36, -0.42, 1.12, 'bx') + box(X.weakest - 0.36, -0.42, 0, X.weakest + 0.36, 0.02, 0.44, 'bx') +
+      sprite(frontParts({ sit: true }), w[0], w[1] + 4, FS, FS, ''),
+      [w[0] - 17 * FS, w[1] - 70 * FS, w[0] + 17 * FS, w[1] + 6]) +
+      sacks('weakest', X.weakest + 0.95, 0.1, 4, 2) + '</g>';
+
+    // the stranger: a wall with one door in it
+    var dx = X.stranger + 0.35, wy = -0.75;
+    s += box(dx - 1.45, wy - 0.12, 0, dx - 0.52, wy, 2.35, 'bx');
+    s += poly([P(dx - 0.52, wy, 0), P(dx + 0.52, wy, 0), P(dx + 0.52, wy, 2.02), P(dx - 0.52, wy, 2.02)], 'inside');
+    s += '<g class="dr dr-shut">' + box(dx - 0.52, wy - 0.08, 0, dx + 0.52, wy - 0.02, 2.02, 'cast') +
+      pa(dots([[dx + 0.38, wy, 1.0]]), 'rivet') + '</g>';
+    s += box(dx + 0.52, wy - 0.12, 0, dx + 1.3, wy, 2.35, 'bx') + box(dx - 0.52, wy - 0.12, 2.02, dx + 0.52, wy, 2.35, 'bx');
+    s += '<g class="dr dr-open">' + poly([P(dx - 0.52, wy, 0), P(dx - 0.9, wy + 0.85, 0), P(dx - 0.9, wy + 0.85, 2.02), P(dx - 0.52, wy, 2.02)], 'leaf') + '</g>';
+    s += '<g class="dr dr-ajar">' + poly([P(dx - 0.52, wy, 0), P(dx + 0.3, wy + 0.5, 0), P(dx + 0.3, wy + 0.5, 2.02), P(dx - 0.52, wy, 2.02)], 'leaf') +
+      // the work that is asked first: a spade against the wall
+      box(dx + 0.86, wy + 0.1, 0.3, dx + 0.91, wy + 0.15, 1.35, 'sk') + box(dx + 0.76, wy + 0.1, 0, dx + 1.01, wy + 0.14, 0.34, 'sk') + '</g>';
+    // what they need to stand: a made bed, along the wall
+    s += '<g class="dr dr-bed">' + box(dx + 0.65, -0.35, 0.18, dx + 2.1, 0.3, 0.42, 'bx') + box(dx + 0.95, -0.36, 0.42, dx + 2.1, 0.31, 0.5, 'sk') +
+      box(dx + 0.68, -0.28, 0.42, dx + 0.92, 0.22, 0.54, 'bx') + '</g>';
+    var g = P(dx, -0.1, 0);
+    s += '<g id="sy-guest">' + life('stranger', ringOn(dx, -0.1, 0, 0.36, 0.22, 'shd') +
+      sprite(frontParts({ arms: 'down', bow: 3, bag: true }), g[0], g[1], FS, FS, ''), figBox(dx, -0.1, 0, 1, 17)) + '</g>';
+    s += sacks('stranger', dx + 0.9, 0.1, 3, 2);
+
+    // an ordinary life, at work
+    var ao = { lean: 4, head: 8, legs: [[-5, -2], [6, 2]], arms: [[-6, 6], [34, 96]], tool: 'bar', hat: 'cap' };
+    s += life('average', person(X.average, 0, 0, profileParts(profile(ao), ao)), figBox(X.average, 0, 0, 1, 17));
+    s += sacks('average', X.average + 0.85, 0.1, 3, 2);
+
+    // strong, and born higher off the ground
+    s += box(X.fortunate - 0.95, -0.75, 0, X.fortunate + 0.75, 0.6, 0.2, 'bx') + box(X.fortunate - 0.75, -0.55, 0.2, X.fortunate + 0.55, 0.4, 0.4, 'bx');
+    s += life('fortunate', person(X.fortunate, 0, 0.4, frontParts({ arms: 'down', bow: 0 })), figBox(X.fortunate, 0, 0.4, 1, 17));
+    s += sacks('fortunate', X.fortunate + 1.1, 0.1, 6, 2);
+
+    // the year's whole work, before anyone has divided it
+    s += sacks('pile', 3.0, 0.45, 9, 3);
+    return s;
+  }
+
   /* ---- dispatch ------------------------------------------------------- */
   var body;
   switch (id){
@@ -1150,6 +1226,7 @@ function buildScene(id, mood, counts, aspect){
     case 'beloved':    body = railScene('beloved'); break;
     case 'ward':       body = scene_ward(); break;
     case 'passenger':  body = scene_passenger(); break;
+    case 'lives':      body = scene_lives(); break;
     case 'switch':
     default:           body = railScene('switch'); break;
   }

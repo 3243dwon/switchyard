@@ -159,3 +159,40 @@ describe("chapter two lives", () => {
     }
   });
 });
+
+describe("chapter two drawing", () => {
+  type Leans = { harvest: string | null; floor: string | null; stranger: string | null };
+  type State = { sacks: Record<string, number>; floor: string; door: string };
+  const chamberState = new Function(`${STORYJS}\nreturn chamberState;`)() as (l: Leans) => State;
+  const VEIL = JSON.parse(read("scripts/_veil.json"));
+  const leansOf = (id: string): string[] =>
+    VEIL.rounds.find((r: { id: string }) => r.id === id).choices.map((c: { lean: string }) => c.lean);
+
+  test("before any rule the harvest is one pile, the ground is bare and the door is shut", () => {
+    assert.deepEqual(chamberState({ harvest: null, floor: null, stranger: null }), {
+      sacks: { pile: 9, weakest: 0, average: 0, fortunate: 0, stranger: 0 }, floor: "none", door: "shut",
+    });
+  });
+
+  test("every way of dividing the harvest gives out the same nine sacks", () => {
+    for (const harvest of leansOf("harvest")) {
+      const { sacks } = chamberState({ harvest, floor: null, stranger: null });
+      assert.equal(sacks.pile, 0, harvest);
+      assert.equal(sacks.weakest! + sacks.average! + sacks.fortunate!, 9, harvest);
+    }
+  });
+
+  test("each rule a reader can write changes the drawing, and has a part drawn for it", () => {
+    const scene = read("scripts/_modules/scene.js");
+    for (const round of ["harvest", "floor", "stranger"] as const) {
+      const none: Leans = { harvest: null, floor: null, stranger: null };
+      const seen = leansOf(round).map((lean) => {
+        const s = chamberState({ ...none, [round]: lean });
+        if (round === "floor") assert.ok(scene.includes(`fl-${s.floor}`), `ground for ${lean}`);
+        if (round === "stranger") assert.ok(scene.includes(`dr-${s.door}`), `door for ${lean}`);
+        return JSON.stringify(s);
+      });
+      assert.equal(new Set([...seen, JSON.stringify(chamberState(none))]).size, 4, round);
+    }
+  });
+});

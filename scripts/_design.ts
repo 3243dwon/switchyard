@@ -197,6 +197,12 @@ export const TOKENS = `:root{
   --t-sub:15px; --t-caption:13px; --t-micro:11px;
   --gutter:20px; --rail-h:52px; --room-top:var(--s2);
 }}
+/* a large display: the frame, the plate and the type grow together, so the
+   drawing is still the size of a drawing and not a stamp on a wall */
+@media (min-width:1700px) and (min-height:900px){:root{
+  --frame:clamp(65rem,62vw,100rem); --scene-max:44svh;
+  --t-lead:32px; --t-body:23px; --t-sub:18px; --t-caption:14px;
+}}
 @media (max-height:860px) and (min-width:701px){:root{--rail-h:52px;--scene-max:34svh;--room-top:var(--s2)}}
 @media (-webkit-min-device-pixel-ratio:2){:root{--hair:.5px}}`;
 
@@ -234,7 +240,10 @@ button{font:inherit;color:inherit}
      the plate goes 16:10 there and the drawing frames itself to it. — */
 #scene{position:relative;flex:none;width:100%;aspect-ratio:1280/400;max-height:var(--scene-max);
   transition:opacity 640ms var(--e-enter),transform 760ms var(--e-enter)}
-#scene svg{width:100%;height:100%;display:block;overflow:visible}
+/* the drawing is never a target itself: its road and rails run on past the
+   plate, unseen, and used to lie over the controls beneath it. The plate
+   takes the press on a cover. */
+#scene svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
 @media (max-width:700px){#scene{aspect-ratio:16/10}}
 
 /* While a moment is open the drawing stays on the sheet. When the words run
@@ -270,6 +279,10 @@ button{font:inherit;color:inherit}
   .cc{align-self:start}
   .cb{margin-top:var(--s6)}
   .cb:empty{display:none}
+  /* the choice is never below the fold: when the words run longer than the
+     room, they scroll behind it */
+  .cb.low{position:sticky;bottom:calc(-1 * var(--s5));z-index:1;padding:var(--s4) 0 var(--s3);
+    background:linear-gradient(rgba(251,251,253,0),var(--paper-2) var(--s4))}
 }
 
 /* — type roles — */
@@ -688,6 +701,14 @@ export function voiceRow(prompt: string): string {
     `</div><div class="speech" id="speech" aria-live="polite"></div></div>`;
 }
 
+/** After a choice, in either chapter: the name philosophers have for it, folded
+ *  under one line until the reader asks. {body} is the card's words, and
+ *  T.disclose wires the button. */
+export function learnBox(lead: string): string {
+  return `<div class="more rise"><button type="button" class="ask" id="ask" aria-expanded="false" aria-controls="fact">` +
+    `<span>${lead}</span>${icon("plus")}</button><aside class="fact" id="fact" aria-label="${esc(lead)}" hidden>{body}</aside></div>`;
+}
+
 /* ---------------------------------------------------------------------------
    EXPLORE — chapter one as a yard to play in: the cover, the moment's fact
    and voices, and the ending's switches. Chapter two's rules panel follows.
@@ -733,8 +754,8 @@ export const EXPLORE = `
 #progress .n{min-width:0;white-space:nowrap}
 
 /* a set of words that arrives after the rest, on the same terms as .line */
-.rise{opacity:0;transform:translateY(8px);transition:opacity 520ms var(--e-enter),transform 680ms var(--e-enter)}
-.rise.show{opacity:1;transform:none}
+.rise{opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity 520ms var(--e-enter),transform 680ms var(--e-enter)}
+.rise.show{opacity:1;visibility:visible;transform:none}
 #text.solo{display:block}
 
 /* — the cover: the first junction, drawn large, with the title over it and
@@ -783,17 +804,22 @@ export const EXPLORE = `
   .b-hook{margin-top:var(--s3)}
 }
 
-/* — a moment, after the choice. Three beats, in order: what happened (the
-     drawing and the words under it), what this junction tests (a card that
-     arrives on its own), and the voices, called up one at a time. — */
-.fact{position:relative;margin-top:var(--s6);padding:var(--s5);max-width:32rem;background:var(--paper);border-radius:var(--r-m);
+/* — a moment, after the choice. First only what happened: the drawing and one
+     line under it, held. Then the voices, called up one at a time, and the
+     name for it, folded under a question until it is asked for. — */
+.more{margin-top:var(--s5)}
+.ask{display:inline-flex;align-items:center;gap:var(--s2);min-height:44px;padding:0;border:0;background:none;cursor:pointer;
+  font:italic 400 var(--t-sub)/1.3 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink-2);text-align:left;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color var(--d-1) var(--e-out)}
+@media (hover:hover){.ask:hover{color:var(--ink)}}
+.ask[aria-expanded="true"]{color:var(--ink)}
+.ask .pv{transform-origin:50% 50%;transition:transform var(--d-2) var(--e-out)}
+.ask[aria-expanded="true"] .pv{transform:scaleY(0)}
+.fact[hidden]{display:none}
+.fact{position:relative;margin-top:var(--s2);padding:var(--s5);max-width:32rem;background:var(--paper);border-radius:var(--r-m);
   box-shadow:0 0 0 var(--hair) var(--rule),0 1px 2px rgba(0,0,0,.04),0 14px 32px -18px rgba(0,0,0,.22)}
-.fact.rise{transform:translateY(14px) scale(.985);transform-origin:50% 100%;
-  transition:opacity 560ms var(--e-enter),transform 760ms var(--e-enter)}
-.fact.rise.show{transform:none}
-.fact .flead{font:500 var(--t-caption)/1.4 var(--sans);color:var(--ink-2)}
 .fact .fterm{font:400 var(--t-lead)/1.2 var(--serif);letter-spacing:var(--tr-lead);color:var(--ink);
-  margin-top:var(--s1);text-wrap:balance}
+  text-wrap:balance}
 .fact .fwho{font:400 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-top:var(--s1)}
 .fact .flearn{font:400 var(--t-sub)/1.55 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink-2);
   margin-top:var(--s3);text-wrap:pretty}
@@ -825,7 +851,8 @@ export const EXPLORE = `
 .speech .sn.linger{color:var(--signal-ink)}
 .speech .sl{font:400 var(--t-body)/1.5 var(--serif);letter-spacing:var(--tr-body);color:var(--ink);text-wrap:pretty}
 @media (max-width:899px){
-  .fact{margin-top:var(--s5);padding:var(--s4) var(--s4) var(--s5)}
+  .more{margin-top:var(--s3)}
+  .fact{padding:var(--s4) var(--s4) var(--s5)}
   .speech{padding:var(--s3) var(--s4)}
   .speech .sl{font-size:var(--t-sub)}
 }
@@ -833,8 +860,8 @@ export const EXPLORE = `
    and its card hold the left; the voices and the way on hold the right, which
    is wider so the five names sit in one row, and Continue keeps one place at
    the bottom of that column whichever voice is speaking. On one column it all
-   stacks in reading order (outcome, card, voices, Continue) and a short scroll
-   reaches the end; pinning Continue there covered the voices. */
+   stacks: outcome, voices, the folded name, Continue. The voices come first
+   there because all five have to be in reach above the pinned Continue. */
 #text:has(.voices2){flex:1 0 auto}
 @media (min-width:900px){
   #text:has(.voices2){grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
@@ -842,9 +869,15 @@ export const EXPLORE = `
 }
 @media (max-width:899px){
   #text:has(.voices2){display:flex;flex-direction:column;align-items:stretch}
-  #text:has(.voices2) .cc{margin-top:var(--s5);padding-bottom:var(--s2);align-self:stretch}
-  #text:has(.voices2) .cc .advance{width:100%;justify-content:center}
-  #text:has(.voices2) .cb{margin-top:var(--s6)}
+  #text:has(.voices2) .ca{display:contents}
+  #text:has(.voices2) .cb{order:1;margin-top:var(--s4)}
+  #text:has(.voices2) .more{order:2;margin-top:var(--s2)}
+  #text:has(.voices2) .cc{order:3}
+  /* the way on rides the bottom edge until its own place arrives, so it is
+     never cut */
+  #stage:not([data-phase="end"]) #text .cc{position:sticky;bottom:calc(-1 * var(--s5));z-index:1;margin-top:var(--s3);padding:var(--s4) 0 var(--s4);align-self:stretch;
+    background:linear-gradient(rgba(251,251,253,0),var(--paper-2) var(--s4))}
+  #stage:not([data-phase="end"]) #text .cc .advance{width:100%;justify-content:center}
 }
 
 /* — the ending: the whole yard, with a switch at every junction — */
@@ -920,6 +953,11 @@ export const EXPLORE = `
 .lives-head .walk.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 .lives-head .walk{display:flex;align-items:center;gap:var(--s3);padding:var(--s1) var(--s1) var(--s1) var(--s4);
   border-radius:var(--r-pill);background:var(--paper-3)}
+/* the four lives, kept in view while the rules are switched under them */
+.chamber{position:sticky;top:0;z-index:3;height:clamp(110px,26svh,280px);margin-bottom:var(--s6);background:var(--paper-2)}
+.chamber svg{width:100%;height:100%;display:block}
+.chamber::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(--s5);pointer-events:none;
+  background:linear-gradient(var(--paper-2),rgba(251,251,253,0))}
 .lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,auto);column-gap:var(--s6)}
 .lcol{grid-row:1/span 5;display:grid;grid-template-rows:subgrid;min-width:0;align-content:start}
 .lcol .lt{font:600 var(--t-caption)/1.4 var(--sans);color:var(--ink);margin-bottom:var(--s3)}
@@ -974,7 +1012,7 @@ export const EXPLORE = `
 /* first under the title, the rules need no rule above them; the life you
    drew follows as its own section, as the yard's card does in chapter one */
 .end-title+.lives{margin-top:var(--s6);padding-top:0;border-top:0}
-.lives+.jbench{margin-top:var(--s9);padding-top:var(--s7);border-top:var(--hair) solid var(--rule)}
+.lives+.end-grid{margin-top:var(--s9);padding-top:var(--s7);border-top:var(--hair) solid var(--rule)}
 
 /* — one column: the rule columns stack, each one cause, effect and name in
      a single block. — */
@@ -997,6 +1035,41 @@ export const EXPLORE = `
   .lives-head{flex-direction:column;align-items:stretch}
 }
 
+/* — a phone, upright: the drawing runs to both edges of the glass — */
+@media (max-width:700px) and (min-height:501px){
+  #room{margin:0 calc(-1 * var(--side));padding-left:var(--side);padding-right:var(--side)}
+  #stage:not([data-phase="end"]) #scene{width:auto;margin:0 calc(-1 * var(--side))}
+}
+/* a short window on a desk: the map gives up its place so Begin is in view */
+@media (max-height:700px) and (min-width:900px){.cover .b-yard{display:none}}
+/* — a phone, held sideways: the drawing on the left for the whole height, the
+     words beside it, and the choice (or the way on) pinned under them. — */
+@media (max-height:500px) and (min-width:560px){
+  :root{--rail-h:48px;--room-top:var(--s2);--side:20px;
+    --t-display:30px;--t-title:26px;--t-lead:20px;--t-body:16px;--t-sub:15px}
+  #stage:not([data-phase="end"]) #room{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+    grid-template-rows:auto 1fr;gap:0 var(--s5);padding-bottom:0}
+  #stage:not([data-phase="end"]) #scene{grid-column:1;grid-row:1/span 2;position:sticky;top:0;aspect-ratio:auto;max-height:none;
+    height:calc(100svh - 2 * var(--rail-h) - var(--room-top) - env(safe-area-inset-bottom,0px))}
+  #stage #scene::before,#stage #scene::after{display:none}
+  #lede{grid-column:2;grid-row:1}
+  #lede .b-title{font-size:var(--t-title)}
+  #stage:not([data-phase="end"]) #text{grid-column:2;grid-row:2;min-width:0}
+  #stage:not([data-phase="end"]) #text:not(.solo){display:flex;flex-direction:column;align-items:stretch}
+  #stage:not([data-phase="end"]) #text .cb{margin-top:var(--s4)}
+  #stage:not([data-phase="end"]) #text .cb.low,#stage:not([data-phase="end"]) #text .cc{position:sticky;bottom:0;z-index:1;margin-top:auto;align-self:stretch;
+    padding:var(--s4) 0 var(--s1);background:linear-gradient(rgba(251,251,253,0),var(--paper-2) var(--s4))}
+  .choice{min-height:48px;padding:var(--s2)}
+  .stakes{margin-bottom:var(--s2)}
+  .sit.lede,.sit{margin-bottom:var(--s2)}
+  .cover .b-yard,.cover .b-meta{display:none}
+  .b-hook{margin-top:var(--s2)}
+  .cover .b-go{position:sticky;bottom:0;z-index:2;align-self:stretch;margin-top:var(--s2);padding:var(--s3) 0 var(--s2);
+    background:linear-gradient(rgba(251,251,253,0),var(--paper-2) var(--s3))}
+  .cover .b-go .advance{min-height:48px;width:100%;justify-content:center}
+  .b-more{grid-template-columns:minmax(0,1fr);gap:var(--s3);margin-top:var(--s4)}
+}
+
 /* forced colours (Windows high contrast) drop backgrounds and shadows, which
    is how a set rule and a called voice are drawn; give them system colours */
 @media (forced-colors:active){
@@ -1017,7 +1090,7 @@ export const EXPLORE = `
 /* ---------------------------------------------------------------------------
    Icons — 14px, 1.5px stroke, currentColor. No glyph fonts, no entities.
    --------------------------------------------------------------------------- */
-export function icon(name: "chevron" | "speakerOn" | "speakerOff" | "turn" | "back", px = 14): string {
+export function icon(name: "chevron" | "speakerOn" | "speakerOff" | "turn" | "back" | "plus", px = 14): string {
   // The stroke lives on the icon itself, so no use of it can forget it and
   // render a filled black glyph (a chevron once did, on every touch screen).
   const open = `<svg width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">`;
@@ -1026,6 +1099,7 @@ export function icon(name: "chevron" | "speakerOn" | "speakerOff" | "turn" | "ba
     speakerOn: `<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/>`,
     speakerOff: `<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9l5 6"/><path d="M21 9l-5 6"/>`,
     turn: `<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.8 3.8v4.4h-4.4"/>`,
+    plus: `<path d="M5 12h14"/><path class="pv" d="M12 5v14"/>`,
     back: `<path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>`,
   };
   return `${open}${d[name]}</svg>`;
@@ -1153,6 +1227,8 @@ export const MOTION = {
   approach: 900,  /* the trolley closing on the junction — was 4200 */
   travel: 450,    /* the trolley taking the track you set — was 1650 */
   veil: 900,      /* the veil parting: the one slow reveal in chapter two */
+  hush: 2200,     /* after the strike: the picture and one line, nothing else to do */
+  settle: 1400,   /* after a rule: the lives behind the glass finish changing before anyone speaks */
   hold: 260,      /* the chosen row holding before the words change */
   card: 760,      /* the title card holding the white between moments */
 } as const;

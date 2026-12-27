@@ -46,9 +46,11 @@ function createTransitions(stageEl){
     var later = window.requestAnimationFrame ? function(f){ window.requestAnimationFrame(f); } : function(f){ setTimeout(f, 16); };
     later(function(){
       var r = room.getBoundingClientRect(), top = r.top, bottom = r.bottom, pad = 12;
-      var pinned = function(p){ return p && !p.contains(el) && getComputedStyle(p).position === 'sticky'; };
-      [scene, text.querySelector('.bay')].forEach(function(p){ if (pinned(p)) top = Math.max(top, p.getBoundingClientRect().bottom); });
-      var cc = text.querySelector('.cc'); if (pinned(cc)) bottom = Math.min(bottom, cc.getBoundingClientRect().top);
+      // beside the words (a phone held sideways) the drawing covers nothing
+      var over = function(p){ var a = p.getBoundingClientRect(), b = el.getBoundingClientRect(); return a.left < b.right && b.left < a.right; };
+      var pinned = function(p){ return p && !p.contains(el) && getComputedStyle(p).position === 'sticky' && over(p); };
+      [scene, text.querySelector('.bay'), text.querySelector('.chamber')].forEach(function(p){ if (pinned(p)) top = Math.max(top, p.getBoundingClientRect().bottom); });
+      [text.querySelector('.cc'), text.querySelector('.cb.low')].forEach(function(p){ if (pinned(p)) bottom = Math.min(bottom, p.getBoundingClientRect().top); });
       var b = el.getBoundingClientRect();
       if (b.top < top + pad) room.scrollTop -= top + pad - b.top;
       else if (b.bottom > bottom - pad) room.scrollTop += b.bottom - (bottom - pad);
@@ -296,6 +298,39 @@ function createTransitions(stageEl){
     return true;
   }
 
+  /* ---- ask, and only then be told -------------------------------------
+     The name philosophers use waits folded under a question. The button opens
+     and closes its panel; onOpen runs once the panel has its place. */
+  function disclose(btn, onOpen){
+    var panel = btn && doc.getElementById(btn.getAttribute('aria-controls'));
+    if (!panel) return;
+    btn.onclick = function(){
+      var open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      panel.hidden = !open;
+      if (!open) return;
+      if (panel.animate && !reduce) panel.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
+      if (onOpen) safe(function(){ onOpen(panel); });
+    };
+  }
+
+  /* ---- follow what was called -----------------------------------------
+     On one column, something the reader asked for can arrive below the fold.
+     The room scrolls until it is clear of the way on, which is pinned to the
+     bottom edge, but never so far that its first line goes under the plate. */
+  var NARROW = window.matchMedia ? window.matchMedia('(max-width:899px)') : { matches: false };
+  function pinned(el){ return !!el && getComputedStyle(el).position === 'sticky'; }
+  function follow(el, room, plate){
+    if (!el || !room || !NARROW.matches) return;
+    var r = room.getBoundingClientRect(), b = el.getBoundingClientRect(), top = r.top, foot = room.querySelector('.cc');
+    var p = plate && plate.getBoundingClientRect();
+    if (p && pinned(plate) && p.left < b.right && p.right > b.left) top += p.height;
+    var over = b.bottom - (r.bottom - 16 - (foot && !foot.contains(el) && pinned(foot) ? foot.offsetHeight : 0));
+    over = Math.min(over, b.top - top - 16);
+    if (over > 0) room.scrollBy({ top: over, behavior: reduce ? 'auto' : 'smooth' });
+  }
+
   /* ---- arrive when seen -----------------------------------------------
      For a page long enough to scroll: each element lands as it comes into
      the room, not all at once somewhere below the fold. onShow runs as it
@@ -325,6 +360,7 @@ function createTransitions(stageEl){
     flashImpact: flashImpact,
     flip: flip,
     recompose: recompose,
+    disclose: disclose, follow: follow,
     stepIn: stepIn,
     idle: idle,
     revealOnView: revealOnView,
