@@ -10,10 +10,11 @@
  *      is "right" is computed by pluggable scorers (see scorers.ts), never stored.
  *   3. Derived double effect. Whether a victim is used as a MEANS or harmed as a
  *      SIDE EFFECT is computed structurally by validate() (see model.ts), never
- *      authored — so you cannot write a footbridge that lies about itself.
+ *      authored. It is only as honest as the description: a loop written without
+ *      its topology is valid, and reads as a plain switch.
  *
- * Geometry (Topology) is a separate, render-only projection. Scorers never read it;
- * renderers never read the moral fields. Clean seam.
+ * Geometry (Topology) is a separate projection, for drawing. One fact in it carries
+ * moral weight: loopsBackTo, which deriveCausation() reads and scorers see through it.
  */
 
 export type Id = string;
@@ -86,7 +87,7 @@ export interface Fate {
 
 /* ---------------------------------------------------------------- topology */
 
-/** Render-only geometry. Scorers never read this. */
+/** The track layout, for drawing. Only loopsBackTo reaches the scorers, via deriveCausation(). */
 export interface Node {
   id: Id;
   role: "source" | "junction" | "terminus";
@@ -124,7 +125,7 @@ export interface Dilemma {
   baselineVictimIds: Id[];
   /** every option open to the decider, including the omission choice */
   choices: Choice[];
-  /** present for spatial hazards; the renderer uses it, scorers ignore it */
+  /** present for spatial hazards; the renderer draws it, and deriveCausation() reads its loopsBackTo */
   topology?: Topology;
 }
 export type DeciderRole = "bystander" | "operator" | "driver" | "physician" | "ai_agent";

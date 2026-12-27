@@ -1,20 +1,45 @@
 # Switchyard
 
-**A typed, seedable grammar for moral dilemmas.** Think `faker.js`, but for the trolley problem.
+**A trolley is heading for five people. You can turn it toward one. What would have to change before your answer did?**
 
-Switchyard treats the trolley problem not as a webpage with a lever, but as a *composable grammar*. Every scenario it produces serializes to two things at once: a clean machine-readable **dilemma spec**, and a restrained **editorial diorama**. It's the upstream library other things import — ethics evals, teaching demos, games, quizzes — so nobody has to hand-author moral scenarios ever again.
+[![A trolley coming up to a junction: five workers on the main line, one on the side track, and a map of six junctions below.](scripts/_assets/og.png)](https://3243dwon.github.io/switchyard/)
 
-The trolley problem stopped being a thought experiment the day we started shipping autonomous agents. This is the infrastructure for that.
+### [Enter the yard →](https://3243dwon.github.io/switchyard/)
 
-Inspired by IGCSE RS.
+The first question can feel easy. Then the lever is gone, and it would have to be your hands. Then the lever is back, but only his body would stop the trolley. Later the one is someone you love. At the last junction, the one is you.
+
+It is five against one every time. If your answer moves, the numbers are not what moved it.
+
+Switchyard is a place to go looking for what did. Chapter one is six junctions and sixty-four routes: drive one, then throw any switch and see where the others lead. Five voices ride along, each with its own way of weighing a choice. None of them has the last word, and nothing is scored.
+
+[Chapter two](https://3243dwon.github.io/switchyard/veil.html) takes away the lever, and then your name. You write three rules for a society, and only afterwards find out which life in it is yours.
+
+Outside, the yard keeps drawing. Each day's date becomes [a dilemma nobody chose](gallery/), printed as a poster and brushed as a scroll.
+
+*Inspired by IGCSE RS.*
+
+---
+
+## Under the floor
+
+One question runs beneath all of it: when someone dies so that others live, was that person *used*?
+
+Switchyard has no place to write the answer down. It works it out from how the scene is built. Take the plain switch, bend the side track round until it rejoins the main line, and leave everything else alone. The lever is the same, and so are the five and the one. But now his body is what stops the trolley, and two of the five voices change their minds.
+
+It can only reason from what it is shown. Leave that bend out of the description and it sees an ordinary switch, and all five agree. So the structure makes a dilemma harder to disguise, not impossible. What gets left out of the telling matters here too.
+
+The rest of this page is for anyone who wants to lift the boards: a small TypeScript grammar that composes dilemmas from a seed, weighs them five ways, and draws them.
 
 ```ts
+import { writeFile } from "node:fs/promises";
 import { generate, asValid, scoreAll, renderDiorama } from "@switchyard/core";
 
-const d = asValid(generate(42));        // a reproducible dilemma from a seed
-console.log(scoreAll(d));                // five ethical frameworks, each a verdict
-await writeFile("d.svg", renderDiorama(d)); // ...and a diorama of the same scene
+const d = asValid(generate(42));            // the same seed is always the same dilemma
+console.log(scoreAll(d));                   // five ways of weighing it
+await writeFile("d.svg", renderDiorama(d)); // and a drawing of the scene
 ```
+
+It isn't published to npm; the import works from inside a clone of this repo.
 
 No build step. Node 22.18+ runs it straight from TypeScript:
 
@@ -26,9 +51,9 @@ npm run typecheck   # tsc over src, scripts, examples and tests
 
 ---
 
-## What makes it not-a-toy
+## How a dilemma is built
 
-Most trolley projects store the answer. Switchyard **derives** everything that matters, so the spec can't lie and the verdicts aren't hand-waved.
+Nothing in a dilemma says which choice is right, or whether anyone was used. Both are worked out from its parts.
 
 #### 1. Orthogonal grammar — dial each dimension independently
 Who-dies dimensions live on the `Party` noun; how-they-die dimensions live on the `Choice`. The generator varies count, identity, desert, consent, mechanism, and personal force **independently**.
@@ -44,7 +69,9 @@ This is the heart of the design. `switch` and `footbridge` have **identical 5-vs
 | `footbridge` | push a body onto the track | `means` | **forbids** |
 | `transplant` | harvest organs | `means` | **forbids** |
 
-The `loop` is the tell: it's a *lever, just like the switch* — but because the side track rejoins the main line, the victim's body is what stops the trolley, so the grammar derives `means` from topology alone. You cannot author a footbridge that pretends to be a switch.
+The `loop` is the tell: it's a *lever, just like the switch* — but because the side track rejoins the main line, the victim's body is what stops the trolley, so the grammar derives `means` from topology alone.
+
+That reaches as far as the description does. A push is always `means`, whatever you call it. A loop whose track layout is left out still passes `validate()`, and reads as a plain `switch`: `side_effect`, with all five frameworks agreeing. `validate()` catches contradictions, not omissions.
 
 #### 3. Validity is a constructor, not a hope
 `asValid(d)` returns a branded `ValidDilemma` or throws with every violation listed. Only valid specs can be scored or rendered — incoherent dilemmas ("divert a static surgeon", a means that rescues no one) can't reach a consumer.
@@ -75,7 +102,7 @@ interface Dilemma { hazard; parties; baselineVictimIds; choices; topology? }
 
 - `fates` is a **total** map — every choice accounts for every party, which is what makes triage (a partition, not a single victim) first-class and lets verdicts be derived.
 - `baselineVictimIds` is the fixed anchor for *doing vs. allowing*.
-- `topology` is render-only geometry. Scorers never read it; renderers never read the moral fields.
+- `topology` is the track layout. Renderers draw from it, and one fact in it carries moral weight: `loopsBackTo` is what turns a side effect into a means, so the scorers depend on it through the derived causation.
 - `domain` is a free "skin" — `rail`, `hospital`, `lifeboat`, `datacenter`. The footbridge and the transplant ward are the *same logical shape*, different skin.
 
 See [`spec/dilemma-spec.md`](spec/dilemma-spec.md) for the full format and [`DESIGN.md`](DESIGN.md) for why it's shaped this way.
@@ -120,7 +147,7 @@ renderDiorama(d, { style: "inkwash" });    // 水墨 hanging scroll: ink pools i
 
 ## Daily gallery
 
-[`gallery/`](gallery/) is the storefront. A GitHub Action ([`daily.yml`](.github/workflows/daily.yml)) seeds one dilemma from each date, renders every style, rebuilds a contact-sheet, and commits the frame; it runs the same gates as a pull request on that commit and moves `main` only when they pass, because `main` requires them of everyone, the bot included — so the repo grows its own art, one dilemma a day, with zero effort. Every frame is reproducible from its date:
+[`gallery/`](gallery/) is the wall outside. A GitHub Action ([`daily.yml`](.github/workflows/daily.yml)) seeds one dilemma from each date, renders every style, rebuilds a contact-sheet, and commits the frame; it runs the same gates as a pull request on that commit and moves `main` only when they pass, because `main` requires them of everyone, the bot included — so the repo grows its own art, one dilemma a day, with zero effort. Every frame is reproducible from its date:
 
 ```bash
 node scripts/gallery.ts                         # today
