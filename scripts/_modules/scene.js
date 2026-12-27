@@ -644,8 +644,12 @@ function buildScene(id, mood, counts, aspect){
     '#sy-scene .lev-c{fill:none;stroke:' + K.ink + ';stroke-width:1}' +
     '#sy-scene .pivot{fill:' + K.paper + ';stroke:' + K.ink + ';stroke-width:1}' +
     thrown('.lev') + '{transform:rotate(24deg)}' +
+    /* considered, not done: the lever gives a little, and you with it */
+    '[data-phase="choose"] #sy-scene[data-aim="act"] .lev{transform:rotate(-15deg)}' +
+    '#sy-scene .you-a{transform-box:fill-box;transform-origin:50% 100%;transition:transform 260ms cubic-bezier(.22,.61,.36,1),visibility 0s linear 120ms}' +
+    '[data-phase="choose"] #sy-scene[data-aim="act"] .you-a{transform:rotate(4deg)}' +
     '#sy-scene .you-b{visibility:hidden}' +
-    '#sy-scene .you-a,#sy-scene .you-b{transition:visibility 0s linear 120ms}' +
+    '#sy-scene .you-b{transition:visibility 0s linear 120ms}' +
     thrown('.you-a') + '{visibility:hidden}' + thrown('.you-b') + '{visibility:visible}' +
 
     /* people */
@@ -681,8 +685,10 @@ function buildScene(id, mood, counts, aspect){
     '#sy-scene .strike{fill:none;stroke:' + K.signalInk + ';stroke-width:6;stroke-linecap:round;' +
       'stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 400ms cubic-bezier(.22,.61,.36,1)}' +
 
+    /* considered: the same line, faint, under whoever the choice would reach */
+    '#sy-scene[data-aim="stay"] #sy-many .strike,#sy-scene[data-aim="act"] #sy-few .strike{stroke-dashoffset:0;opacity:.3}' +
     /* the strike: one line, drawn left to right, and that is the whole death */
-    '#sy-scene.dead-many #sy-many .strike,#sy-scene.dead-few #sy-few .strike{stroke-dashoffset:0}' +
+    '#sy-scene.dead-many #sy-many .strike,#sy-scene.dead-few #sy-few .strike{stroke-dashoffset:0;opacity:1}' +
     /* present, empty, and exactly where they were */
     '#sy-scene.dead-many #sy-many .fig .fo path,#sy-scene.dead-few #sy-few .fig .fo path,' +
     '#sy-scene.dead-few #sy-trolley .fig .fo path{fill:' + K.ink + ';stroke:' + K.ink + ';stroke-width:3.2}' +
@@ -727,7 +733,8 @@ function buildScene(id, mood, counts, aspect){
       var el = document.getElementById('scene');
       if (el){
         var r = el.getBoundingClientRect();
-        if (r.width > 60 && r.height > 30) return r.width / r.height;
+        var pt = parseFloat(getComputedStyle(el).paddingTop) || 0;   // headroom under the header is not drawing
+        if (r.width > 60 && r.height - pt > 30) return r.width / (r.height - pt);
       }
     } catch (e) {}
     return 1280 / 400;

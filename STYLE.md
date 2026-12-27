@@ -90,7 +90,7 @@ numeral.
 The trolley problem was published in 1967 as a diagram; the melodrama came later.
 A saturated dusk with a bloom on impact makes five deaths look like a film still,
 and the reader gets to *feel* something instead of *decide* something. The white
-room refuses that trade: near-white ground, one uninterrupted sheet, New York for
+room refuses that trade: near-white ground, one uninterrupted sheet, Newsreader for
 the fiction and SF Pro for the interface, and greyscale everywhere except a single
 signal colour that belongs to the hazard and to nothing else.
 
@@ -130,10 +130,31 @@ plays like a new level of the same game rather than another site.
   the panes part slightly and the signal bracket hop between the four lives
   behind the glass. The title fades and the drawing rises into place. There is
   no credit on a cover; the longer introduction waits below the fold.
-- **The cover has its own lettering.** Newsreader, cut to Latin and one weight
-  (`scripts/_assets/newsreader-latin.woff2`, 33 KB, OFL, inlined), so the name
-  looks the same on every machine. It is used for the name and the question
-  only; everything after Begin is still the system serif.
+- **One typeface for the fiction.** Newsreader, roman and italic, cut to Latin
+  and one weight (`scripts/_assets/newsreader-*.woff2`, about 105 KB for both,
+  OFL, inlined by `_design.ts`), so the words look the same on every machine.
+  The interface keeps the system sans.
+- **The drawing keeps the window.** While a moment is open (`STAGE` in
+  `_design.ts`, both chapters) the picture runs from edge to edge and up behind
+  the header, and the words stand under it in one band: the moment's name and
+  what changed on one line, then the reading and the choice. The band's height
+  is `--band`; the picture takes the rest.
+- **The drawing answers the hand.** In each of chapter one's drawings one thing
+  is yours to use (`HANDLE` in `play.ts`): the lever, the man at the rail, the
+  instruments, the car. Pointing at it is considering that choice, and says so;
+  pressing it is making it. A finger cannot point, so the first touch considers
+  and the second acts. Doing nothing has no handle, only words. Considering a
+  choice, from the picture or from its row, shows the line, a faint stroke under
+  whoever it would reach, and the lever giving a little. The row and the picture
+  always light together.
+- **A voice looks at something.** While a voice speaks, the part of the drawing
+  it is about stays and the rest goes quiet (`LOOK` in `play.ts`): the counter
+  sees two groups, the line what was done and to whom, the carer the one, the
+  bargain everyone, the mirror you.
+- **Going on is travelling.** The six drawings are laid end to end on the same
+  line and the camera goes along it (`travel()`), one window's width. There is
+  no title card between junctions; the last step to the ending still turns the
+  page. Pointing at a junction on the bottom rail says what you did there.
 - **The yard is the route map.** `yard({ n })` in `_design.ts` draws a chapter as
   a signal-box diagram: one main line, and at each junction a loop that leaves it
   and comes back. One geometry at two sizes: the strip on the bottom rail while you play,

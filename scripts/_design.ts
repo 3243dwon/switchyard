@@ -26,7 +26,7 @@ import { readFileSync } from "node:fs";
  * Immersion comes from scale, composition, pacing and sound — never from light.
  * No dusk, no bloom, no vignette, no shake.
  *
- * Type is Apple's own split — New York sets the words of the fiction, SF Pro sets
+ * Type is Apple's own split — Newsreader sets the words of the fiction, SF Pro sets
  * the words of the interface, and nothing crosses. Both come from the system, so
  * the pages stay single-file and make zero network requests.
  */
@@ -127,14 +127,21 @@ const vars = (c: typeof C) =>
 /* ---------------------------------------------------------------------------
    TOKENS
    --------------------------------------------------------------------------- */
-export const TOKENS = `:root{
+/* The fiction's typeface: Newsreader (Production Type), cut to Latin and one
+   weight, roman and italic, inlined so the words look the same on every
+   machine. SIL Open Font License 1.1, in scripts/_assets/newsreader-OFL.txt. */
+const woff2 = (f: string) => "data:font/woff2;base64," + readFileSync(new URL("./_assets/" + f, import.meta.url)).toString("base64");
+const FACES =
+  `@font-face{font-family:'Newsreader';font-weight:400;font-style:normal;font-display:block;src:url(${woff2("newsreader-latin.woff2")}) format('woff2')}\n` +
+  `@font-face{font-family:'Newsreader';font-weight:400;font-style:italic;font-display:block;src:url(${woff2("newsreader-latin-italic.woff2")}) format('woff2')}\n`;
+
+export const TOKENS = FACES + `:root{
   color-scheme:light;
   ${vars(C)}
 
-  /* — type. ui-serif resolves to New York on Apple platforms, -apple-system to
-       SF Pro. Off Apple platforms Georgia wins: wider, with old-style figures,
-       so the rag differs slightly. That is degradation, not a bug. — */
-  --serif:ui-serif,'New York','Iowan Old Style',Charter,Georgia,'Times New Roman',serif;
+  /* — type. The words of the fiction are Newsreader, carried in the page.
+       -apple-system resolves to SF Pro for the interface. — */
+  --serif:'Newsreader',ui-serif,'New York',Charter,Georgia,serif;
   --sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
   --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,monospace;
   --font-serif:var(--serif);   /* consumed by the SVG renderers in src/render/ */
@@ -145,7 +152,7 @@ export const TOKENS = `:root{
   --t-display:56px; --t-title:40px; --t-lead:28px; --t-body:21px;
   --t-sub:17px; --t-caption:13px; --t-micro:11px;
 
-  /* — tracking. Negative above 21px is mandatory: New York, like SF Display, is
+  /* — tracking. Negative above 21px is mandatory: Newsreader, like SF Display, is
        drawn to be tightened optically at size. Positive tracking above +0.01em
        appears nowhere in this system. — */
   --tr-display:-.03em; --tr-title:-.025em; --tr-lead:-.015em;
@@ -238,7 +245,7 @@ button{font:inherit;color:inherit}
      3.2:1 band until the viewport runs short, then 'meet' shrinks the drawing
      inside an unchanged plate. On a phone the band would be a 103px strip, so
      the plate goes 16:10 there and the drawing frames itself to it. — */
-#scene{position:relative;flex:none;width:100%;aspect-ratio:1280/400;max-height:var(--scene-max);
+#scene{position:relative;flex:none;width:100%;min-height:0;aspect-ratio:1280/400;max-height:var(--scene-max);
   transition:opacity 640ms var(--e-enter),transform 760ms var(--e-enter)}
 /* the drawing is never a target itself: its road and rails run on past the
    plate, unseen, and used to lie over the controls beneath it. The plate
@@ -355,13 +362,13 @@ export const CONTROLS = `
 .choice::before{content:"";position:absolute;inset:5px 0;z-index:-1;border-radius:var(--r-s);
   background:var(--paper-3);opacity:0;transform:scale(.99);
   transition:opacity var(--d-1) var(--e-out),transform var(--d-press) var(--e-press),background-color var(--d-1) var(--e-out)}
-.choice .lbl{display:block;transition:transform var(--d-press) var(--e-press)}
+.choice .lbl{display:block;transition:transform var(--d-2) var(--e-out)}
 
 /* the dot: the only place --signal appears in the interface. It means
    "this is the one that moves." */
 .choice .dot{width:8px;height:8px;border-radius:50%;background:none;
   box-shadow:inset 0 0 0 1px var(--ink-4);
-  transition:background-color var(--d-2) var(--e-out),transform var(--d-press) var(--e-press)}
+  transition:background-color var(--d-2) var(--e-out),width var(--d-2) var(--e-out),transform var(--d-press) var(--e-press)}
 
 /* the key that does it. Shown only where there is a keyboard to press it. */
 .choice .key{display:inline-flex;align-items:center;justify-content:center;
@@ -373,7 +380,6 @@ export const CONTROLS = `
 
 @media (hover:hover) and (pointer:fine){
   .choice:hover::before{opacity:1;transform:none}
-  .choice:hover .dot{background:var(--signal);box-shadow:none}
   .choice:hover .key{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink-3)}
 }
 @media (hover:none),(pointer:coarse){
@@ -381,19 +387,26 @@ export const CONTROLS = `
   .choice .chev{display:flex}
 }
 .choice:focus-visible::before{opacity:1;transform:none}
-.choice:focus-visible .dot{background:var(--signal);box-shadow:none}
+/* considered: the dot becomes a short length of line, and the words move along it */
+.choice:focus-visible .dot,.choice.lit .dot{width:26px;border-radius:4px;background:var(--signal);box-shadow:none}
+.choice:focus-visible .lbl,.choice.lit .lbl{transform:translateX(16px)}
+.choice.lit::before{opacity:1;transform:none}
+@media (hover:hover) and (pointer:fine){
+  .choice:hover .dot{width:26px;border-radius:4px;background:var(--signal);box-shadow:none}
+  .choice:hover .lbl{transform:translateX(16px)}
+}
 
 /* Pressed: the row gives under the finger. The rules do not move; the fill,
    the dot and the words do. */
 .choice:active::before{opacity:1;transform:none;background:var(--rule-soft)}
-.choice:active .dot{transform:scale(1.5)}
-.choice:active .lbl{transform:translateX(3px)}
+.choice:active .dot{width:34px}
+.choice:active .lbl{transform:translateX(24px)}
 
 /* Decided: the row you chose holds; the other one leaves the sheet. */
 .choices.decided .choice{cursor:default;pointer-events:none}
 .choice.chosen::before{opacity:1;transform:none}
-.choice.chosen .dot{background:var(--signal);box-shadow:none;transform:scale(1.5)}
-.choice.chosen .lbl{transform:translateX(3px)}
+.choice.chosen .dot{width:34px;border-radius:4px;background:var(--signal);box-shadow:none}
+.choice.chosen .lbl{transform:translateX(24px)}
 .choice.declined{opacity:0;transition-duration:var(--d-2)}
 
 /* one advance control, one verb */
@@ -403,9 +416,10 @@ export const CONTROLS = `
   color:var(--paper);background:var(--ink);border:0;border-radius:var(--r-pill);cursor:pointer;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;
   opacity:0;visibility:hidden;
-  transition:opacity var(--d-3) var(--e-enter),background-color var(--d-1) var(--e-out),transform var(--d-press) var(--e-press)}
+  transition:opacity var(--d-3) var(--e-enter),background-color var(--d-1) var(--e-out),box-shadow var(--d-2) var(--e-out),transform var(--d-press) var(--e-press)}
 .advance.show{opacity:1;visibility:visible}
-@media (hover:hover){.advance:hover{background:#000}}
+@media (hover:hover){.advance:hover{background:#000}
+  .advance:not(.quiet):hover{box-shadow:0 1px 1px rgba(0,0,0,.08),0 14px 26px -14px rgba(0,0,0,.55)}}
 .advance:active{transform:scale(.97)}
 .advance.quiet{background:none;color:var(--ink-2);padding:12px var(--s1);min-height:44px}
 @media (hover:hover){.advance.quiet:hover{background:none;color:var(--ink)}}
@@ -433,18 +447,87 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
 /* ---------------------------------------------------------------------------
    CHROME — the frame's two edges, the begin screen, the turn, the ending.
    --------------------------------------------------------------------------- */
-/* The cover's own lettering: Newsreader (Production Type), cut to Latin and one
-   weight, inlined so the name looks the same on every machine. SIL Open Font
-   License 1.1, in scripts/_assets/newsreader-OFL.txt. */
-const COVER_FONT = "data:font/woff2;base64," +
-  readFileSync(new URL("./_assets/newsreader-latin.woff2", import.meta.url)).toString("base64");
+/* what both chapters share while a moment is open */
+export const STAGE = `
+/* — the stage. While a moment is open, in either chapter, its drawing keeps the whole width of
+     the window, as it had on the cover, and runs up behind the header; the
+     words stand under it in one band. The six drawings are one place seen
+     from one camera, so going on is travelling along the line. — */
+#stage[data-phase="choose"] .frame,#stage[data-phase="voices"] .frame,#stage[data-phase="turn"] .frame,#stage[data-phase="pause"] .frame,#stage[data-phase="intro"] .frame{max-width:none}
+.ch{grid-area:h;display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s1) var(--s4);padding-bottom:var(--s3);margin-bottom:var(--s4);
+  border-bottom:var(--hair) solid var(--rule)}
+.ch .title{font:400 var(--t-lead)/1.15 var(--serif);letter-spacing:var(--tr-lead);margin:0}
+.ch .title+.change,.ch .change+.change{margin:0;padding:0;border:0}
+.ch .change{max-width:none}
+#progress .n{flex:none}
+/* on a phone the reading comes first: a lower plate, a tighter head */
+@media (max-width:700px){
+  #stage:not([data-cover]):not([data-phase="end"]) #room{gap:var(--s3);padding-top:0}
+  #stage:not([data-cover]):not([data-phase="end"]) #scene{aspect-ratio:2.25}
+  .ch{padding-bottom:0;margin-bottom:var(--s3);border-bottom:0;gap:2px var(--s3)}
+  .ch .change{line-height:1.35}
+  #stage[data-phase="choose"] .sit{font-size:var(--t-sub);margin-bottom:var(--s2)}
+  #stage[data-phase="choose"] .sit.lede{font-size:var(--t-lead);line-height:1.28}
+  #stage[data-phase="choose"] .choice{min-height:54px;padding-top:var(--s3);padding-bottom:var(--s3)}
+}
+@media (max-height:500px) and (min-width:560px){.ch .change{font-size:13px;line-height:1.35}.ch{padding-bottom:0;margin-bottom:var(--s2);border:0}#stage[data-phase="choose"] .sit{font-size:14px;line-height:1.4}#stage[data-phase="choose"] .sit.lede{font-size:17px}#stage[data-phase="choose"] .choice{min-height:42px;font-size:18px}}
+#text:has(.ch){grid-template-areas:"h h" "a b" "c b";grid-template-rows:auto auto 1fr}
+.sit.lede{text-wrap:pretty}
+@media (max-width:899px){#text:has(.ch){grid-template-areas:"h" "a" "b" "c";grid-template-rows:none}}
+@media (min-width:560px) and (min-height:501px),(max-width:559px){
+  #stage:not([data-cover]):not([data-phase="end"]) #room{margin:0 calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}
+  #stage:not([data-cover]):not([data-phase="end"]) #scene{width:auto;margin:0 calc(50% - 50vw)}
+  #stage:not([data-cover]):not([data-phase="end"]) #sy-world{mask:none}
+}
+#stage:not([data-cover]):not([data-phase="end"]) #scene>svg{-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 92%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 92%,transparent)}
+@media (min-width:701px) and (max-width:899px){#stage:not([data-cover]):not([data-phase="end"]) #scene{aspect-ratio:2.3;max-height:44svh}}
+@media (min-width:900px) and (min-height:501px){
+  #stage{--band:308px}
+  #stage:not([data-cover]):not([data-phase="end"]):not([data-phase="begin"]) #room{grid-row:1/3;padding-top:0;gap:var(--s4)}
+  #stage:not([data-cover]):not([data-phase="end"]):not([data-phase="begin"]) .rail.top{position:relative;z-index:3}
+  #stage:not([data-cover]):not([data-phase="end"]):not([data-phase="begin"]) #scene{aspect-ratio:auto;max-height:none;height:max(260px,calc(100svh - var(--rail-h) - var(--band)));padding-top:26px}
+  #stage[data-phase="choose"] #scene::before,#stage[data-phase="voices"] #scene::before{display:none}
+  #stage[data-phase="voices"] #text:has(.voices2){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:var(--s8)}
+  #stage[data-phase="choose"] #text,#stage[data-return] #text{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:var(--s9)}
+  #stage[data-phase="choose"] .sit{font-size:var(--t-sub);line-height:1.5;margin-bottom:var(--s2);max-width:38em}
+  #stage[data-phase="choose"] .sit.lede{font-size:26px;line-height:1.3;margin-bottom:var(--s3);max-width:26em}
+  #stage[data-phase="choose"] .choice{min-height:58px;padding-top:var(--s3);padding-bottom:var(--s3)}
+}
+@media (min-width:1700px) and (min-height:900px){#stage{--band:370px}#stage[data-phase="choose"] .sit.lede{font-size:32px}}
+
+/* the drawing answers the hand. .tag names what the thing under the pointer
+   does; .ring is drawn once, at the first junction, round the thing that can
+   be used. */
+#scene.can{cursor:pointer}
+.tag{position:absolute;z-index:3;left:0;top:0;padding:8px 12px;border-radius:var(--r-pill);background:var(--ink);color:var(--paper);
+  font:500 var(--t-caption)/1 var(--sans);white-space:nowrap;pointer-events:none;opacity:0;margin-top:4px;
+  transition:opacity var(--d-1) var(--e-out),margin var(--d-2) var(--e-out)}
+.tag.on{opacity:1;margin-top:0}
+.ring{position:absolute;z-index:3;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;
+  box-shadow:inset 0 0 0 1.5px var(--signal);opacity:0}
+/* a voice looks at one part of the picture, and the rest goes quiet */
+#sy-world *{transition-property:opacity,fill,stroke,transform,stroke-dashoffset,visibility}
+#sy-world .dim{opacity:.16}
+/* going on: the junction behind and the junction ahead, end to end */
+.ghost{position:absolute;pointer-events:none}
+.ghost>div{width:100%;height:100%}
+.ghost svg{display:block}
+#stage[data-pan] #scene .ghost svg{overflow:visible}
+#stage[data-pan] #scene svg{overflow:hidden}
+#stage[data-pan] #text{opacity:0;transition:opacity 180ms var(--e-out)}
+#stage[data-pan] #scene{background:none;z-index:1}
+/* the route on the rail says what it remembers */
+#snote{color:var(--ink-2);opacity:0;transition:opacity var(--d-2) var(--e-out);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#snote.on{opacity:1}
+@media (max-width:899px){#snote{display:none}}
+`;
+
 export const FRONT = `
 /* — the front door (chapter one's cover). The name and the question on the
      frame's left edge, the way in under them, and the first junction drawn from
      one side of the window to the other behind the words. Keyed on data-cover,
      which only chapter one sets. — */
-@font-face{font-family:'Newsreader Cover';font-weight:400;font-style:normal;font-display:block;src:url(${COVER_FONT}) format('woff2')}
-.f-name,.f-ask{font-family:'Newsreader Cover',var(--serif);color:var(--ink);font-optical-sizing:auto}
+.f-name,.f-ask{font-family:var(--serif);color:var(--ink);font-optical-sizing:auto}
 .f-name{font-size:var(--f-name);line-height:1;letter-spacing:-.035em;margin-left:-.035em}
 .f-ask{font-size:var(--f-ask);line-height:1.28;letter-spacing:-.012em;max-width:25em;margin-top:.55em;text-wrap:balance}
 #stage{--f-name:128px;--f-ask:30px;--f-under:-118px}
@@ -482,6 +565,7 @@ export const FRONT = `
 #stage .rail{transition:opacity var(--d-3) var(--e-out)}
 #stage[data-settle] #scene{background:none!important;transform-origin:0 0}
 #stage[data-settle] #scene::before,#stage[data-settle] #scene::after{display:none}
+
 @media (min-width:1700px) and (min-height:900px){#stage{--f-name:168px;--f-ask:38px;--f-under:-128px}}
 @media (max-height:700px) and (min-width:900px){#stage{--f-name:96px;--f-ask:25px;--f-under:-140px}.f-ask{max-width:none}}
 @media (min-width:701px) and (max-width:899px){#stage{--f-name:18vw;--f-ask:32px;--f-under:-40px}}
@@ -562,7 +646,11 @@ export const CHROME = `
 #hint{display:flex;align-items:center;gap:5px;white-space:nowrap;color:var(--ink-2)}
 .colophon{display:flex;align-items:center;gap:var(--s5);white-space:nowrap}
 .colophon a{color:var(--ink-2);transition:color var(--d-1) var(--e-out)}
-@media (hover:hover){.colophon a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}}
+/* a quiet link draws its own line under the pointer, left to right */
+.colophon a,.advance.quiet{background:linear-gradient(currentColor,currentColor) 0 calc(50% + .72em)/0 1px no-repeat}
+.colophon a{padding:var(--s2) 0;transition:color var(--d-1) var(--e-out),background-size var(--d-2) var(--e-out)}
+.advance.quiet{border-radius:0;transition:opacity var(--d-3) var(--e-enter),color var(--d-1) var(--e-out),background-size var(--d-2) var(--e-out)}
+@media (hover:hover){.colophon a:hover,.advance.quiet:hover{color:var(--ink);background:linear-gradient(currentColor,currentColor) 0 calc(50% + .72em)/100% 1px no-repeat}}
 #stage:not([data-phase="begin"]):not([data-phase="end"]) .rail .colophon{display:none}
 #stage[data-phase="begin"] #hint,#stage[data-phase="end"] #hint{display:none}
 @media (hover:none),(pointer:coarse){#hint{display:none}}

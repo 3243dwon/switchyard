@@ -150,9 +150,9 @@ Timings use the `MOTION` tokens in `_design.ts` as they stand now (`stagger 90`,
 | `one.play.learnLead` | after each choice, once the picture has been held: the line the reader taps to open `moments[id].term` and `moments[id].learn` |
 | `one.progressLabel` | `#progress` aria-label |
 | `one.order` | Must equal the id order of `_prose.json`. Assert it at build time so the two can't drift. |
-| `one.moments.<id>.title` | the moment's title, and the between-moments card's `t` (replaces `COPY.titles`) |
-| `one.moments.<id>.change` | **Every moment, including the first.** It is the first `.line` in `.ca`, *before* `#mtitle`: `<p class="line change">`. Reveal it as line 0 at `start` (`MOTION.base`); everything else shifts by one stagger (90ms). Style it as an italic serif note in ink-3 at `--t-sub`: clearly not the fiction, clearly not chrome. It is not on the card: the card holds only 760ms, which is too short to read 15 to 20 words, and moment 1 has no card. |
-| `one.moments.beloved.signpost` | beloved only: one more `.line.change` *before* its change line (line 0; change becomes line 1) |
+| `one.moments.<id>.title` | the moment's title, first on the head line; also in the note on the bottom rail |
+| `one.moments.<id>.change` | **Every moment, including the first.** On the head line of the words, in italic beside the moment's title: `.ch .change`. Keep it to one breath, since it shares that line. |
+| `one.moments.beloved.signpost` | beloved only: set before its change line, in the same line of italic |
 | `one.moments.<id>.past[0 or 1]` | ending record: "You {past}." in the plate's figcaption (`.rc`), indexed by which choice was taken (0 = do nothing). Replaces the present-tense `e.label`. |
 | `one.moments.<id>.term` | (a) after the choice, when `play.learnLead` is opened; (b) ending record, a caption under `.rc`. These are the names to look up. |
 | `one.moments.<id>.learn` | after the choice, under `term`. One verified fact: who posed it, when, and the twist or the study. At most 2 sentences and 45 words. True and interesting whichever way the reader chose; it never tells them which way was right. Sources are in §10. |

@@ -26,7 +26,7 @@
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { C, EASE, FRONT, MOTION, SITE, STORY, icon, shell, railTop, railBottom, endColophon, yard, yardPaths, learnBox, voiceRow } from "./_design.ts";
+import { C, EASE, FRONT, MOTION, SITE, STAGE, STORY, icon, shell, railTop, railBottom, endColophon, yard, yardPaths, learnBox, voiceRow } from "./_design.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "out");
@@ -118,8 +118,12 @@ const YM = {
   creepTo: 0.4,   /* how much of the run-up still ahead of it that takes */
   held: 2600,     /* Begin or the drawing under the pointer: it inches on from there */
   heldTo: 0.45,   /* as a share of what is then left */
+  travel: 1150,   /* on to the next junction: one window's width along the line */
   settle: 820,    /* Begin: the cover's drawing coming down into the moment's plate */
 } as const;
+
+/* the line's fall across the window: the camera's own angles (scene.js: 16° round, 30° up) */
+const TAN = Math.round(Math.tan((16 * Math.PI) / 180) * 0.5 * 1e4) / 1e4;
 
 const APP = `
 (function(){
@@ -421,9 +425,8 @@ const APP = `
     // the drawing finishes rising before anything on it moves
     if(!RET) later(T.reduced?0:(i===0?${YM.settle - 160}:${MOTION.slow}),function(){approach(f);});
 
-    var h='<div class="ca">';
-    if(d.signpost) h+='<p class="line change">'+d.signpost+'</p>';
-    h+='<p class="line change">'+(RET?R.change:d.change)+'</p><h2 class="title line" id="mtitle" tabindex="-1">'+d.title+'</h2>';
+    var h='<div class="ch line"><h2 class="title" id="mtitle" tabindex="-1">'+d.title+'</h2>'+
+      '<p class="change">'+(RET?R.change:(d.signpost?d.signpost+' ':'')+d.change)+'</p></div><div class="ca">';
     d.situationLines.forEach(function(l,k){h+='<p class="line sit'+(k?'':' lede')+'">'+l+'</p>';});
     h+='</div><div class="cb low"><p class="line stakes">'+d.stakes+'</p>'+
        '<div class="line choices" id="choices" role="group" aria-label="'+esc(UI.choices)+'"></div></div>';
@@ -443,8 +446,82 @@ const APP = `
       b.onclick=function(){choose(c,b);};
       cw.appendChild(b);
     });
+    hands(d);
     focusQuiet($('mtitle'));
     say((RET?R.change+' ':'')+d.title+'. '+d.situationLines.join(' ')+' '+d.stakes);
+  }
+
+  /* ---- the drawing answers the hand -------------------------------------
+     In each drawing one thing is yours to use: the lever, the man at the rail,
+     the instruments, the car. Pointing at it is considering that choice, and
+     pressing it is making it. Pointing at the people shows the line that would
+     reach them. Doing nothing has no handle; it is only said in words. A finger
+     cannot point first, so there the first touch considers, the second acts. */
+  var HANDLE={footbridge:'.until-act',ward:'#sy-trolley',passenger:'#sy-trolley'}, tagEl=null, lit=null;
+  function boxOf(q,pad){
+    var el=sceneEl.querySelector(q), r=el&&el.getBoundingClientRect();
+    return r&&r.width?{l:r.left-pad,r:r.right+pad,t:r.top-pad,b:r.bottom+pad}:null;
+  }
+  function within(b,e){ return b&&e.clientX>b.l&&e.clientX<b.r&&e.clientY>b.t&&e.clientY<b.b; }
+  function light(n){
+    var cs=textEl.querySelectorAll('.choice'), d=DATA[i];
+    if(n===lit) return; lit=n;
+    for(var k=0;k<cs.length;k++) cs[k].classList.toggle('lit',k===n);
+    A.choiceHover(n!=null,n!=null&&d.choices[n].lingers); aim(n==null?null:d.choices[n]);
+  }
+  function tag(b,s){
+    if(!tagEl||!sceneEl.contains(tagEl)){ tagEl=document.createElement('div'); tagEl.className='tag'; tagEl.setAttribute('aria-hidden','true'); sceneEl.appendChild(tagEl); }
+    if(!b){ tagEl.classList.remove('on'); return; }
+    var r=sceneEl.getBoundingClientRect(); tagEl.textContent=s;
+    var w=tagEl.offsetWidth, head=b.t-r.top-tagEl.offsetHeight-4<34, x=Math.max(8,Math.min(r.width-w-8,(b.l+b.r)/2-r.left-w/2)), y=Math.max(8,b.t-r.top-tagEl.offsetHeight-4);
+    if(head&&b.r-r.left+w+8<r.width){ x=b.r-r.left+2; y=(b.t+b.b)/2-r.top-tagEl.offsetHeight/2; }   // no room above it: beside
+    tagEl.style.left=x+'px'; tagEl.style.top=y+'px'; tagEl.classList.add('on');
+  }
+  function hands(d){
+    var q=HANDLE[d.id]||'.lev', act=d.choices.length-1; lit=null; tagEl=null;
+    function find(e){
+      var h=boxOf(q,18); if(within(h,e)) return {n:act,h:h};
+      var o=over(e); return o?{n:o.diesMany?0:act}:null;
+    }
+    function leave(){ sceneEl.classList.remove('can'); tag(null); light(null); }
+    sceneEl.onpointermove=function(e){
+      if(phase!=='choose'||e.pointerType==='touch') return;
+      var f=find(e); sceneEl.classList.toggle('can',!!(f&&f.h));
+      tag(f&&f.h,d.choices[act].label); light(f?f.n:null);
+    };
+    sceneEl.onpointerleave=function(e){ if(phase==='choose'&&e.pointerType!=='touch') leave(); };
+    sceneEl.onclick=function(e){
+      if(phase!=='choose') return;
+      var f=find(e), touch=e.pointerType==='touch'; if(!f){ leave(); return; }
+      if(f.h&&(!touch||(lit===act&&tagEl&&tagEl.classList.contains('on')))){ sceneEl.classList.remove('can'); tag(null); textEl.querySelectorAll('.choice')[act].click(); return; }
+      if(touch){ tag(f.h,d.choices[act].label); light(f.n); }
+    };
+    // once, where it is first possible: a ring drawn round the thing you can use
+    if(i===0&&!RET&&!T.reduced&&sceneEl.animate) later(2400,function(){
+      var b=boxOf(q,0), r=sceneEl.getBoundingClientRect(); if(!b||phase!=='choose') return;
+      var g=document.createElement('div'); g.className='ring'; g.style.left=(b.l+b.r)/2-r.left+'px'; g.style.top=(b.t+b.b)/2-r.top+'px';
+      sceneEl.appendChild(g);
+      g.animate([{opacity:0,transform:'scale(.5)'},{opacity:.9,transform:'scale(1)',offset:.35},{opacity:0,transform:'scale(1.5)'}],{duration:1500,easing:'${EASE.out}'})
+        .onfinish=function(){ if(g.parentNode) g.parentNode.removeChild(g); };
+    });
+  }
+  /* What each voice looks at. The rest of the drawing goes quiet while it
+     speaks: the counter sees two groups, the line sees what was done and to
+     whom, the carer sees the one, the bargain sees everyone, the mirror you. */
+  var LOOK={count:['#sy-many','#sy-few'],line:['.trail','.fig.you','HIT'],tend:['#sy-few'],agree:['.fig'],virtue:['.fig.you']};
+  function look(k,c){
+    var w=sceneEl.querySelector('#sy-world'), keep=[]; if(!w) return;
+    Array.prototype.forEach.call(w.querySelectorAll('.dim'),function(e){ e.classList.remove('dim'); });
+    if(!k) return;
+    LOOK[k].forEach(function(q){ if(q==='HIT') q=c.diesMany?'#sy-many':'#sy-few';
+      Array.prototype.forEach.call(w.querySelectorAll(q),function(e){ keep.push(e); });
+      // in the car, and in the ward's cart, the one and you are inside the hazard
+      if((q==='#sy-few'||q==='.fig.you')&&DATA[i].id==='passenger') keep.push(w.querySelector('#sy-trolley')); });
+    if(!keep.length) return;
+    (function walk(el){ Array.prototype.forEach.call(el.children,function(ch){
+      if(keep.indexOf(ch)>=0||ch.id==='sy-aim') return;
+      if(keep.some(function(x){ return x&&ch.contains(x); })) walk(ch); else ch.classList.add('dim');
+    }); })(w);
   }
 
   /* The five voices, on request (voiceRow in _design.ts, shared with chapter
@@ -453,7 +530,7 @@ const APP = `
     var k=b.getAttribute('data-k'), idx=+b.getAttribute('data-i'), heavy=c.lingers&&(k==='line'||k==='tend');
     A.voice(idx,{means:heavy});
     Array.prototype.forEach.call(textEl.querySelectorAll('.tok'),function(t){ t.setAttribute('aria-pressed',t===b?'true':'false'); });
-    b.classList.add('heard');
+    b.classList.add('heard'); look(k,c);
     var sp=$('speech');
     T.recompose(sp,'<p class="sn'+(heavy?' linger':'')+'">'+vname(k)+'</p><p class="sl">'+c.voices[k]+'</p>',{wash:false});
     later(${MOTION.base},function(){ follow(sp); });
@@ -461,7 +538,7 @@ const APP = `
 
   function choose(c,btn){
     if(phase!=='choose')return;
-    clearTimers(); setPhase('voices');
+    clearTimers(); setPhase('voices'); sceneEl.classList.remove('can'); tag(null); lit=null;
     var d=DATA[i], m=COPY.moments[d.id];
     // "lingers" is emotional weight, not doctrine: the rail records the
     // doctrine (you acted, and the act needed the body), derived, never stored.
@@ -583,18 +660,50 @@ const APP = `
     answers(c);
   }
 
+  /* On to the next junction. The drawing you are leaving and the one you are
+     coming to are laid end to end on the same line, and the camera goes along
+     it. Only the words are ever taken away. */
+  function onLine(s,x){       // the height of the line at a place across the window
+    var m=s.getScreenCTM(), p=ends(geo(s).ap), m0=${TAN};
+    return p.x0==null?null:m.f+m.d*p.y0+(x-(m.e+m.a*p.x0))*m0;
+  }
+  function travel(n){
+    var over=false, an=null, ghost=null;
+    function there(){
+      if(over) return; over=true; turning=null;
+      if(an){ try{an.cancel();}catch(e){} } if(ghost&&ghost.parentNode) ghost.parentNode.removeChild(ghost);
+      if(i!==n){ i=n; renderScene(DATA[n]); }
+      stage.removeAttribute('data-pan'); textEl.innerHTML=''; room.scrollTop=0; arrive();
+    }
+    turning={hurry:there};
+    if(T.reduced||!sceneEl.animate){ there(); return; }
+    look(null); stage.setAttribute('data-pan','');
+    later(170,function(){
+      if(over) return;
+      room.scrollTop=0;
+      var r=sceneEl.getBoundingClientRect(), W=r.width, old=sc(), y0=onLine(old,r.right), y1;
+      var pt=parseFloat(getComputedStyle(sceneEl).paddingTop)||0;
+      ghost=document.createElement('div'); ghost.className='ghost'; ghost.appendChild(document.createElement('div')).appendChild(old);
+      troAnim=trailAnim=null;      // what is behind stays as it was left
+      i=n; renderScene(DATA[n]); paintStrip();
+      y1=onLine(sc(),r.left);
+      var dy=Math.round(y0!=null&&y1!=null?y0-y1:W*${TAN});
+// it runs on a little past its own edge, fading, over the start of the next
+      var on=Math.round(W*.16), h=r.height-pt, fade='linear-gradient(90deg,#000 '+W+'px,transparent)';
+      ghost.style.cssText='width:'+(W+on)+'px;height:'+(h+400)+'px;padding-top:200px;left:'+(-W)+'px;top:'+(pt-dy-200)+'px;-webkit-mask-image:'+fade+';mask-image:'+fade;
+      old.style.width=W+'px'; old.style.height=h+'px';
+      sceneEl.appendChild(ghost);
+      an=sceneEl.animate([{transform:'translate('+W+'px,'+dy+'px)'},{transform:'none'}],{duration:${YM.travel},easing:'${EASE.roll}'});
+      an.onfinish=there;
+    });
+  }
+
   function advance(){
     if(phase!=='voices')return;
     clearTimers(); room.onclick=null; skip=null; setPhase('turn'); A.whoosh();
     var n=i+1;
     if(n<DATA.length){
-      var d=DATA[n];
-      turning=T.turn({
-        card:{n:fmt(P.junction,{n:n+1}),t:d.title},
-        hold:${MOTION.card},
-        swap:function(){ i=n; renderScene(d); textEl.innerHTML=''; paintStrip(); },
-        done:function(){ turning=null; arrive(); }
-      });
+      travel(n);
     } else {
       turning=T.turn({ swap:function(){ i=n; ending(); }, done:function(){ turning=null; revealEnding(); } });
     }
@@ -776,6 +885,17 @@ const APP = `
     } else if(phase==='end'&&k==='Escape'){ goBack(); }
   });
 
+  /* the strip remembers: point at a junction you have been to, and it says what you did there */
+  if(stripSvg){
+    var note=$('snote');
+    stripSvg.parentNode.addEventListener('pointermove',function(e){
+      var g=stripSvg.querySelectorAll('.yseg'), k, r, on=-1;
+      for(k=0;k<g.length;k++){ r=g[k].getBoundingClientRect(); if(e.clientX>=r.left&&e.clientX<r.right) on=k; }
+      if(on<0||!log[on]){ note.classList.remove('on'); return; }
+      note.textContent=DATA[on].title+': '+fmt(COPY.you,{label:COPY.moments[DATA[on].id].past[log[on].diesMany?0:1]}).toLowerCase(); note.classList.add('on');
+    });
+    stripSvg.parentNode.addEventListener('pointerleave',function(){ note.classList.remove('on'); });
+  }
   if(stripSvg) roll(stripSvg,YP.entry,'0%','0%',0);
   if(RET) returnTo(); else cover();
 })();
@@ -795,7 +915,7 @@ const BODY = `
       <div id="text"></div>
     </main>
     <div id="card" aria-hidden="true"><p class="card-n"></p><p class="card-t"></p></div>
-    ${railBottom(ONE.progressLabel, `<span class="ystrip">${yard()}</span>`, NEXT)}
+    ${railBottom(ONE.progressLabel, `<span class="ystrip">${yard()}</span><span id="snote" aria-hidden="true"></span>`, NEXT)}
   </div>
   <p class="vh" id="live" aria-live="polite" role="status"></p>
 </div>`;
@@ -822,7 +942,7 @@ const html = shell({
   title: ONE.pageTitle,
   description: ONE.pageDescription,
   path: SITE.chapters[0].path,
-  css: FRONT + PAGE_CSS,
+  css: STAGE + FRONT + PAGE_CSS,
   body: BODY,
   scripts: [
     `const C=${JSON.stringify(C)};`,

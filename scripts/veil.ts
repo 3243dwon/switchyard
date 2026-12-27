@@ -36,7 +36,7 @@
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { C, MOTION, SITE, STORY, icon, shell, railTop, railBottom, endColophon, yard, voiceRow, learnBox } from "./_design.ts";
+import { C, MOTION, SITE, STAGE, STORY, icon, shell, railTop, railBottom, endColophon, yard, voiceRow, learnBox } from "./_design.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "out");
@@ -312,9 +312,8 @@ const APP = `
     clearTimers(); ri=n;
     var r=DATA.rounds[n];
     setPhase('choose',r.choices.length);
-    var h='<div class="ca">'+(r.lede?'<p class="line change">'+r.lede+'</p>':'')+
-      '<h2 class="title line" id="mtitle" tabindex="-1">'+r.title+'</h2>'+
-      '<p class="line sit lede">'+r.question+'</p></div>'+
+    var h='<div class="ch line"><h2 class="title" id="mtitle" tabindex="-1">'+r.title+'</h2>'+(r.lede?'<p class="change">'+r.lede+'</p>':'')+'</div>'+
+      '<div class="ca"><p class="line sit lede">'+r.question+'</p></div>'+
       '<div class="cb low"><div class="line choices" id="choices" role="group" aria-label="'+UI.choices+'"></div></div>';
     textEl.innerHTML=h; reveal(); paintStrip(); paintChamber();
     var cw=$('choices');
@@ -591,8 +590,7 @@ const BODY = `
 
 /* The chamber, the glass, and the two states a life can be in. */
 const PAGE_CSS = `
-#sy-scene{overflow:hidden!important;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+#sy-scene{overflow:hidden!important}
 #sy-scene .sk .tp{fill:#A5A5AB}#sy-scene .sk .fy{fill:#7D7D83}#sy-scene .sk .fx{fill:#68686E}
 #sy-scene .sk path{stroke:${C.ink2};stroke-width:.75;stroke-linejoin:round}
 #sy-scene .tie-l{fill:none;stroke:#C9C9CE;stroke-width:1}
@@ -640,6 +638,18 @@ const PAGE_CSS = `
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.vpane{background:rgba(251,251,253,.93)}}
 @media (prefers-reduced-transparency:reduce){.vpane{background:rgba(251,251,253,.96);-webkit-backdrop-filter:none;backdrop-filter:none}}
 
+/* the glass runs the width of the window, like the line in chapter one, so its
+   edges are the top and the bottom only. A phone held sideways keeps the pane. */
+@media (min-width:560px) and (min-height:501px),(max-width:559px){
+  #veil{border-radius:0}
+  #veil::after{box-shadow:inset 0 -.5px 0 rgba(0,0,0,.1),inset 0 .5px 0 rgba(0,0,0,.06)}
+}
+@media (min-width:900px) and (min-height:501px){
+  #stage{--band:340px}
+  #stage:not([data-phase="end"]) #veil{--blur:19px}
+  #stage:not([data-phase="end"]):not([data-phase="begin"]) #scene{padding-top:0}
+}
+
 /* Reaching for Begin: the panes part by a finger's width and a bracket moves
    from life to life behind the glass. Which one is yours is still not shown. */
 #stage[data-reach] .vpane:first-child{transform:translateX(-3%)}
@@ -668,7 +678,7 @@ const html = shell({
   title: TWO.pageTitle,
   description: TWO.pageDescription,
   path: SITE.chapters[1].path,
-  css: PAGE_CSS,
+  css: STAGE + PAGE_CSS,
   body: BODY,
   scripts: [
     `const C=${JSON.stringify(C)};`,
