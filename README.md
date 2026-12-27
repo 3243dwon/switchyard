@@ -2,7 +2,7 @@
 
 **A trolley is heading for five people. You can turn it toward one. What would have to change before your answer did?**
 
-[![A trolley coming up to a junction: five workers on the main line, one on the side track, and a map of six junctions below.](scripts/_assets/og.png)](https://3243dwon.github.io/switchyard/)
+[![Switchyard. An orange trolley coming up to a junction: five workers on the main line, one on the side track, someone at the lever.](scripts/_assets/og.png)](https://3243dwon.github.io/switchyard/)
 
 ### [Enter the yard →](https://3243dwon.github.io/switchyard/)
 

@@ -87,7 +87,7 @@ export const SITE = {
   ],
   /** Social card, served from the site root. Set to "" to drop og:image. */
   image: "og.png",
-  imageAlt: "Inside the moment, chapter one: a trolley coming up to a junction, five workers on the main line and one on the spur, above a map of the six junctions.",
+  imageAlt: "Switchyard. Five people on one track, one on the other. An orange trolley is coming up to the junction, and someone stands at the lever.",
   ui: {
     begin: STORY.ui.begin as string,
     next: STORY.ui.continue as string,
@@ -433,6 +433,82 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
 /* ---------------------------------------------------------------------------
    CHROME — the frame's two edges, the begin screen, the turn, the ending.
    --------------------------------------------------------------------------- */
+/* The cover's own lettering: Newsreader (Production Type), cut to Latin and one
+   weight, inlined so the name looks the same on every machine. SIL Open Font
+   License 1.1, in scripts/_assets/newsreader-OFL.txt. */
+const COVER_FONT = "data:font/woff2;base64," +
+  readFileSync(new URL("./_assets/newsreader-latin.woff2", import.meta.url)).toString("base64");
+export const FRONT = `
+/* — the front door (chapter one's cover). The name and the question on the
+     frame's left edge, the way in under them, and the first junction drawn from
+     one side of the window to the other behind the words. Keyed on data-cover,
+     which only chapter one sets. — */
+@font-face{font-family:'Newsreader Cover';font-weight:400;font-style:normal;font-display:block;src:url(${COVER_FONT}) format('woff2')}
+.f-name,.f-ask{font-family:'Newsreader Cover',var(--serif);color:var(--ink);font-optical-sizing:auto}
+.f-name{font-size:var(--f-name);line-height:1;letter-spacing:-.035em;margin-left:-.035em}
+.f-ask{font-size:var(--f-ask);line-height:1.28;letter-spacing:-.012em;max-width:25em;margin-top:.55em;text-wrap:balance}
+#stage{--f-name:128px;--f-ask:30px;--f-under:-118px}
+#stage[data-cover] .wordmark,#stage[data-cover] .chapters{visibility:hidden}
+.to-next{display:none}
+#stage[data-cover] .to-next{display:inline}
+#stage[data-cover] .rail.bot,#stage[data-cover] .rail.top{position:relative;z-index:3}
+/* the room takes the whole window, so the drawing can run to its edges; the
+   words keep the frame's */
+#stage[data-cover] #room,#stage[data-settle] #room{margin:0 calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}
+#stage[data-cover] #room{grid-row:2/4;gap:0;padding-top:0;padding-bottom:calc(var(--rail-h) + var(--s2))}
+/* and stand nearer its edge than a page of reading would, as on a poster */
+#stage[data-cover] .frame{max-width:none}
+#stage[data-cover] #lede{text-align:left;padding-top:var(--s4);position:relative;z-index:2;pointer-events:none}
+#stage[data-cover] #scene{flex:1 1 0;min-height:180px;aspect-ratio:auto;max-height:none;width:auto;
+  margin:-40px calc(50% - 50vw) var(--f-under);
+  -webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+/* back part-way: any of the six drawings, some of them tall, and two buttons.
+   The drawing keeps to the space between the words and the way in. */
+#stage[data-cover="back"] #scene{margin-top:var(--s2);margin-bottom:-24px;
+  -webkit-mask-image:linear-gradient(transparent,#000 12%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 86%,transparent)}
+/* it runs off the window, so its own edges do not fade */
+#stage[data-cover] #sy-world{mask:none}
+#stage[data-cover] #text{position:relative;z-index:2;pointer-events:none}
+#stage[data-cover] #text a,#stage[data-cover] #text button{pointer-events:auto}
+#stage[data-cover] .front .b-go{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s5);margin:0;padding:0;background:none}
+#stage[data-cover] .front .b-go .advance:not(.quiet){width:auto;min-height:60px;padding:0 var(--s8);gap:var(--s3);font:600 var(--t-body)/1 var(--sans);letter-spacing:var(--tr-body);
+  box-shadow:0 1px 1px rgba(0,0,0,.08),0 12px 28px -12px rgba(0,0,0,.5)}
+#stage[data-cover] .front .b-go .quiet{width:auto}
+.front .b-go .advance svg{width:16px;height:16px}
+@media (hover:hover){.front .b-go .advance:hover svg{transform:translateX(4px)}}
+.front .b-meta{margin-top:var(--s4)}
+/* Begin: the words leave, then the drawing comes down into the plate */
+#stage[data-leave] #lede,#stage[data-leave] .rail{opacity:0;transition:opacity 200ms var(--e-out)}
+#stage .rail{transition:opacity var(--d-3) var(--e-out)}
+#stage[data-settle] #scene{background:none!important;transform-origin:0 0}
+#stage[data-settle] #scene::before,#stage[data-settle] #scene::after{display:none}
+@media (min-width:1700px) and (min-height:900px){#stage{--f-name:168px;--f-ask:38px;--f-under:-128px}}
+@media (max-height:700px) and (min-width:900px){#stage{--f-name:96px;--f-ask:25px;--f-under:-140px}.f-ask{max-width:none}}
+@media (min-width:701px) and (max-width:899px){#stage{--f-name:18vw;--f-ask:32px;--f-under:-40px}}
+/* a phone: the name is set to the width of the glass */
+@media (max-width:700px){
+  #stage{--f-name:calc((100vw - 2 * var(--side)) / 4.75);--f-ask:21px;--f-under:-8px}
+  #stage[data-cover] #scene{min-height:150px;margin-top:0;margin-bottom:var(--f-under)}
+  #stage[data-cover] .front .b-go{gap:var(--s2)}
+  #stage[data-cover] .front .b-go .advance:not(.quiet){width:100%;justify-content:center;min-height:56px;padding:0 var(--s4);white-space:nowrap}
+  .front .b-go .advance.quiet{margin:0 auto}
+  .front .b-meta{margin-top:var(--s3)}
+}
+@media (max-width:360px){#stage{--f-ask:18px}#stage[data-cover] #scene{min-height:130px}#stage[data-cover] .colophon{gap:var(--s3)}}
+/* a phone held sideways: the same poster, cut low */
+@media (max-height:500px) and (min-width:560px){
+  #stage{--f-name:60px;--f-ask:17px;--f-under:-84px}
+  .f-ask{max-width:none}
+  #stage[data-cover] #room{display:flex;grid-row:1/4;padding-top:0;padding-bottom:calc(var(--rail-h) - var(--s1))}
+  #stage[data-cover] #lede{padding-top:var(--s1)}
+  #stage[data-cover] #lede .f-ask{margin-top:var(--s1)}
+  #stage[data-cover] #scene{position:relative;height:auto;min-height:0;margin-top:-16px}
+  #stage[data-cover] .front .b-go .advance:not(.quiet){min-height:46px;padding:0 var(--s6)}
+  #stage[data-cover="back"] #scene{margin-top:var(--s1);margin-bottom:-6px}
+  .front .b-meta{display:none}
+}
+`;
+
 export const CHROME = `
 .rail{min-width:0;display:flex;align-items:center;gap:var(--s4);
   font:400 var(--t-caption)/1 var(--sans);color:var(--ink-2)}
@@ -641,7 +717,6 @@ export const CHROME = `
    "act") on each .yseg; the class on the svg says how a set leg is drawn:
      (none)  solid signal: the route driven so far
      .all    and every leg not taken, dashed: the routes that are still there
-     .dream  dashed only: a route being imagined (the cover)
    Signal, because the route is the hazard's own trail, abstracted.
    --------------------------------------------------------------------------- */
 export const YARD = { n: 6, W: 840, E: 112, S: 112, M: 132, T: 80, P: 10, R: 30, NY: 180, start: 56 } as const;
@@ -725,8 +800,6 @@ export const EXPLORE = `
   stroke-dasharray:2 12;opacity:0;transition:opacity var(--d-2) var(--e-out)}
 .yard .yseg[data-s="stay"] .yr.ys,.yard .yseg[data-s="act"] .yr.ya,.yard.go .ye,.yard.done .yx{stroke-dashoffset:0}
 .yard.all .yseg[data-s="stay"] .yg.ya,.yard.all .yseg[data-s="act"] .yg.ys{opacity:.75}
-.yard.dream .yr{display:none}
-.yard.dream .yseg[data-s="stay"] .yg.ys,.yard.dream .yseg[data-s="act"] .yg.ya{opacity:1}
 .yard .yp{fill:var(--paper-2);stroke:var(--ink-3);stroke-width:1.5;vector-effect:non-scaling-stroke;
   transition:fill var(--d-2) var(--e-out),stroke var(--d-2) var(--e-out)}
 .yard .yseg[data-s="act"] .yp{fill:var(--ink);stroke:var(--ink)}
@@ -758,7 +831,7 @@ export const EXPLORE = `
 .rise.show{opacity:1;visibility:visible;transform:none}
 #text.solo{display:block}
 
-/* — the cover: the first junction, drawn large, with the title over it and
+/* — chapter two's cover: the picture, drawn large, with the title over it and
      the way in under it. Everything is centred, with the frame's white on
      both sides; the drawing is the thing to press. — */
 #lede{flex:none;text-align:center}
@@ -771,10 +844,6 @@ export const EXPLORE = `
    over a band of empty paper above and below (both chapters) */
 @media (max-width:700px){#scene,.jcard .plate{aspect-ratio:2/1}}
 .cover{display:flex;flex-direction:column;align-items:center;text-align:center}
-.cover .b-yard{width:100%;max-width:26rem}
-.yard.map{--yw:8;--yts:1.8}
-.yard.map .yn{font-size:24px}
-.yard.map .yp{r:8}
 .nw{white-space:nowrap}
 .b-hook{font:400 var(--t-body)/1.45 var(--serif);letter-spacing:var(--tr-body);color:var(--ink);
   max-width:36rem;margin-top:var(--s4);text-wrap:balance}
@@ -797,10 +866,6 @@ export const EXPLORE = `
 }
 @media (max-width:700px){
   #lede .b-title{font-size:var(--t-title)}
-  .cover .b-yard{max-width:17.5rem}
-  .yard.map{--yw:12;--yts:2.6}
-  .yard.map .yn{font-size:36px}
-  .yard.map .yp{r:12}
   .b-hook{margin-top:var(--s3)}
 }
 
@@ -1040,8 +1105,6 @@ export const EXPLORE = `
   #room{margin:0 calc(-1 * var(--side));padding-left:var(--side);padding-right:var(--side)}
   #stage:not([data-phase="end"]) #scene{width:auto;margin:0 calc(-1 * var(--side))}
 }
-/* a short window on a desk: the map gives up its place so Begin is in view */
-@media (max-height:700px) and (min-width:900px){.cover .b-yard{display:none}}
 /* — a phone, held sideways: the drawing on the left for the whole height, the
      words beside it, and the choice (or the way on) pinned under them. — */
 @media (max-height:500px) and (min-width:560px){
@@ -1062,7 +1125,7 @@ export const EXPLORE = `
   .choice{min-height:48px;padding:var(--s2)}
   .stakes{margin-bottom:var(--s2)}
   .sit.lede,.sit{margin-bottom:var(--s2)}
-  .cover .b-yard,.cover .b-meta{display:none}
+  .cover .b-meta{display:none}
   .b-hook{margin-top:var(--s2)}
   .cover .b-go{position:sticky;bottom:0;z-index:2;align-self:stretch;margin-top:var(--s2);padding:var(--s3) 0 var(--s2);
     background:linear-gradient(rgba(251,251,253,0),var(--paper-2) var(--s3))}
@@ -1146,12 +1209,12 @@ export function railTop(current: 1 | 2): string {
 
 /** The bottom edge. `track` replaces the ticks with another record of the
  *  way through (chapter one draws its yard there). */
-export function railBottom(progressLabel: string, track = `<span class="ticks" id="ticks"></span>`): string {
+export function railBottom(progressLabel: string, track = `<span class="ticks" id="ticks"></span>`, first = ""): string {
   return `<footer class="rail bot">
     <div id="progress" role="group" aria-label="${esc(progressLabel)}">
       <span class="n" id="stepn"></span>${track}
     </div>
-    <div class="aside"><p id="hint" aria-hidden="true"></p><nav class="colophon" aria-label="Elsewhere">${colophon()}</nav></div>
+    <div class="aside"><p id="hint" aria-hidden="true"></p><nav class="colophon" aria-label="Elsewhere">${first}${colophon()}</nav></div>
   </footer>`;
 }
 

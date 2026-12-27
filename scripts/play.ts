@@ -26,7 +26,7 @@
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { C, EASE, MOTION, SITE, STORY, icon, shell, railTop, railBottom, endColophon, yard, yardPaths, learnBox, voiceRow } from "./_design.ts";
+import { C, EASE, FRONT, MOTION, SITE, STORY, icon, shell, railTop, railBottom, endColophon, yard, yardPaths, learnBox, voiceRow } from "./_design.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "out");
@@ -101,25 +101,24 @@ const COPY = {
 
 const UI = { ...SITE.ui };
 
-/* The cover is the first junction itself: the switch drawn large with the
-   trolley idling far back, the title over it, and under it the yard as a
-   route map, the hook and Begin. Pressing Begin (or the drawing) steps into
-   that picture: the title leaves, the drawing stays, the trolley moves. */
-const LEDE = `<p class="b-what line">${ONE.begin.kicker}</p><p class="b-title line" aria-hidden="true">${ONE.begin.title}</p>`;
+/* The front door: the name, the question, and the first junction drawn from
+   one edge of the window to the other. Pressing Begin (or the drawing) steps
+   into that picture: the words leave, the same drawing settles into its plate,
+   and the trolley comes on from where it stood. */
+const LEDE = `<p class="f-name line" aria-hidden="true">${SITE.name}</p><p class="f-ask line">${ONE.begin.question}</p>`;
 const BEGIN = `
-<div class="cover">
-  <div class="b-yard line">${yard({ cls: "map dream", nums: true, label: ONE.begin.yardLabel })}</div>
-  <p class="b-hook line">${ONE.begin.hook.replace(/(\w+-\w+)/g, `<span class="nw">$1</span>`)}</p>
+<div class="front">
   <div class="b-go line"><button class="advance show" type="button" id="beginBtn">${SITE.ui.begin} ${icon("chevron")}</button></div>
   <p class="b-meta line">${ONE.begin.meta}</p>
-  <div class="b-more line"><p class="b-sub">${ONE.begin.sub}</p><p class="b-note">${ONE.begin.note}</p></div>
 </div>`;
 
 /* the motion that belongs to the yard, not the interface */
 const YM = {
-  dream: 1700,    /* one imagined switch thrown on the route map, this often */
-  creep: 3200,    /* Begin or the drawing under the pointer: the trolley inching to its limit */
-  creepMax: 0.45, /* how much of the run-up still ahead of it the trolley may creep before Begin */
+  creep: 4200,    /* the trolley coming into view on the cover, once, and then at rest */
+  creepTo: 0.4,   /* how much of the run-up still ahead of it that takes */
+  held: 2600,     /* Begin or the drawing under the pointer: it inches on from there */
+  heldTo: 0.45,   /* as a share of what is then left */
+  settle: 820,    /* Begin: the cover's drawing coming down into the moment's plate */
 } as const;
 
 const APP = `
@@ -130,7 +129,7 @@ const APP = `
       stepEl=$('stepn'),liveEl=$('live'),hintEl=$('hint'),ledeEl=$('lede'),stripSvg=document.querySelector('#progress .yard');
   var A=createAudio({chapter:'moment'}), T=createTransitions(stage);
   var i=0, log=[], started=false, timers=[], troAnim=null, trailAnim=null, phase='', skip=null, turning=null;
-  var crept0=0, creep=null, dream=null;
+  var crept0=0, creep=null, wide=null, late=0;
   /* Progress (_modules/progress.js): the route so far, one digit per junction,
      the choice's index (0 stays, 1 acts). A link to an ending (#route=…, plus
      #try=… for switches thrown since) wins over a run saved in this tab. */
@@ -270,53 +269,92 @@ const APP = `
 
   /* ---- the cover ------------------------------------------------------- */
   function cover(){
-    setPhase('begin');
+    setPhase('begin'); stage.setAttribute('data-cover',RES?'back':'');
     ledeEl.hidden=false; ledeEl.innerHTML=LEDE;
-    renderScene(DATA[RES&&RES.length<DATA.length?RES.length:0]);
     textEl.className='solo'; textEl.innerHTML=BEGIN;
-    var map=textEl.querySelector('.yard'), b=$('beginBtn'), r=[];
+    var b=$('beginBtn');
     if(RES){
       b.innerHTML=(RES.length<DATA.length?fmt(${JSON.stringify(ONE.begin.resume)},{n:RES.length+1}):${JSON.stringify(SITE.ui.toEnding)})+' '+CHEV;
       var fr=document.createElement('button'); fr.type='button'; fr.id='freshBtn'; fr.className='advance quiet show';
       fr.textContent=${JSON.stringify(SITE.ui.fresh)}; b.parentNode.appendChild(fr);
-      fr.onclick=function(){ RES=TRY=null; PROG.clear(); writeHash({}); fr.parentNode.removeChild(fr);
-        b.innerHTML=${JSON.stringify(SITE.ui.begin)}+' '+CHEV; b.focus({preventScroll:true}); };
+      fr.onclick=function(){ RES=TRY=null; PROG.clear(); writeHash({}); stage.setAttribute('data-cover',''); fr.parentNode.removeChild(fr);
+        b.innerHTML=${JSON.stringify(SITE.ui.begin)}+' '+CHEV; drawCover(); b.focus({preventScroll:true}); };
     }
+    drawCover();
     T.revealLines(room,{selector:'.line',stagger:${MOTION.stagger},start:120});
-    for(var k=0;k<DATA.length;k++) r.push(Math.random()<.5);
-    setSegs(map,r,r.length);
-    roll(map,YP.entry,'0%','0%',0);
-    // the map idles: in an imagined route, one switch at a time is thrown.
-    // It rests after a few throws and wakes under the pointer or the keyboard.
-    dream=T.idle(function(){
-      if(phase!=='begin'){ if(dream){ dream.stop(); dream=null; } return; }
-      var k=Math.floor(Math.random()*r.length); r[k]=!r[k]; setSegs(map,r,r.length);
-    },${YM.dream});
-    dream.wake();
-    [b,sceneEl].forEach(function(el){ el.addEventListener('pointerenter',function(){ if(dream) dream.wake(); }); });
-    b.addEventListener('focus',function(){ if(dream) dream.wake(); });
     b.onclick=begin;
     sceneEl.onclick=function(){ if(phase==='begin') begin(); };
-    // The run-up starts out of frame, so the trolley idles at the furthest
-    // point back where it can be seen. Begin, or the drawing, held under the
-    // pointer: it inches up the line from there.
-    var s=sc(), g=geo(s), tro=s&&s.querySelector('#sy-trolley'), tr=s&&s.querySelector('#sy-trail');
-    var f0=tro&&g.ap&&!g.still&&OFFSET_OK?inView(tro,g):0, sc0=g.ts?g.ts[0]+(g.ts[1]-g.ts[0])*f0:1;
-    if(tro&&g.ap) park(tro,g.ap,f0,sc0);
-    if(tr) tr.style.strokeDashoffset=String(1-f0);
-    if(tro&&tro.animate&&OFFSET_OK&&!T.reduced&&g.ap&&!g.still){
-      var o={duration:${YM.creep},easing:'${EASE.creep}',fill:'forwards'}, f1=f0+(1-f0)*${YM.creepMax};
-      creep=[tro.animate([{offsetDistance:(f0*100)+'%',transform:'scale('+sc0+')'},
-                          {offsetDistance:(f1*100)+'%',transform:'scale('+(g.ts[0]+(g.ts[1]-g.ts[0])*f1)+')'}],o)];
-      if(tr) creep.push(tr.animate([{strokeDashoffset:1-f0},{strokeDashoffset:1-f1}],o));
-      creep.forEach(function(a){a.pause();});
-      // begin() clears creep while phase is still 'begin', and the leaving button fires pointerleave
-      var go=function(){ if(!creep||phase!=='begin')return; creep.forEach(function(a){ if(a.playState!=='finished') a.play(); }); },
-          hold=function(){ if(!creep||phase!=='begin')return; creep.forEach(function(a){ if(a.playState==='running') a.pause(); }); };
-      [b,sceneEl].forEach(function(el){ el.addEventListener('pointerenter',go); el.addEventListener('pointerleave',hold); });
-      b.addEventListener('focus',go); b.addEventListener('blur',hold);
-    }
+    [b,sceneEl].forEach(function(el){
+      el.addEventListener('pointerenter',function(){ hold(true); });
+      el.addEventListener('pointerleave',function(){ hold(false); });
+    });
+    b.addEventListener('focus',function(){ hold(true); }); b.addEventListener('blur',function(){ hold(false); });
+    // the people under the pointer: the line that would reach them, in dashes
+    sceneEl.addEventListener('pointermove',function(e){ if(phase==='begin'&&e.pointerType!=='touch') aim(over(e)); });
+    sceneEl.addEventListener('pointerleave',function(){ if(phase==='begin') aim(null); });
+    // the box changes with the window, and once when the lettering arrives
+    var again=0;
+    wide=function(){ clearTimeout(again); again=setTimeout(function(){
+      if(!wide) return;
+      var r=sceneEl.getBoundingClientRect(), v=sc()&&sc().viewBox.baseVal;
+      if(v&&r.height&&Math.abs(r.width/r.height/(v.width/v.height)-1)>.03) drawCover(crept());
+    },80); };
+    window.addEventListener('resize',wide);
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ if(wide) wide(); });
     paintStrip();
+  }
+  /* The drawing, at the junction the reader has reached, and the trolley at
+     the furthest point back where it can be seen. It comes on a little once by
+     itself and rests; held under the pointer it inches further. at: redrawn
+     for a new window, so it stands where it had got to. */
+  function drawCover(at){
+    creep=null;
+    renderScene(DATA[RES&&RES.length<DATA.length?RES.length:0]);
+    var s=sc(), g=geo(s), tro=s&&s.querySelector('#sy-trolley'), tr=s&&s.querySelector('#sy-trail');
+    if(!tro||!g.ap) return;
+    var move=!g.still&&OFFSET_OK, f=at||(move?inView(tro,g):0);
+    if(!at&&(T.reduced||!tro.animate)) f+=(1-f)*${YM.creepTo};
+    park(tro,g.ap,f,scaleAt(g,f)); if(tr) tr.style.strokeDashoffset=String(1-f);
+    if(!move||T.reduced||!tro.animate) return;
+    creep={on:false,held:false,done:false,rate:1,anims:[]};
+    var c=creep;
+    function run(from,to,ms,delay,then){
+      var o={duration:ms,delay:delay,easing:'${EASE.creep}',fill:'forwards'};
+      c.anims.forEach(function(a){ try{a.cancel();}catch(e){} });
+      park(tro,g.ap,from,scaleAt(g,from)); if(tr) tr.style.strokeDashoffset=String(1-from);
+      c.anims=[tro.animate([{offsetDistance:(from*100)+'%',transform:'scale('+scaleAt(g,from)+')'},
+                            {offsetDistance:(to*100)+'%',transform:'scale('+scaleAt(g,to)+')'}],o)];
+      if(tr) c.anims.push(tr.animate([{strokeDashoffset:1-from},{strokeDashoffset:1-to}],o));
+      if(then) c.anims[0].onfinish=then;
+    }
+    var f1=f+(1-f)*${YM.creepTo}, f2=f1+(1-f1)*${YM.heldTo};
+    c.further=function(){ if(c.on||!c.done) return; c.on=true; run(f1,f2,${YM.held},0); };
+    if(at){ f1=at; f2=at+(1-at)*${YM.heldTo}; c.done=true; }
+    else run(f,f1,${YM.creep},500,function(){ c.done=true; if(c.held) c.further(); });
+  }
+  function scaleAt(g,f){ return g.ts[0]+(g.ts[1]-g.ts[0])*f; }
+  /* held: it moves on. Let go: it slows to a stop, as a weight does. */
+  function hold(yes){
+    var c=creep; if(!c||phase!=='begin') return;
+    c.held=yes; if(yes) c.further();
+    if(!c.on) return;
+    var want=yes?1:0, was=c.rate, t0=performance.now();
+    c.turn=(c.turn||0)+1; var me=c.turn;
+    (function step(t){
+      if(c!==creep||me!==c.turn) return;
+      var k=Math.min(1,Math.max(0,(t-t0)/420)); c.rate=was+(want-was)*k;
+      c.anims.forEach(function(a){ if(a.playState!=='finished') a.playbackRate=Math.max(.0001,c.rate); });
+      if(k<1) requestAnimationFrame(step);
+    })(t0);
+  }
+  /* who is under the pointer, as the choice that would reach them */
+  function over(e){
+    var hit=null;
+    [['#sy-few',false],['#sy-many',true]].forEach(function(w){
+      var el=sceneEl.querySelector(w[0]), r=el&&el.getBoundingClientRect();
+      if(r&&r.width&&e.clientX>r.left-12&&e.clientX<r.right+12&&e.clientY>r.top-12&&e.clientY<r.bottom+12) hit={diesMany:w[1]};
+    });
+    return hit;
   }
   /* the fraction of the run-up at which the trolley's front is a fifth of the
      way into the drawing: as far back as it can idle and still be seen */
@@ -332,23 +370,43 @@ const APP = `
     var s=sc(), g=geo(s), tro=s&&s.querySelector('#sy-trolley'), tr=s&&s.querySelector('#sy-trail');
     if(!tro||!g.ap) return 0;
     var v=parseFloat(getComputedStyle(tro).offsetDistance), f=isFinite(v)?Math.max(0,Math.min(.95,v/100)):0;
-    if(creep){ creep.forEach(function(a){ try{a.cancel();}catch(e){} }); creep=null; }
+    if(creep){ creep.anims.forEach(function(a){ try{a.cancel();}catch(e){} }); creep=null; }
     park(tro,g.ap,f,g.ts[0]+(g.ts[1]-g.ts[0])*f);
     if(tr) tr.style.strokeDashoffset=String(1-f);
     return f;
   }
   function begin(){
     if(started)return; started=true;
-    A.init();
-    if(dream){ dream.stop(); dream=null; }
+    A.init(); aim(null);
+    window.removeEventListener('resize',wide); wide=null;
     crept0=crept();
     sceneEl.onclick=null;
-    T.stepIn(ledeEl);   // the title leaves; the same drawing rises to take its place
+    stage.setAttribute('data-leave','');   // the words go first; the drawing holds
+    var end=false;
     if(RES){            // back into a saved run, or a linked ending
       RES.forEach(function(x,k){ log.push(entry(DATA[k],DATA[k].choices[x])); }); i=RES.length; RES=null;
-      if(i>=DATA.length){ T.swap(function(){ ending(); if(TRY){ ROUTE=TRY.map(Boolean); TRY=null; paintYard(); recomposeParas(); } revealEnding(); },{out:${MOTION.base - 20}}); return; }
+      end=i>=DATA.length;
     }
-    T.swap(arrive,{out:${MOTION.base - 20}});
+    T.swap(function(){
+      var was=where();
+      stage.removeAttribute('data-cover'); stage.removeAttribute('data-leave');
+      ledeEl.hidden=true; ledeEl.innerHTML=''; room.scrollTop=0;
+      if(end){ ending(); if(TRY){ ROUTE=TRY.map(Boolean); TRY=null; paintYard(); recomposeParas(); } revealEnding(); return; }
+      var f=crept0; late=T.reduced?0:${YM.settle - 420}; arrive(); renderScene(DATA[i],f); settle(was);
+    },{out:${MOTION.base - 20}});
+  }
+  /* The cover's drawing and the moment's are the same place framed twice. The
+     new one starts where the old one stood, at its size, and comes down into
+     the plate, so nothing on the sheet is ever replaced. */
+  function where(){ var s=sc(), m=s&&s.getScreenCTM&&s.getScreenCTM(); return m?{k:m.a,x:m.e,y:m.f}:null; }
+  function settle(was){
+    var now=where(); if(!was||!now||T.reduced||!sceneEl.animate) return;
+    var r=sceneEl.getBoundingClientRect(), k=was.k/now.k;
+    var x=was.x-r.left-(now.x-r.left)*k, y=was.y-r.top-(now.y-r.top)*k;
+    stage.setAttribute('data-settle','');
+    var a=sceneEl.animate([{transform:'translate('+x+'px,'+y+'px) scale('+k+')'},{transform:'none'}],
+      {duration:${YM.settle},easing:'${EASE.roll}'});
+    a.onfinish=a.oncancel=function(){ stage.removeAttribute('data-settle'); };
   }
 
   /* ---- a moment -------------------------------------------------------- */
@@ -361,7 +419,7 @@ const APP = `
     A.setMood(d.mood);
     paintStrip();
     // the drawing finishes rising before anything on it moves
-    if(!RET) later(T.reduced?0:(i===0?${MOTION.base}:${MOTION.slow}),function(){approach(f);});
+    if(!RET) later(T.reduced?0:(i===0?${YM.settle - 160}:${MOTION.slow}),function(){approach(f);});
 
     var h='<div class="ca">';
     if(d.signpost) h+='<p class="line change">'+d.signpost+'</p>';
@@ -370,7 +428,7 @@ const APP = `
     h+='</div><div class="cb low"><p class="line stakes">'+d.stakes+'</p>'+
        '<div class="line choices" id="choices" role="group" aria-label="'+esc(UI.choices)+'"></div></div>';
     textEl.innerHTML=h;
-    T.revealLines(textEl,{selector:'.line',stagger:${MOTION.stagger},start:${MOTION.base}});
+    T.revealLines(textEl,{selector:'.line',stagger:${MOTION.stagger},start:${MOTION.base}+late}); late=0;   // the drawing lands before the words
 
     var cw=$('choices');
     d.choices.forEach(function(c,n){
@@ -723,18 +781,21 @@ const APP = `
 })();
 `;
 
+/* the other chapter's way in, on the cover's bottom edge: the tabs are off it */
+const NEXT = `<a class="to-next" href="${SITE.chapters[1].href}">Chapter ${SITE.chapters[1].word}</a>`;
+
 const BODY = `
 <div id="stage" data-phase="begin">
   <div class="frame">
     ${railTop(1)}
     <main id="room" tabindex="-1">
-      <h1 class="vh">${ONE.begin.title}</h1>
+      <h1 class="vh">${SITE.name}</h1>
       <div id="lede" hidden></div>
       <div id="scene"></div>
       <div id="text"></div>
     </main>
     <div id="card" aria-hidden="true"><p class="card-n"></p><p class="card-t"></p></div>
-    ${railBottom(ONE.progressLabel, `<span class="ystrip">${yard()}</span>`)}
+    ${railBottom(ONE.progressLabel, `<span class="ystrip">${yard()}</span>`, NEXT)}
   </div>
   <p class="vh" id="live" aria-live="polite" role="status"></p>
 </div>`;
@@ -761,7 +822,7 @@ const html = shell({
   title: ONE.pageTitle,
   description: ONE.pageDescription,
   path: SITE.chapters[0].path,
-  css: PAGE_CSS,
+  css: FRONT + PAGE_CSS,
   body: BODY,
   scripts: [
     `const C=${JSON.stringify(C)};`,

@@ -112,19 +112,33 @@ and a few generated ones in all four styles.
 Both chapters run the same four beats with the same parts, so the second one
 plays like a new level of the same game rather than another site.
 
-- **The cover is the drawing.** The kicker and title sit over the first picture,
-  and the picture itself is pressable: clicking it begins, like Begin does.
-  Reaching for Begin (pointer or focus) makes the picture stir. In chapter one
-  the trolley creeps up its run-up; in chapter two the panes part slightly and
-  the signal bracket hops between the four lives behind the glass. Pressing
-  Begin steps into that picture: the title fades and the drawing
-  rises into place. There is no credit on a cover; the longer introduction
-  waits below the fold.
+- **The front door is one picture.** Chapter one's cover (`FRONT` in
+  `_design.ts`, keyed on `data-cover`) is the way into the whole thing, so it
+  says the name, asks the question, and shows the first junction running from
+  one edge of the window to the other. There is one button. The words stand on
+  the window's own margin, not the frame's, as on a poster. The trolley comes
+  into view once and rests; it inches on while Begin or the drawing is held
+  under the pointer and slows when let go. A pointer over the five, or the one,
+  draws the line that would reach them. Coming back part-way, the picture is the
+  junction you had reached (`data-cover="back"`), kept clear of the words.
+- **Begin does not change pages.** The words leave, and the same drawing comes
+  down from the window into the moment's plate (`settle()` in `play.ts`), the
+  trolley still where it stood. The two framings are matched on the drawing's
+  own coordinates, so it holds for all six junctions and at any size.
+- **Chapter two's cover is the drawing too.** The kicker and title sit over the
+  picture, and the picture is pressable, like Begin. Reaching for Begin makes
+  the panes part slightly and the signal bracket hop between the four lives
+  behind the glass. The title fades and the drawing rises into place. There is
+  no credit on a cover; the longer introduction waits below the fold.
+- **The cover has its own lettering.** Newsreader, cut to Latin and one weight
+  (`scripts/_assets/newsreader-latin.woff2`, 33 KB, OFL, inlined), so the name
+  looks the same on every machine. It is used for the name and the question
+  only; everything after Begin is still the system serif.
 - **The yard is the route map.** `yard({ n })` in `_design.ts` draws a chapter as
   a signal-box diagram: one main line, and at each junction a loop that leaves it
-  and comes back. One geometry at three sizes: `map dream` on chapter one's
-  cover (an imagined route, dashed), the strip on the bottom rail while you play,
-  and `big all` on the ending. Chapter two uses the same yard with three
+  and comes back. One geometry at two sizes: the strip on the bottom rail while you play,
+  and `big all` on the ending. It is not on the cover: a map means nothing until
+  you have been somewhere. Chapter two uses the same yard with three
   junctions, one per rule. Set legs are drawn in signal, because the route is
   the hazard's own trail, abstracted.
 - **After a choice, first the picture, then the words.** The scene is held with
@@ -169,11 +183,10 @@ plays like a new level of the same game rather than another site.
   sets the two answers side by side. `&now=` keeps this time's answer through a
   reload. A route that arrives on a link is not saved in the tab, so it is never
   taken for the reader's own first answer.
-- **Nothing moves on its own for long.** The covers' idle motion rests after
-  about five seconds (`T.idle`) and wakes under the pointer or the keyboard.
+- **Nothing moves on its own for long.** The covers' own motion rests within
+  five seconds and wakes under the pointer or the keyboard.
 
 The share card (`node scripts/og.ts`, written to `scripts/_assets/og.png`) is
-chapter one's cover photographed: the kicker and title, the first junction with
-the trolley at the edge of the drawing, and the yard map with one route
-imagined. It is built from the cover's own classes, so rerun it whenever the
-cover changes.
+the front door photographed: the name, the question, and the first junction
+running off both edges with the trolley coming in. It is built from the cover's
+own classes, so rerun it whenever the cover changes.

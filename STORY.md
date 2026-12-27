@@ -84,7 +84,7 @@ The contractualist asks a version of one question after every choice ("Blind to 
 
 Same treatment as chapter one: something to play, a name for every choice if you ask for it, voices tapped rather than read.
 
-1. **Cover.** `two.begin.hook` is the one-breath invitation: "Three rules, four lives, one of them yours. Write the rules blind, then switch any rule and watch whose life changes." It is the most important line on the page, and it rhymes with chapter one's hook on purpose. Then `sub`, `note` and `meta`.
+1. **Cover.** `two.begin.hook` is the one-breath invitation: "Three rules, four lives, one of them yours. Write the rules blind, then switch any rule and watch whose life changes." It is the most important line on the page. Then `sub`, `note` and `meta`.
 2. **Each of the three rounds** ("Rule {n} of 3", `two.play.round`): the `lede` says which rule this is, and the reader chooses one of three. The order is harvest (what everyone makes together), then floor (what happens to anyone who falls), then stranger (who counts as one of us).
    - **The outcome** of the choice.
    - **The learn card**, folded under one line until the reader opens it: `two.play.learnLead` ("Your rule has a name"), then `_veil.json leans[choice.lean]`, which gives `name`, `who` (blank when no single name is honest) and `line` (one verified fact, sources in §10). Each lean is reached from more than one round (equal: harvest and stranger; worstoff: all three; desert: all three; sum: floor only), so every `line` has to read well after each choice that leads to it.
@@ -142,13 +142,9 @@ Timings use the `MOTION` tokens in `_design.ts` as they stand now (`stagger 90`,
 | key | screen · trigger · timing |
 |---|---|
 | `one.pageTitle`, `one.pageDescription` | `<title>`, meta description |
-| `one.begin.kicker` | begin screen, first line, caption ("Chapter one of two"). Sits beside or replaces `SITE.what`; keep both if there is room. |
-| `one.begin.title` | begin screen title |
-| `one.begin.sub` | begin screen, body paragraph 1 (replaces `COPY.begin.sub`) |
-| `one.begin.note` | begin screen, body paragraph 2, directly under `sub` |
-| `one.begin.meta` | under the Begin button |
-| `one.begin.hook` | **The most important line on the site.** Begin screen, the first thing a stranger reads. In one breath it must say: this is something to play, and there are routes to discover. |
-| `one.begin.yardLabel` | aria-label (or caption) of the yard map: six junctions, 64 routes |
+| `one.begin.question` | **The most important line on the site.** The front door, under the name: the first thing a stranger reads. It states the case in one sentence and asks the question the whole piece is about in the next. It must stay true for someone who has answered nothing yet. |
+| `one.begin.meta` | under the Begin button: how much there is, how long it takes, that nothing is scored |
+| `one.begin.yardLabel` | aria-label of the yard on the ending: six junctions, 64 routes |
 | `one.play.junction` | during play, "Junction {n} of 6" (`{n}` = 1–6) |
 | `one.play.voicesPrompt` | during play, above the five voice chips, every junction. The voices are tap to hear: any order, any number, or none. |
 | `one.play.learnLead` | after each choice, once the picture has been held: the line the reader taps to open `moments[id].term` and `moments[id].learn` |
@@ -182,7 +178,7 @@ The order of the ch1 ending screen: title → the yard (six junctions) → tally
 | key | screen · trigger · timing |
 |---|---|
 | `two.pageTitle`, `two.pageDescription` | `<title>`, meta description |
-| `two.begin.kicker / title / sub / note / meta` | begin screen, same layout as chapter one. `sub` reads correctly whether or not chapter one was played. |
+| `two.begin.kicker / title / sub / note / meta` | chapter two's cover. `sub` reads correctly whether or not chapter one was played. |
 | `two.begin.hook` | cover, the first thing read: the one-breath invitation (§3, chapter two) |
 | `two.play.round` | "Rule {n} of 3", `{n}` a digit |
 | `two.play.learnLead` | the line that opens the learn card: `leans[lean].name` / `who` / `line` |
