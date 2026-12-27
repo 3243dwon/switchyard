@@ -164,6 +164,11 @@ plays like a new level of the same game rather than another site.
   any, the ones on screen (`#route=101100&try=…`, `#rules=021&life=…`), so a
   copied link opens that ending, after its cover. A link that does not read
   cleanly is ignored whole (`test/progress.test.ts`).
+- **The last thing is a choice.** Chapter two's way out leads back to chapter
+  one's page (`#return=1`), which plays the first junction once more and then
+  sets the two answers side by side. `&now=` keeps this time's answer through a
+  reload. A route that arrives on a link is not saved in the tab, so it is never
+  taken for the reader's own first answer.
 - **Nothing moves on its own for long.** The covers' idle motion rests after
   about five seconds (`T.idle`) and wakes under the pointer or the keyboard.
 

@@ -103,7 +103,18 @@ The close for the whole piece, after the council:
 > In chapter one you were inside the moment, with your own hands and one life at a time. Here you had as long as you liked, no idea who you were, and everyone at once.
 > Almost no one ever stands at a lever. Rules get written every day, by school councils, companies and parliaments, and nobody writing them can see every life they will reach.
 
-It describes, and the reader draws the conclusion. **This is where the piece ends.** The ch2 ending offers "Back to the beginning" and "Write the rules again".
+It describes, and the reader draws the conclusion. For a reader who has answered the first junction, the ch2 ending then offers "Back to the first junction" (below). One who came straight to chapter two has no first answer to return to, so they get "Back to the beginning", and the piece ends there. Both can "Write the rules again".
+
+### The return: the first junction, unchanged
+
+**This is where the piece ends.** Chapter one changes one thing at every junction and asks whether your answer changes. The return changes nothing and asks again, so if the answer moved, the scene is not what moved it.
+
+1. The first junction's drawing comes back alone. The trolley closes in silence (`MOTION.hush`), then the words arrive: `two.return.change` ("The first junction again, exactly. Nothing has changed.") over the switch's own text, word for word from `_prose.json`.
+2. The reader chooses. The picture and its one line hold, as at every junction.
+3. The first answer appears beside this one (`two.return.now`, `two.return.first`), set alike. No voices, no name, no paragraph: nothing says what a changed or an unchanged answer means.
+4. A beat later, a quiet way back to the beginning.
+
+It is not a seventh junction. It is outside the 64 routes, is never logged or saved over the first answer, and the route strip leaves the rail while it plays, because the strip would show the first answer before the second is given.
 
 ---
 
@@ -199,11 +210,15 @@ The order of the ch1 ending screen: title → the yard (six junctions) → tally
 | `_veil.json ending.close` | after that paragraph |
 | `two.ending.councilLead` + `voices.close.two` | council |
 | `two.ending.final[0], [1]` | after the council: the close of the whole piece, two `.endline` paragraphs, the second as `.endline.last` |
-| `two.ending.home` | nav, primary → `./` |
+| `two.ending.toReturn` | nav, primary → `./#return=1`, when this tab holds an answer to the first junction |
+| `two.ending.home` | nav, primary → `./`, when it does not; and the return's last, quiet link |
+| `two.return.place` | the return: the bottom rail, in place of "Junction {n} of 6" |
+| `two.return.change` | the return: the line above the switch, in place of its own `change` |
+| `two.return.now`, `first` | the return, after the held picture: the captions over this answer ("You {label}.") and the first ("You {past}.") |
 | `two.ending.again` | nav, quiet → reload |
 | `attribution`, `sources` | colophon |
 
-The order of the ch2 ending screen: title → rulesLead + three rules (the governing one captioned with `governs`) → paragraph → close → councilLead → council → final ×2 → [Back to the beginning] [Write the rules again] → colophon.
+The order of the ch2 ending screen: title → rulesLead + three rules (the governing one captioned with `governs`) → paragraph → close → councilLead → council → final ×2 → [Back to the first junction, or Back to the beginning] [Write the rules again] → colophon.
 
 **Removed 2026-12-05 (nothing in `scripts/*.ts` or `scripts/_modules/*.js` read them):** `voices.firstLead`, `one.ending.recordLead`, `one.ending.turn`. `ui.card` is `SITE.ui.card` in `_design.ts`, not a copy key; it is outside these files.
 

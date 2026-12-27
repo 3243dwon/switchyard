@@ -95,6 +95,8 @@ const COPY = {
   yardLabel: ONE.begin.yardLabel,
   ending: ONE.ending,
   moments: ONE.moments,
+  ret: STORY.two.return,
+  home: STORY.two.ending.home,
 };
 
 const UI = { ...SITE.ui };
@@ -135,6 +137,11 @@ const APP = `
   var PROG=createProgress('switchyard.one'), LIM=DATA.map(function(d){return d.choices.length;}),
       HASH=readHash(), RES=readDigits(HASH.route,LIM,LIM.length), TRY=RES&&readDigits(HASH['try'],LIM,LIM.length);
   if(!RES) RES=readDigits(PROG.load(),LIM,1);
+  /* The return: chapter two's last step comes back to the first junction with
+     #return=1. FIRST is what the reader answered there the first time; without
+     it there is nothing to come back to, and the page opens on its cover.
+     &now= is this time's answer, so a reload keeps it instead of asking again. */
+  var FIRST=HASH['return']?firstAnswer(PROG.load(),LIM):null, RET=FIRST!=null, R=COPY.ret;
   function code(r){ return r.map(function(x){return x?'1':'0';}).join(''); }
   function entry(d,c){ return {id:d.id,kind:d.kind,diesMany:c.diesMany,lingers:c.lingers,label:c.label,
                                means:d.kind==='means'&&!c.diesMany}; }
@@ -184,7 +191,7 @@ const APP = `
       if(log.length) stripSvg.classList.add('go');
       stripSvg.classList.toggle('done',log.length>=DATA.length);
     }
-    stepEl.textContent=fmt(P.junction,{n:Math.min(i+1,DATA.length)});
+    stepEl.textContent=RET?R.place:fmt(P.junction,{n:Math.min(i+1,DATA.length)});
   }
 
   /* ---- the drawing's geometry, read from the scene contract ------------ */
@@ -354,11 +361,11 @@ const APP = `
     A.setMood(d.mood);
     paintStrip();
     // the drawing finishes rising before anything on it moves
-    later(T.reduced?0:(i===0?${MOTION.base}:${MOTION.slow}),function(){approach(f);});
+    if(!RET) later(T.reduced?0:(i===0?${MOTION.base}:${MOTION.slow}),function(){approach(f);});
 
     var h='<div class="ca">';
     if(d.signpost) h+='<p class="line change">'+d.signpost+'</p>';
-    h+='<p class="line change">'+d.change+'</p><h2 class="title line" id="mtitle" tabindex="-1">'+d.title+'</h2>';
+    h+='<p class="line change">'+(RET?R.change:d.change)+'</p><h2 class="title line" id="mtitle" tabindex="-1">'+d.title+'</h2>';
     d.situationLines.forEach(function(l,k){h+='<p class="line sit'+(k?'':' lede')+'">'+l+'</p>';});
     h+='</div><div class="cb low"><p class="line stakes">'+d.stakes+'</p>'+
        '<div class="line choices" id="choices" role="group" aria-label="'+esc(UI.choices)+'"></div></div>';
@@ -379,7 +386,7 @@ const APP = `
       cw.appendChild(b);
     });
     focusQuiet($('mtitle'));
-    say(d.title+'. '+d.situationLines.join(' ')+' '+d.stakes);
+    say((RET?R.change+' ':'')+d.title+'. '+d.situationLines.join(' ')+' '+d.stakes);
   }
 
   /* The five voices, on request (voiceRow in _design.ts, shared with chapter
@@ -400,8 +407,8 @@ const APP = `
     var d=DATA[i], m=COPY.moments[d.id];
     // "lingers" is emotional weight, not doctrine: the rail records the
     // doctrine (you acted, and the act needed the body), derived, never stored.
-    log.push(entry(d,c));
-    PROG.save(code(log.map(function(e){return !e.diesMany;})));
+    if(RET){ A.init(); hintEl.innerHTML=''; writeHash({'return':1,now:c.diesMany?0:1}); }
+    else { log.push(entry(d,c)); PROG.save(code(log.map(function(e){return !e.diesMany;}))); }
     A.choiceHover(false,c.lingers);
 
     // the hand: the row you chose holds, the other leaves the sheet
@@ -411,7 +418,7 @@ const APP = `
 
     // the junction is thrown on the rail as the trolley takes the line on the plate
     paintStrip();
-    roll(stripSvg,leg(i,!c.diesMany),'0%','100%',${MOTION.travel + 150},COMMIT);
+    if(!RET) roll(stripSvg,leg(i,!c.diesMany),'0%','100%',${MOTION.travel + 150},COMMIT);
 
     var s=sc(), tro=s&&s.querySelector('#sy-trolley'), tr=s&&s.querySelector('#sy-trail');
     var g=geo(s), outp=c.diesMany?g.stay:g.act, still=g.still||!outp;
@@ -443,20 +450,21 @@ const APP = `
        the question under them, and the way on. */
     function speak(){
       if(spoken)return; spoken=true;
+      if(RET){ answers(c); return; }
       T.revealLines(textEl,{selector:'.rise',stagger:${MOTION.stagger},start:0});
       var w=$('next'); if(w){ w.classList.add('show'); w.onclick=advance; }
     }
     later(travel,function(){arrived=true;land();});
     later(T.reduced?0:${MOTION.hold},function(){
       T.swap(function(){
-        textEl.innerHTML=
+        textEl.innerHTML=RET?after(c):
           '<div class="ca"><p class="did line" id="did" tabindex="-1">'+fmt(COPY.you,{label:c.label})+'</p>'+
           '<p class="consequence" id="cons">'+c.consequence+'</p>'+
           LEARN.replace('{body}',function(){ return '<p class="fterm">'+m.term+'</p><p class="flearn">'+m.learn+'</p>'; })+'</div>'+
           '<div class="cb">'+${JSON.stringify(voiceRow(ONE.play.voicesPrompt))}+'</div>'+
           '<div class="cc"><button class="advance" type="button" id="next">'+UI.next+' '+CHEV+'</button></div>';
         Array.prototype.forEach.call(textEl.querySelectorAll('.tok'),function(b){ b.onclick=function(){hear(b,c);}; });
-        T.recompose($('speech'),''); T.disclose($('ask'),follow);
+        if(!RET){ T.recompose($('speech'),''); T.disclose($('ask'),follow); }
         T.revealLines(textEl,{selector:'.line',stagger:0,start:0});
         focusQuiet($('did'));
         rendered=true; land();
@@ -473,6 +481,48 @@ const APP = `
       Array.prototype.forEach.call(textEl.querySelectorAll('.rise'),function(p){p.classList.add('show');});
     };
     room.onclick=function(e){ if(e.target.closest&&e.target.closest('button,a'))return; if(skip)skip(); };
+  }
+
+  /* ---- the return --------------------------------------------------------
+     The first junction once more, after chapter two, with nothing different
+     about it. It is outside the sixty-four routes: nothing here is logged,
+     saved over the first answer, or drawn on the yard. The drawing comes back
+     by itself, the trolley closes on the junction in silence, and only then
+     do the words. After the choice there are no voices and no name for it:
+     the picture holds, the first answer arrives beside this one, and the
+     piece is over. */
+  function returnTo(){
+    started=true; stage.setAttribute('data-return','');
+    setPhase('pause'); textEl.className=''; textEl.innerHTML='';
+    renderScene(DATA[0]); A.setMood(DATA[0].mood); paintStrip();
+    // a new page has had no gesture yet, so the piece starts on the first one
+    ['pointerdown','keydown'].forEach(function(n){ document.addEventListener(n,function(){ A.init(); },{once:true}); });
+    var now=readDigits(HASH.now,LIM.slice(0,1),1);
+    if(now){ settled(DATA[0].choices[now[0]]); return; }
+    later(T.reduced?0:${MOTION.slow},function(){ approach(0); });
+    later(T.reduced?0:${MOTION.hush},arrive);
+  }
+  function after(c){
+    return '<div class="ca"><p class="when rise">'+R.now+'</p><p class="did line" id="did" tabindex="-1">'+fmt(COPY.you,{label:c.label})+'</p>'+
+      '<p class="consequence" id="cons">'+c.consequence+'</p></div>'+
+      '<div class="cb"><p class="when rise">'+R.first+'</p><p class="did" id="first">'+fmt(COPY.you,{label:COPY.moments[DATA[0].id].past[FIRST]})+'</p></div>'+
+      '<div class="cc"><a class="advance quiet" id="home" href="./">'+COPY.home+'</a></div>';
+  }
+  function answers(c){
+    T.revealLines(textEl,{selector:'.rise',stagger:0,start:0});
+    var f=$('first'); f.classList.add('show'); follow(f);
+    say(R.first+': '+f.textContent+' '+R.now+': '+$('did').textContent);
+    later(T.reduced?0:${MOTION.hush},function(){ $('home').classList.add('show'); });
+  }
+  /* reloaded after answering: the junction as it was left, at once */
+  function settled(c){
+    var s=sc(), g=geo(s), outp=c.diesMany?g.stay:g.act, tr=s.querySelector('#sy-trail');
+    park(s.querySelector('#sy-trolley'),outp,true,g.ts[1]);
+    if(tr){ tr.setAttribute('d',(g.ap||'')+' '+(outp||'')); tr.style.strokeDashoffset='0'; }
+    s.classList.add(c.diesMany?'dead-many':'dead-few');
+    setPhase('voices'); hintEl.innerHTML=''; textEl.innerHTML=after(c);
+    Array.prototype.forEach.call(textEl.querySelectorAll('.line,.consequence'),function(p){p.classList.add('show');});
+    answers(c);
   }
 
   function advance(){
@@ -623,7 +673,8 @@ const APP = `
     });
     $('back').onclick=goBack;
     $('again').onclick=function(){ PROG.clear(); writeHash({}); location.reload(); };
-    PROG.save(code(ORIG));
+    // nothing is saved here: a run driven in this tab already is, and a route that
+    // came in on a link is someone else's, not this reader's first answer
     paintYard(); paintCard(SEL);
     roll(ySvg,routeD(ROUTE),'0%','0%',0);     // waiting at the entry for the reveal
     paintStrip();
@@ -668,7 +719,7 @@ const APP = `
   });
 
   if(stripSvg) roll(stripSvg,YP.entry,'0%','0%',0);
-  cover();
+  if(RET) returnTo(); else cover();
 })();
 `;
 
@@ -698,6 +749,12 @@ const PAGE_CSS = `
 #sy-aim.on{opacity:.85}
 #sy-scene[data-aim="stay"] #sy-many .call text,
 #sy-scene[data-aim="act"] #sy-few .call text{fill:${C.signalInk}}
+
+/* The return: the strip would show the route the reader drove, and with it the
+   answer they gave here, so it leaves the rail. Two answers, set alike. */
+#stage[data-return] #progress .ystrip{display:none}
+@media (max-width:899px){#stage[data-return] #text .cb:not(.low){margin-top:var(--s4)}}
+.when{font:400 var(--t-caption)/1.4 var(--sans);color:var(--ink-3);margin-bottom:var(--s2)}
 `;
 
 const html = shell({

@@ -110,6 +110,9 @@ const APP = `
      since) wins over a run saved in this tab. */
   var PROG=createProgress('switchyard.two'), LIM=DATA.rounds.map(function(r){return r.choices.length;}),
       HASH=readHash(), RES=null, LIFE=null, TRY=null;
+  /* The piece ends where it began: a reader who has answered the first junction
+     is taken back to it. One who came straight here has no first answer. */
+  var BEEN=firstAnswer(createProgress('switchyard.one').load(),${JSON.stringify(STORY.one.order.map(() => 2))})!=null;
   function lifeOf(id){ for(var k=0;k<DATA.positions.length;k++) if(DATA.positions[k].id===id) return DATA.positions[k]; return null; }
   (function(){
     var h=readDigits(HASH.rules,LIM,LIM.length), l=lifeOf(HASH.life);
@@ -514,7 +517,7 @@ const APP = `
     ORDER.forEach(function(k){h+='<div class="cvoice"><div class="clabel">'+vname(k)+'</div><div class="cline">'+V.close[k]+'</div></div>';});
     h+='</div></div></div>'+
       '<div class="end-grid"><div class="ca"><p class="endline">'+E.final[0]+'</p><p class="endline quiet">'+E.final[1]+'</p></div>'+
-      '<div class="cb low"><div class="navrow"><a class="advance show" href="./">'+E.home+' '+CHEV+'</a>'+
+      '<div class="cb low"><div class="navrow"><a class="advance show" href="'+(BEEN?'./#return=1':'./')+'">'+(BEEN?E.toReturn:E.home)+' '+CHEV+'</a>'+
       '<button class="advance quiet show" type="button" id="again">'+E.again+'</button></div></div></div>'+
       ENDCOLOPHON+'</div>';
     textEl.innerHTML=h;

@@ -211,6 +211,7 @@
         "Almost no one ever stands at a lever. Rules get written every day, by school councils, companies and parliaments, and nobody writing them can see every life they will reach."
       ],
       "home": "Back to the beginning",
+      "toReturn": "Back to the first junction",
       "again": "Write the rules again",
       "livesLead": "The same three rules, from inside each of the four lives",
       "livesHint": "Change any rule and watch whose life changes with it.",
@@ -219,6 +220,12 @@
       "walking": "Trying rules you did not write",
       "back": "Back to your rules",
       "wrote": "what you wrote"
+    },
+    "return": {
+      "place": "The first junction",
+      "change": "The first junction again, exactly. Nothing has changed.",
+      "first": "The first time",
+      "now": "This time"
     }
   }
 }
