@@ -16,7 +16,7 @@ import { writeFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
-import { C, SITE, STORY, shell, yard } from "./_design.ts";
+import { C, FRONT, SITE, STORY, shell } from "./_design.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "out");
@@ -28,38 +28,31 @@ const SCENE = readFileSync(join(root, "scripts", "_modules", "scene.js"), "utf8"
 const W = 1200, H = 630;
 const ONE = STORY.one.begin;
 
-/* The card is chapter one's cover, framed for a feed: the kicker and title,
-   the first junction with the trolley idling at the edge of the drawing, and
-   the yard under it as a route map with one imagined route set. The cover's
-   own classes (.b-what, .b-title, .yard.map.dream) draw it, so the card
-   cannot drift from the page. */
-const CSS = `
+/* The card is the front door, framed for a feed: the name, the question, and
+   the first junction running off both edges with the trolley coming in. The
+   cover's own classes (.f-name, .f-ask) set the words, so the card cannot
+   drift from the page. */
+const CSS = FRONT + `
 html,body{width:${W}px;height:${H}px;overflow:hidden;background:var(--paper-2)}
 /* a photograph: every state is set before the shutter, nothing eases into it */
 .og *{transition:none!important}
-.og{box-sizing:border-box;width:${W}px;height:${H}px;padding:44px 72px 40px;
-  display:grid;grid-template-rows:auto auto 1fr auto;justify-items:center}
-.og-top{justify-self:stretch;display:flex;justify-content:space-between;align-items:baseline}
-.og-mark{font:600 24px/1 var(--sans);letter-spacing:-.01em;color:var(--ink)}
-.og-url{font:400 18px/1 var(--sans);color:var(--ink-2)}
-.og-lede{text-align:center;margin-top:6px}
-.og .b-what{font-size:17px;margin-bottom:8px}
-.og .b-title{font-size:58px;line-height:1.04}
-.og #scene{width:1056px;aspect-ratio:auto;height:100%;max-height:none;align-self:center}
-.og .b-yard{width:400px}
+.og{--f-name:148px;--f-ask:28.5px;position:relative;box-sizing:border-box;width:${W}px;height:${H}px;padding:40px 64px}
+.og-url{position:absolute;right:64px;top:44px;font:400 18px/1 var(--sans);color:var(--ink-2)}
+.og .f-name,.og .f-ask{position:relative;z-index:1}
+.og #scene{position:absolute;left:0;right:0;top:206px;bottom:-44px;width:auto;aspect-ratio:auto;max-height:none}
+.og .f-ask{max-width:none;white-space:nowrap}
+.og #sy-world{mask:none}
+.og .env{display:none}
 `;
 
 const BODY = `<div class="og">
-  <div class="og-top"><span class="og-mark">${SITE.name}</span>
-    <span class="og-url">${SITE.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span></div>
-  <div class="og-lede"><p class="b-what">${ONE.kicker}</p><h1 class="b-title">${ONE.title}</h1></div>
+  <span class="og-url">${SITE.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
+  <h1 class="f-name">${SITE.name}</h1><p class="f-ask">${ONE.question}</p>
   <div id="scene"></div>
-  <div class="b-yard">${yard({ cls: "map dream", nums: true })}</div>
 </div>`;
 
-/* As the cover sets it: the trolley parked on its run-up where its front is
-   a fifth of the way into the drawing, its trail drawn to there; one route
-   imagined on the map. */
+/* As the cover rests: the trolley part of the way down its run-up, its front
+   a quarter of the way into the drawing, its trail drawn to there. */
 const PLACE = `(function(){
   var el=document.getElementById('scene'), box=el.getBoundingClientRect();
   el.innerHTML=buildScene('switch','warm',{many:5,few:1},box.width/box.height);
@@ -69,12 +62,10 @@ const PLACE = `(function(){
   if(tro&&ap){
     var park=function(f){ tro.style.offsetRotate='0deg'; tro.style.offsetPath="path('"+ap+"')";
       tro.style.offsetDistance=(f*100)+'%'; tro.style.transform='scale('+(ts[0]+(ts[1]-ts[0])*f)+')'; };
-    var want=box.left+box.width*.2, lo=0, hi=1;
+    var want=box.left+box.width*.25, lo=0, hi=1;
     for(var k=0;k<12;k++){ var m=(lo+hi)/2; park(m); if(tro.getBoundingClientRect().right<want) lo=m; else hi=m; }
     park(lo); if(tr) tr.style.strokeDashoffset=String(1-lo);
   }
-  var route=[true,false,true,false,false,true], g=document.querySelectorAll('.b-yard .yseg');
-  for(var j=0;j<g.length;j++) g[j].setAttribute('data-s',route[j]?'act':'stay');
 })();`;
 
 const html = shell({ title: SITE.name, css: CSS, body: BODY, scripts: [`const C=${JSON.stringify(C)};`, SCENE, PLACE], image: false });

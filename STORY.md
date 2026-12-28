@@ -84,7 +84,7 @@ The contractualist asks a version of one question after every choice ("Blind to 
 
 Same treatment as chapter one: something to play, a name for every choice if you ask for it, voices tapped rather than read.
 
-1. **Cover.** `two.begin.hook` is the one-breath invitation: "Three rules, four lives, one of them yours. Write the rules blind, then switch any rule and watch whose life changes." It is the most important line on the page, and it rhymes with chapter one's hook on purpose. Then `sub`, `note` and `meta`.
+1. **Cover.** `two.begin.hook` is the one-breath invitation: "Three rules, four lives, one of them yours. Write the rules blind, then switch any rule and watch whose life changes." It is the most important line on the page. Then `sub`, `note` and `meta`.
 2. **Each of the three rounds** ("Rule {n} of 3", `two.play.round`): the `lede` says which rule this is, and the reader chooses one of three. The order is harvest (what everyone makes together), then floor (what happens to anyone who falls), then stranger (who counts as one of us).
    - **The outcome** of the choice.
    - **The learn card**, folded under one line until the reader opens it: `two.play.learnLead` ("Your rule has a name"), then `_veil.json leans[choice.lean]`, which gives `name`, `who` (blank when no single name is honest) and `line` (one verified fact, sources in §10). Each lean is reached from more than one round (equal: harvest and stranger; worstoff: all three; desert: all three; sum: floor only), so every `line` has to read well after each choice that leads to it.
@@ -103,7 +103,18 @@ The close for the whole piece, after the council:
 > In chapter one you were inside the moment, with your own hands and one life at a time. Here you had as long as you liked, no idea who you were, and everyone at once.
 > Almost no one ever stands at a lever. Rules get written every day, by school councils, companies and parliaments, and nobody writing them can see every life they will reach.
 
-It describes, and the reader draws the conclusion. **This is where the piece ends.** The ch2 ending offers "Back to the beginning" and "Write the rules again".
+It describes, and the reader draws the conclusion. For a reader who has answered the first junction, the ch2 ending then offers "Back to the first junction" (below). One who came straight to chapter two has no first answer to return to, so they get "Back to the beginning", and the piece ends there. Both can "Write the rules again".
+
+### The return: the first junction, unchanged
+
+**This is where the piece ends.** Chapter one changes one thing at every junction and asks whether your answer changes. The return changes nothing and asks again, so if the answer moved, the scene is not what moved it.
+
+1. The first junction's drawing comes back alone. The trolley closes in silence (`MOTION.hush`), then the words arrive: `two.return.change` ("The first junction again, exactly. Nothing has changed.") over the switch's own text, word for word from `_prose.json`.
+2. The reader chooses. The picture and its one line hold, as at every junction.
+3. The first answer appears beside this one (`two.return.now`, `two.return.first`), set alike. No voices, no name, no paragraph: nothing says what a changed or an unchanged answer means.
+4. A beat later, a quiet way back to the beginning.
+
+It is not a seventh junction. It is outside the 64 routes, is never logged or saved over the first answer, and the route strip leaves the rail while it plays, because the strip would show the first answer before the second is given.
 
 ---
 
@@ -131,21 +142,19 @@ Timings use the `MOTION` tokens in `_design.ts` as they stand now (`stagger 90`,
 | key | screen · trigger · timing |
 |---|---|
 | `one.pageTitle`, `one.pageDescription` | `<title>`, meta description |
-| `one.begin.kicker` | begin screen, first line, caption ("Chapter one of two"). Sits beside or replaces `SITE.what`; keep both if there is room. |
-| `one.begin.title` | begin screen title |
-| `one.begin.sub` | begin screen, body paragraph 1 (replaces `COPY.begin.sub`) |
-| `one.begin.note` | begin screen, body paragraph 2, directly under `sub` |
-| `one.begin.meta` | under the Begin button |
-| `one.begin.hook` | **The most important line on the site.** Begin screen, the first thing a stranger reads. In one breath it must say: this is something to play, and there are routes to discover. |
-| `one.begin.yardLabel` | aria-label (or caption) of the yard map: six junctions, 64 routes |
+| `one.begin.question` | **The most important line on the site.** The front door, under the name: the first thing a stranger reads. It states the case in one sentence and asks the question the whole piece is about in the next. It must stay true for someone who has answered nothing yet. |
+| `one.begin.sub` | the front door, under the question: what the reader is about to do and why each junction exists. Without it the ward reads as a different story. Hidden only on the smallest screens. |
+| `one.begin.meta` | under the Begin button: how long it takes, that nothing is scored |
+| `one.begin.yardLabel` | aria-label of the yard on the ending: six junctions, 64 routes |
 | `one.play.junction` | during play, "Junction {n} of 6" (`{n}` = 1–6) |
 | `one.play.voicesPrompt` | during play, above the five voice chips, every junction. The voices are tap to hear: any order, any number, or none. |
 | `one.play.learnLead` | after each choice, once the picture has been held: the line the reader taps to open `moments[id].term` and `moments[id].learn` |
 | `one.progressLabel` | `#progress` aria-label |
 | `one.order` | Must equal the id order of `_prose.json`. Assert it at build time so the two can't drift. |
-| `one.moments.<id>.title` | the moment's title, and the between-moments card's `t` (replaces `COPY.titles`) |
-| `one.moments.<id>.change` | **Every moment, including the first.** It is the first `.line` in `.ca`, *before* `#mtitle`: `<p class="line change">`. Reveal it as line 0 at `start` (`MOTION.base`); everything else shifts by one stagger (90ms). Style it as an italic serif note in ink-3 at `--t-sub`: clearly not the fiction, clearly not chrome. It is not on the card: the card holds only 760ms, which is too short to read 15 to 20 words, and moment 1 has no card. |
-| `one.moments.beloved.signpost` | beloved only: one more `.line.change` *before* its change line (line 0; change becomes line 1) |
+| `one.moments.<id>.title` | the moment's title, first on the head line; also in the note on the bottom rail |
+| `one.moments.<id>.change` | **Every moment, including the first.** On the head line of the words, in italic beside the moment's title: `.ch .change`. Keep it to one breath, since it shares that line. |
+| `one.moments.<id>.bridge` | ward, beloved, passenger only: the sentence on the title page before the moment (`#card .card-b`), because the place changes and the reader must not lose the thread. It says what stays the same. The ward's also says the trolley comes back. |
+| `one.moments.beloved.signpost` | beloved only: set before its change line, in the same line of italic |
 | `one.moments.<id>.past[0 or 1]` | ending record: "You {past}." in the plate's figcaption (`.rc`), indexed by which choice was taken (0 = do nothing). Replaces the present-tense `e.label`. |
 | `one.moments.<id>.term` | (a) after the choice, when `play.learnLead` is opened; (b) ending record, a caption under `.rc`. These are the names to look up. |
 | `one.moments.<id>.learn` | after the choice, under `term`. One verified fact: who posed it, when, and the twist or the study. At most 2 sentences and 45 words. True and interesting whichever way the reader chose; it never tells them which way was right. Sources are in §10. |
@@ -164,14 +173,16 @@ Timings use the `MOTION` tokens in `_design.ts` as they stand now (`stagger 90`,
 
 Every `tally / how / ward / beloved / self` string is reread each time a switch is thrown, so each must read as a discovery on all 64 routes (Tone test 4). On a route the reader did not drive, the record's "You {past}." and the paragraphs describe that route as a what-if, so `walking` must stay visible the whole time it is shown.
 
-The order of the ch1 ending screen: title → the yard (six junctions) → tally / how / who paragraphs → councilLead → council → last → bridge ×2 → [Begin chapter two] [Start over] → colophon.
+The order of the ch1 ending screen: title, `explore` and the note on the junction shown (what you did, `term`, `learn`) → that junction, drawn across the window → the yard (six junctions, each with its title and "You {past}.") → tally / how / who, in three columns → councilLead, the five drawn beside the trolley, each over its own words → last → the four lives behind glass → bridge ×2 → [Begin chapter two] [Start over] → colophon.
+
+When it opens, the route is driven once more and the picture follows it, junction by junction. Resting on a junction shows it; clicking throws its switch. Chapter two's ending uses the same three pictures: the four lives over the rules, the five at the table where the rules were written, and the first junction with nobody at the lever, over `two.ending.final`.
 
 ### 4.3 Chapter two
 
 | key | screen · trigger · timing |
 |---|---|
 | `two.pageTitle`, `two.pageDescription` | `<title>`, meta description |
-| `two.begin.kicker / title / sub / note / meta` | begin screen, same layout as chapter one. `sub` reads correctly whether or not chapter one was played. |
+| `two.begin.kicker / title / sub / note / meta` | chapter two's cover. `sub` reads correctly whether or not chapter one was played. |
 | `two.begin.hook` | cover, the first thing read: the one-breath invitation (§3, chapter two) |
 | `two.play.round` | "Rule {n} of 3", `{n}` a digit |
 | `two.play.learnLead` | the line that opens the learn card: `leans[lean].name` / `who` / `line` |
@@ -199,11 +210,15 @@ The order of the ch1 ending screen: title → the yard (six junctions) → tally
 | `_veil.json ending.close` | after that paragraph |
 | `two.ending.councilLead` + `voices.close.two` | council |
 | `two.ending.final[0], [1]` | after the council: the close of the whole piece, two `.endline` paragraphs, the second as `.endline.last` |
-| `two.ending.home` | nav, primary → `./` |
+| `two.ending.toReturn` | nav, primary → `./#return=1`, when this tab holds an answer to the first junction |
+| `two.ending.home` | nav, primary → `./`, when it does not; and the return's last, quiet link |
+| `two.return.place` | the return: the bottom rail, in place of "Junction {n} of 6" |
+| `two.return.change` | the return: the line above the switch, in place of its own `change` |
+| `two.return.now`, `first` | the return, after the held picture: the captions over this answer ("You {label}.") and the first ("You {past}.") |
 | `two.ending.again` | nav, quiet → reload |
 | `attribution`, `sources` | colophon |
 
-The order of the ch2 ending screen: title → rulesLead + three rules (the governing one captioned with `governs`) → paragraph → close → councilLead → council → final ×2 → [Back to the beginning] [Write the rules again] → colophon.
+The order of the ch2 ending screen: title → rulesLead + three rules (the governing one captioned with `governs`) → paragraph → close → councilLead → council → final ×2 → [Back to the first junction, or Back to the beginning] [Write the rules again] → colophon.
 
 **Removed 2026-12-05 (nothing in `scripts/*.ts` or `scripts/_modules/*.js` read them):** `voices.firstLead`, `one.ending.recordLead`, `one.ending.turn`. `ui.card` is `SITE.ui.card` in `_design.ts`, not a copy key; it is outside these files.
 
@@ -221,7 +236,7 @@ They state what changed and nothing more. They never say what it means: the endi
 | line (was `faith`) | The one who keeps faith | **The one who holds the line** | "Faith" reads as religion, and this voice is duty, not religion. "Line" echoes both the moral line and the track. |
 | tend | The one who tends the wound | (same) | |
 | agree | The one who asks what we agreed | **The one who asks what we'd agree to** | Nothing was ever agreed. Contractualism asks what we *would* agree to, and the bridge depends on that reading. |
-| virtue | The one who would be the person worth being | **The one who watches who you become** | Half the length (it wrapped badly in the 10rem column). Its lines used to read "You are the kind who…", which was a verdict; they now name what a choice exercised, mirrored across both choices (see below). |
+| virtue | The one who would be the person worth being | **The one who cares about who you become** (was "watches", which sounded like being spied on) | Half the length (it wrapped badly in the 10rem column). Its lines used to read "You are the kind who…", which was a verdict; they now name what a choice exercised, mirrored across both choices (see below). |
 
 The voice key is now `line` everywhere (it was `faith`); audio indices are unchanged.
 

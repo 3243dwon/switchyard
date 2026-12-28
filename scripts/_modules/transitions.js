@@ -103,7 +103,7 @@ function createTransitions(stageEl){
   /* ---- turn the page ------------------------------------------------
      o.swap   — runs while everything is invisible: build the next state here
      o.done   — runs as the next state starts to rise: start motion here
-     o.card   — {n, t}: hold a title card in the white between the two
+     o.card   — {n, t, b?}: b is a sentence under the title. Hold a title card in the white between the two
      o.keep   — the drawing stays; only the words turn (chapter two's rounds)
      Returns { hurry } — collapse whatever is left of the sequence. */
   function turn(o){
@@ -125,6 +125,22 @@ function createTransitions(stageEl){
       });
     }
 
+    // a card that carries a sentence is read, not glimpsed: with motion reduced
+    // it still stands, it just does not move
+    if (reduce && o.card && o.card.b && card){
+      card.querySelector('.card-n').textContent = o.card.n || '';
+      card.querySelector('.card-t').textContent = o.card.t || '';
+      card.querySelector('.card-b').textContent = o.card.b;
+      doSwap();
+      stageEl.setAttribute('data-turn', 'pre'); stageEl.setAttribute('data-card', '');
+      var go = function(){
+        if (finished) return; finished = true; clear();
+        stageEl.removeAttribute('data-turn'); stageEl.removeAttribute('data-card');
+        safe(o.done);
+      };
+      at(o.hold || 760, go);
+      return { hurry: go };
+    }
     if (reduce){
       doSwap(); finished = true;
       stageEl.removeAttribute('data-turn'); stageEl.removeAttribute('data-card');
@@ -137,9 +153,10 @@ function createTransitions(stageEl){
     var OUT = o.keep ? 220 : 380;
 
     if (o.card && card){
-      var n = card.querySelector('.card-n'), t = card.querySelector('.card-t');
+      var n = card.querySelector('.card-n'), t = card.querySelector('.card-t'), b = card.querySelector('.card-b');
       if (n) n.textContent = o.card.n || '';
       if (t) t.textContent = o.card.t || '';
+      if (b) b.textContent = o.card.b || '';
       at(OUT, function(){
         doSwap();
         stageEl.setAttribute('data-turn', 'pre');

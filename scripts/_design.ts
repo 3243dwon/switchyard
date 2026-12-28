@@ -26,7 +26,7 @@ import { readFileSync } from "node:fs";
  * Immersion comes from scale, composition, pacing and sound — never from light.
  * No dusk, no bloom, no vignette, no shake.
  *
- * Type is Apple's own split — New York sets the words of the fiction, SF Pro sets
+ * Type is Apple's own split — Newsreader sets the words of the fiction, SF Pro sets
  * the words of the interface, and nothing crosses. Both come from the system, so
  * the pages stay single-file and make zero network requests.
  */
@@ -87,7 +87,7 @@ export const SITE = {
   ],
   /** Social card, served from the site root. Set to "" to drop og:image. */
   image: "og.png",
-  imageAlt: "Inside the moment, chapter one: a trolley coming up to a junction, five workers on the main line and one on the spur, above a map of the six junctions.",
+  imageAlt: "Switchyard. Five people on one track, one on the other. An orange trolley is coming up to the junction, and someone stands at the lever.",
   ui: {
     begin: STORY.ui.begin as string,
     next: STORY.ui.continue as string,
@@ -127,14 +127,21 @@ const vars = (c: typeof C) =>
 /* ---------------------------------------------------------------------------
    TOKENS
    --------------------------------------------------------------------------- */
-export const TOKENS = `:root{
+/* The fiction's typeface: Newsreader (Production Type), cut to Latin and one
+   weight, roman and italic, inlined so the words look the same on every
+   machine. SIL Open Font License 1.1, in scripts/_assets/newsreader-OFL.txt. */
+const woff2 = (f: string) => "data:font/woff2;base64," + readFileSync(new URL("./_assets/" + f, import.meta.url)).toString("base64");
+const FACES =
+  `@font-face{font-family:'Newsreader';font-weight:400;font-style:normal;font-display:block;src:url(${woff2("newsreader-latin.woff2")}) format('woff2')}\n` +
+  `@font-face{font-family:'Newsreader';font-weight:400;font-style:italic;font-display:block;src:url(${woff2("newsreader-latin-italic.woff2")}) format('woff2')}\n`;
+
+export const TOKENS = FACES + `:root{
   color-scheme:light;
   ${vars(C)}
 
-  /* — type. ui-serif resolves to New York on Apple platforms, -apple-system to
-       SF Pro. Off Apple platforms Georgia wins: wider, with old-style figures,
-       so the rag differs slightly. That is degradation, not a bug. — */
-  --serif:ui-serif,'New York','Iowan Old Style',Charter,Georgia,'Times New Roman',serif;
+  /* — type. The words of the fiction are Newsreader, carried in the page.
+       -apple-system resolves to SF Pro for the interface. — */
+  --serif:'Newsreader',ui-serif,'New York',Charter,Georgia,serif;
   --sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
   --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,monospace;
   --font-serif:var(--serif);   /* consumed by the SVG renderers in src/render/ */
@@ -145,7 +152,7 @@ export const TOKENS = `:root{
   --t-display:56px; --t-title:40px; --t-lead:28px; --t-body:21px;
   --t-sub:17px; --t-caption:13px; --t-micro:11px;
 
-  /* — tracking. Negative above 21px is mandatory: New York, like SF Display, is
+  /* — tracking. Negative above 21px is mandatory: Newsreader, like SF Display, is
        drawn to be tightened optically at size. Positive tracking above +0.01em
        appears nowhere in this system. — */
   --tr-display:-.03em; --tr-title:-.025em; --tr-lead:-.015em;
@@ -238,7 +245,7 @@ button{font:inherit;color:inherit}
      3.2:1 band until the viewport runs short, then 'meet' shrinks the drawing
      inside an unchanged plate. On a phone the band would be a 103px strip, so
      the plate goes 16:10 there and the drawing frames itself to it. — */
-#scene{position:relative;flex:none;width:100%;aspect-ratio:1280/400;max-height:var(--scene-max);
+#scene{position:relative;flex:none;width:100%;min-height:0;aspect-ratio:1280/400;max-height:var(--scene-max);
   transition:opacity 640ms var(--e-enter),transform 760ms var(--e-enter)}
 /* the drawing is never a target itself: its road and rails run on past the
    plate, unseen, and used to lie over the controls beneath it. The plate
@@ -355,13 +362,13 @@ export const CONTROLS = `
 .choice::before{content:"";position:absolute;inset:5px 0;z-index:-1;border-radius:var(--r-s);
   background:var(--paper-3);opacity:0;transform:scale(.99);
   transition:opacity var(--d-1) var(--e-out),transform var(--d-press) var(--e-press),background-color var(--d-1) var(--e-out)}
-.choice .lbl{display:block;transition:transform var(--d-press) var(--e-press)}
+.choice .lbl{display:block;transition:transform var(--d-2) var(--e-out)}
 
 /* the dot: the only place --signal appears in the interface. It means
    "this is the one that moves." */
 .choice .dot{width:8px;height:8px;border-radius:50%;background:none;
   box-shadow:inset 0 0 0 1px var(--ink-4);
-  transition:background-color var(--d-2) var(--e-out),transform var(--d-press) var(--e-press)}
+  transition:background-color var(--d-2) var(--e-out),width var(--d-2) var(--e-out),transform var(--d-press) var(--e-press)}
 
 /* the key that does it. Shown only where there is a keyboard to press it. */
 .choice .key{display:inline-flex;align-items:center;justify-content:center;
@@ -373,7 +380,6 @@ export const CONTROLS = `
 
 @media (hover:hover) and (pointer:fine){
   .choice:hover::before{opacity:1;transform:none}
-  .choice:hover .dot{background:var(--signal);box-shadow:none}
   .choice:hover .key{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink-3)}
 }
 @media (hover:none),(pointer:coarse){
@@ -381,19 +387,26 @@ export const CONTROLS = `
   .choice .chev{display:flex}
 }
 .choice:focus-visible::before{opacity:1;transform:none}
-.choice:focus-visible .dot{background:var(--signal);box-shadow:none}
+/* considered: the dot becomes a short length of line, and the words move along it */
+.choice:focus-visible .dot,.choice.lit .dot{width:26px;border-radius:4px;background:var(--signal);box-shadow:none}
+.choice:focus-visible .lbl,.choice.lit .lbl{transform:translateX(16px)}
+.choice.lit::before{opacity:1;transform:none}
+@media (hover:hover) and (pointer:fine){
+  .choice:hover .dot{width:26px;border-radius:4px;background:var(--signal);box-shadow:none}
+  .choice:hover .lbl{transform:translateX(16px)}
+}
 
 /* Pressed: the row gives under the finger. The rules do not move; the fill,
    the dot and the words do. */
 .choice:active::before{opacity:1;transform:none;background:var(--rule-soft)}
-.choice:active .dot{transform:scale(1.5)}
-.choice:active .lbl{transform:translateX(3px)}
+.choice:active .dot{width:34px}
+.choice:active .lbl{transform:translateX(24px)}
 
 /* Decided: the row you chose holds; the other one leaves the sheet. */
 .choices.decided .choice{cursor:default;pointer-events:none}
 .choice.chosen::before{opacity:1;transform:none}
-.choice.chosen .dot{background:var(--signal);box-shadow:none;transform:scale(1.5)}
-.choice.chosen .lbl{transform:translateX(3px)}
+.choice.chosen .dot{width:34px;border-radius:4px;background:var(--signal);box-shadow:none}
+.choice.chosen .lbl{transform:translateX(24px)}
 .choice.declined{opacity:0;transition-duration:var(--d-2)}
 
 /* one advance control, one verb */
@@ -403,9 +416,10 @@ export const CONTROLS = `
   color:var(--paper);background:var(--ink);border:0;border-radius:var(--r-pill);cursor:pointer;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;
   opacity:0;visibility:hidden;
-  transition:opacity var(--d-3) var(--e-enter),background-color var(--d-1) var(--e-out),transform var(--d-press) var(--e-press)}
+  transition:opacity var(--d-3) var(--e-enter),background-color var(--d-1) var(--e-out),box-shadow var(--d-2) var(--e-out),transform var(--d-press) var(--e-press)}
 .advance.show{opacity:1;visibility:visible}
-@media (hover:hover){.advance:hover{background:#000}}
+@media (hover:hover){.advance:hover{background:#000}
+  .advance:not(.quiet):hover{box-shadow:0 1px 1px rgba(0,0,0,.08),0 14px 26px -14px rgba(0,0,0,.55)}}
 .advance:active{transform:scale(.97)}
 .advance.quiet{background:none;color:var(--ink-2);padding:12px var(--s1);min-height:44px}
 @media (hover:hover){.advance.quiet:hover{background:none;color:var(--ink)}}
@@ -433,6 +447,173 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
 /* ---------------------------------------------------------------------------
    CHROME — the frame's two edges, the begin screen, the turn, the ending.
    --------------------------------------------------------------------------- */
+/* what both chapters share while a moment is open */
+export const STAGE = `
+/* — the stage. While a moment is open, in either chapter, its drawing keeps the whole width of
+     the window, as it had on the cover, and runs up behind the header; the
+     words stand under it in one band. The six drawings are one place seen
+     from one camera, so going on is travelling along the line. — */
+#stage[data-phase="choose"] .frame,#stage[data-phase="voices"] .frame,#stage[data-phase="turn"] .frame,#stage[data-phase="pause"] .frame,#stage[data-phase="intro"] .frame{max-width:none}
+.ch{grid-area:h;display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s1) var(--s4);padding-bottom:var(--s3);margin-bottom:var(--s4);
+  border-bottom:var(--hair) solid var(--rule)}
+.ch .title{font:400 var(--t-lead)/1.15 var(--serif);letter-spacing:var(--tr-lead);margin:0}
+.ch .title+.change,.ch .change+.change{margin:0;padding:0;border:0}
+.ch .change{max-width:none}
+#progress .n{flex:none}
+/* on a phone the reading comes first: a lower plate, a tighter head */
+@media (max-width:700px){
+  #stage:not([data-cover]):not([data-phase="end"]) #room{gap:var(--s3);padding-top:0}
+  #stage:not([data-cover]):not([data-phase="end"]) #scene{aspect-ratio:2.25}
+  .ch{padding-bottom:0;margin-bottom:var(--s3);border-bottom:0;gap:2px var(--s3)}
+  .ch .change{line-height:1.35}
+  #stage[data-phase="choose"] .sit{font-size:var(--t-sub);margin-bottom:var(--s2)}
+  #stage[data-phase="choose"] .sit.lede{font-size:var(--t-lead);line-height:1.28}
+  #stage[data-phase="choose"] .choice{min-height:54px;padding-top:var(--s3);padding-bottom:var(--s3)}
+}
+/* a shorter phone: nothing the reader needs may start out below the fold */
+@media (max-width:559px) and (max-height:740px){
+  #stage:not([data-cover]):not([data-phase="end"]) #scene{aspect-ratio:2.6}
+  #stage:not([data-cover]):not([data-phase="end"]) #room{gap:var(--s2)}
+  .ch{margin-bottom:var(--s2)}
+  .ch .change{font-size:13px;line-height:1.32}
+  #stage[data-phase="choose"] .sit{font-size:14.5px;line-height:1.38;margin-bottom:6px}
+  #stage[data-phase="choose"] .sit.lede{font-size:18.5px;line-height:1.25;margin-bottom:var(--s2)}
+  #stage[data-phase="choose"] .choice{min-height:46px;padding-top:var(--s2);padding-bottom:var(--s2)}
+}
+@media (max-height:500px) and (min-width:560px){.ch .change{font-size:13px;line-height:1.35}.ch{padding-bottom:0;margin-bottom:var(--s2);border:0}#stage[data-phase="choose"] .sit{font-size:14px;line-height:1.4}#stage[data-phase="choose"] .sit.lede{font-size:17px}#stage[data-phase="choose"] .choice{min-height:42px;font-size:18px}}
+#text:has(.ch){grid-template-areas:"h h" "a b" "c b";grid-template-rows:auto auto 1fr}
+.sit.lede{text-wrap:pretty}
+@media (max-width:899px){#text:has(.ch){grid-template-areas:"h" "a" "b" "c";grid-template-rows:none}}
+@media (min-width:560px) and (min-height:501px),(max-width:559px){
+  #stage:not([data-cover]):not([data-phase="end"]) #room{margin:0 calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}
+  #stage:not([data-cover]):not([data-phase="end"]) #scene{width:auto;margin:0 calc(50% - 50vw)}
+  #stage:not([data-cover]):not([data-phase="end"]) #sy-world{mask:none}
+}
+#stage:not([data-cover]):not([data-phase="end"]) #scene>svg{-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 92%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 92%,transparent)}
+@media (min-width:701px) and (max-width:899px){#stage:not([data-cover]):not([data-phase="end"]) #scene{aspect-ratio:2.3;max-height:44svh}}
+@media (min-width:900px) and (min-height:501px){
+  #stage{--band:308px}
+  #stage:not([data-cover]):not([data-phase="end"]):not([data-phase="begin"]) #room{grid-row:1/3;padding-top:0;gap:var(--s4)}
+  #stage:not([data-cover]):not([data-phase="end"]):not([data-phase="begin"]) .rail.top{position:relative;z-index:3}
+  #stage:not([data-cover]):not([data-phase="end"]):not([data-phase="begin"]) #scene{aspect-ratio:auto;max-height:none;height:max(260px,calc(100svh - var(--rail-h) - var(--band)));padding-top:26px}
+  #stage[data-phase="choose"] #scene::before,#stage[data-phase="voices"] #scene::before{display:none}
+  #stage[data-phase="voices"] #text:has(.voices2){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:var(--s8)}
+  #stage[data-phase="choose"] #text,#stage[data-return] #text{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:var(--s9)}
+  #stage[data-phase="choose"] .sit{font-size:var(--t-sub);line-height:1.5;margin-bottom:var(--s2);max-width:38em}
+  #stage[data-phase="choose"] .sit.lede{font-size:26px;line-height:1.3;margin-bottom:var(--s3);max-width:26em}
+  #stage[data-phase="choose"] .choice{min-height:58px;padding-top:var(--s3);padding-bottom:var(--s3)}
+}
+@media (min-width:1700px) and (min-height:900px){#stage{--band:370px}#stage[data-phase="choose"] .sit.lede{font-size:32px}}
+
+/* the drawing answers the hand. .tag names what the thing under the pointer
+   does; .ring is drawn once, at the first junction, round the thing that can
+   be used. */
+#scene.can{cursor:pointer}
+.tag{position:absolute;z-index:3;left:0;top:0;padding:8px 12px;border-radius:var(--r-pill);background:var(--ink);color:var(--paper);
+  font:500 var(--t-caption)/1 var(--sans);white-space:nowrap;pointer-events:none;opacity:0;margin-top:4px;
+  transition:opacity var(--d-1) var(--e-out),margin var(--d-2) var(--e-out)}
+.tag.on{opacity:1;margin-top:0}
+.ring{position:absolute;z-index:3;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;
+  box-shadow:inset 0 0 0 1.5px var(--signal);opacity:0}
+/* a voice looks at one part of the picture, and the rest goes quiet */
+#sy-world *{transition-property:opacity,fill,stroke,transform,stroke-dashoffset,visibility}
+#sy-world .dim{opacity:.16}
+/* going on: the junction behind and the junction ahead, end to end */
+.ghost{position:absolute;pointer-events:none}
+.ghost>div{width:100%;height:100%}
+.ghost svg{display:block}
+#stage[data-pan] #scene .ghost svg{overflow:visible}
+#stage[data-pan] #scene svg{overflow:hidden}
+#stage[data-pan] .rail.top{background:linear-gradient(var(--paper-2) 62%,transparent)}
+/* the words keep their band while the drawing goes by above it */
+#stage[data-pan] #text{position:relative;z-index:2}
+#stage[data-pan] #text::before{content:"";position:absolute;z-index:-1;left:calc(50% - 50vw);width:100vw;top:-44px;height:100vh;background:linear-gradient(transparent,var(--paper-2) 36px);pointer-events:none}
+#stage[data-pan] #text>*{opacity:0;transition:opacity 180ms var(--e-out)}
+#stage[data-pan="on"] #text>*{opacity:1;transition-duration:320ms}
+#stage[data-pan] #scene{background:none;z-index:1}
+/* the route on the rail says what it remembers */
+#snote{color:var(--ink-2);opacity:0;transition:opacity var(--d-2) var(--e-out);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#snote.on{opacity:1}
+@media (max-width:899px){#snote{display:none}}
+`;
+
+export const FRONT = `
+/* — the front door (chapter one's cover). The name and the question on the
+     frame's left edge, the way in under them, and the first junction drawn from
+     one side of the window to the other behind the words. Keyed on data-cover,
+     which only chapter one sets. — */
+.f-name,.f-ask{font-family:var(--serif);color:var(--ink);font-optical-sizing:auto}
+.f-name{font-size:var(--f-name);line-height:1;letter-spacing:-.035em;margin-left:-.035em}
+.f-ask{font-size:var(--f-ask);line-height:1.28;letter-spacing:-.012em;max-width:25em;margin-top:.55em;text-wrap:balance}
+.f-sub{font:400 max(14px,calc(var(--f-ask)*.6))/1.5 var(--serif);color:var(--ink-2);margin-top:.75em;text-wrap:pretty}
+/* the cover is the question and nothing else: the place it happens in comes up
+   round it as the words leave */
+#scene .env{transition:opacity 900ms var(--e-out)}
+#stage[data-cover] #scene .env{opacity:0}
+#stage{--f-name:128px;--f-ask:30px;--f-under:-118px}
+#stage[data-cover] .wordmark,#stage[data-cover] .chapters{visibility:hidden}
+.to-next{display:none}
+#stage[data-cover] .to-next{display:inline}
+#stage[data-cover] .rail.bot,#stage[data-cover] .rail.top{position:relative;z-index:3}
+/* the room takes the whole window, so the drawing can run to its edges; the
+   words keep the frame's */
+#stage[data-cover] #room,#stage[data-settle] #room{margin:0 calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}
+#stage[data-cover] #room{grid-row:2/4;gap:0;padding-top:0;padding-bottom:calc(var(--rail-h) + var(--s2))}
+/* and stand nearer its edge than a page of reading would, as on a poster */
+#stage[data-cover] .frame{max-width:none}
+#stage[data-cover] #lede{text-align:left;padding-top:var(--s4);position:relative;z-index:2;pointer-events:none}
+#stage[data-cover] #scene{flex:1 1 0;min-height:180px;aspect-ratio:auto;max-height:none;width:auto;
+  margin:-40px calc(50% - 50vw) var(--f-under);
+  -webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+/* back part-way: any of the six drawings, some of them tall, and two buttons.
+   The drawing keeps to the space between the words and the way in. */
+#stage[data-cover="back"] #scene{margin-top:var(--s2);margin-bottom:-24px;
+  -webkit-mask-image:linear-gradient(transparent,#000 12%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 86%,transparent)}
+/* it runs off the window, so its own edges do not fade */
+#stage[data-cover] #sy-world{mask:none}
+#stage[data-cover] #text{position:relative;z-index:2;pointer-events:none}
+#stage[data-cover] #text a,#stage[data-cover] #text button{pointer-events:auto}
+#stage[data-cover] .front .b-go{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s5);margin:0;padding:0;background:none}
+#stage[data-cover] .front .b-go .advance:not(.quiet){width:auto;min-height:60px;padding:0 var(--s8);gap:var(--s3);font:600 var(--t-body)/1 var(--sans);letter-spacing:var(--tr-body);
+  box-shadow:0 1px 1px rgba(0,0,0,.08),0 12px 28px -12px rgba(0,0,0,.5)}
+#stage[data-cover] .front .b-go .quiet{width:auto}
+.front .b-go .advance svg{width:16px;height:16px}
+@media (hover:hover){.front .b-go .advance:hover svg{transform:translateX(4px)}}
+.front .b-meta{margin-top:var(--s4)}
+/* Begin: the words leave, then the drawing comes down into the plate */
+#stage[data-leave] #lede,#stage[data-leave] .rail{opacity:0;transition:opacity 200ms var(--e-out)}
+#stage .rail{transition:opacity var(--d-3) var(--e-out)}
+#stage[data-settle] #scene{background:none!important;transform-origin:0 0}
+#stage[data-settle] #scene::before,#stage[data-settle] #scene::after{display:none}
+
+@media (min-width:1700px) and (min-height:900px){#stage{--f-name:168px;--f-ask:38px;--f-under:-128px}}
+@media (max-height:700px) and (min-width:900px){#stage{--f-name:96px;--f-ask:25px;--f-under:-140px}#stage[data-cover] #scene{margin-top:14px}.f-ask{max-width:none}}
+@media (min-width:701px) and (max-width:899px){#stage{--f-name:18vw;--f-ask:32px;--f-under:-40px}}
+/* a phone: the name is set to the width of the glass */
+@media (max-width:700px){
+  #stage{--f-name:calc((100vw - 2 * var(--side)) / 4.75);--f-ask:21px;--f-under:-8px}
+  #stage[data-cover] #scene{min-height:150px;margin-top:0;margin-bottom:var(--f-under)}
+  #stage[data-cover] .front .b-go{gap:var(--s2)}
+  #stage[data-cover] .front .b-go .advance:not(.quiet){width:100%;justify-content:center;min-height:56px;padding:0 var(--s4);white-space:nowrap}
+  .front .b-go .advance.quiet{margin:0 auto}
+  .front .b-meta{margin-top:var(--s3)}
+}
+@media (max-width:360px){#stage{--f-ask:18px}.f-sub{display:none}#stage[data-cover] #scene{min-height:130px}#stage[data-cover] .colophon{gap:var(--s3)}}
+/* a phone held sideways: the same poster, cut low */
+@media (max-height:500px) and (min-width:560px){
+  #stage{--f-name:60px;--f-ask:17px;--f-under:-84px}
+  .f-sub{display:none}
+  .f-ask{max-width:none}
+  #stage[data-cover] #room{display:flex;grid-row:1/4;padding-top:0;padding-bottom:calc(var(--rail-h) - var(--s1))}
+  #stage[data-cover] #lede{padding-top:var(--s1)}
+  #stage[data-cover] #lede .f-ask{margin-top:var(--s1)}
+  #stage[data-cover] #scene{position:relative;height:auto;min-height:0;margin-top:-16px}
+  #stage[data-cover] .front .b-go .advance:not(.quiet){min-height:46px;padding:0 var(--s6)}
+  #stage[data-cover="back"] #scene{margin-top:var(--s1);margin-bottom:-6px}
+  .front .b-meta{display:none}
+}
+`;
+
 export const CHROME = `
 .rail{min-width:0;display:flex;align-items:center;gap:var(--s4);
   font:400 var(--t-caption)/1 var(--sans);color:var(--ink-2)}
@@ -486,7 +667,11 @@ export const CHROME = `
 #hint{display:flex;align-items:center;gap:5px;white-space:nowrap;color:var(--ink-2)}
 .colophon{display:flex;align-items:center;gap:var(--s5);white-space:nowrap}
 .colophon a{color:var(--ink-2);transition:color var(--d-1) var(--e-out)}
-@media (hover:hover){.colophon a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}}
+/* a quiet link draws its own line under the pointer, left to right */
+.colophon a,.advance.quiet{background:linear-gradient(currentColor,currentColor) 0 calc(50% + .72em)/0 1px no-repeat}
+.colophon a{padding:var(--s2) 0;transition:color var(--d-1) var(--e-out),background-size var(--d-2) var(--e-out)}
+.advance.quiet{border-radius:0;transition:opacity var(--d-3) var(--e-enter),color var(--d-1) var(--e-out),background-size var(--d-2) var(--e-out)}
+@media (hover:hover){.colophon a:hover,.advance.quiet:hover{color:var(--ink);background:linear-gradient(currentColor,currentColor) 0 calc(50% + .72em)/100% 1px no-repeat}}
 #stage:not([data-phase="begin"]):not([data-phase="end"]) .rail .colophon{display:none}
 #stage[data-phase="begin"] #hint,#stage[data-phase="end"] #hint{display:none}
 @media (hover:none),(pointer:coarse){#hint{display:none}}
@@ -524,6 +709,8 @@ export const CHROME = `
   transition:opacity 280ms var(--e-out),transform 280ms var(--e-out)}
 #card .card-n{font:500 var(--t-caption)/1 var(--sans);color:var(--ink-2);font-variant-numeric:tabular-nums}
 #card .card-t{font:400 var(--t-display)/1.04 var(--serif);letter-spacing:var(--tr-display);color:var(--ink);text-wrap:balance}
+#card .card-b{font:400 clamp(17px,1.5vw,22px)/1.5 var(--serif);color:var(--ink-2);max-width:31em;margin-top:var(--s2);padding:0 var(--s5);text-wrap:balance}
+#card .card-b:empty{display:none}
 #stage[data-card] #card{opacity:1;transform:none;
   transition:opacity 480ms var(--e-enter),transform 640ms var(--e-enter)}
 
@@ -580,11 +767,6 @@ export const CHROME = `
 .endline.quiet{color:var(--ink-2)}
 .endline.last{color:var(--ink-2);margin-top:var(--s6);margin-bottom:0;font-size:var(--t-sub)}
 .clead{font:500 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-bottom:var(--s3)}
-.council{display:flex;flex-direction:column}
-.cvoice{padding:var(--s4) 0;border-top:var(--hair) solid var(--rule)}
-.cvoice:last-child{border-bottom:var(--hair) solid var(--rule)}
-.clabel{font:600 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-bottom:2px}
-.cline{font:400 var(--t-sub)/1.5 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink);text-wrap:pretty}
 .navrow{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2)}
 .end-colophon{margin-top:var(--s9);padding-top:var(--s5);border-top:var(--hair) solid var(--rule);
   display:flex;flex-direction:column;gap:var(--s2);
@@ -641,7 +823,6 @@ export const CHROME = `
    "act") on each .yseg; the class on the svg says how a set leg is drawn:
      (none)  solid signal: the route driven so far
      .all    and every leg not taken, dashed: the routes that are still there
-     .dream  dashed only: a route being imagined (the cover)
    Signal, because the route is the hazard's own trail, abstracted.
    --------------------------------------------------------------------------- */
 export const YARD = { n: 6, W: 840, E: 112, S: 112, M: 132, T: 80, P: 10, R: 30, NY: 180, start: 56 } as const;
@@ -725,8 +906,6 @@ export const EXPLORE = `
   stroke-dasharray:2 12;opacity:0;transition:opacity var(--d-2) var(--e-out)}
 .yard .yseg[data-s="stay"] .yr.ys,.yard .yseg[data-s="act"] .yr.ya,.yard.go .ye,.yard.done .yx{stroke-dashoffset:0}
 .yard.all .yseg[data-s="stay"] .yg.ya,.yard.all .yseg[data-s="act"] .yg.ys{opacity:.75}
-.yard.dream .yr{display:none}
-.yard.dream .yseg[data-s="stay"] .yg.ys,.yard.dream .yseg[data-s="act"] .yg.ya{opacity:1}
 .yard .yp{fill:var(--paper-2);stroke:var(--ink-3);stroke-width:1.5;vector-effect:non-scaling-stroke;
   transition:fill var(--d-2) var(--e-out),stroke var(--d-2) var(--e-out)}
 .yard .yseg[data-s="act"] .yp{fill:var(--ink);stroke:var(--ink)}
@@ -758,7 +937,7 @@ export const EXPLORE = `
 .rise.show{opacity:1;visibility:visible;transform:none}
 #text.solo{display:block}
 
-/* — the cover: the first junction, drawn large, with the title over it and
+/* — chapter two's cover: the picture, drawn large, with the title over it and
      the way in under it. Everything is centred, with the frame's white on
      both sides; the drawing is the thing to press. — */
 #lede{flex:none;text-align:center}
@@ -769,12 +948,8 @@ export const EXPLORE = `
 #stage[data-phase="begin"] #scene{cursor:pointer}
 /* on a phone each drawing is limited by its width; 2:1 keeps it from standing
    over a band of empty paper above and below (both chapters) */
-@media (max-width:700px){#scene,.jcard .plate{aspect-ratio:2/1}}
+@media (max-width:700px){#scene{aspect-ratio:2/1}}
 .cover{display:flex;flex-direction:column;align-items:center;text-align:center}
-.cover .b-yard{width:100%;max-width:26rem}
-.yard.map{--yw:8;--yts:1.8}
-.yard.map .yn{font-size:24px}
-.yard.map .yp{r:8}
 .nw{white-space:nowrap}
 .b-hook{font:400 var(--t-body)/1.45 var(--serif);letter-spacing:var(--tr-body);color:var(--ink);
   max-width:36rem;margin-top:var(--s4);text-wrap:balance}
@@ -797,10 +972,6 @@ export const EXPLORE = `
 }
 @media (max-width:700px){
   #lede .b-title{font-size:var(--t-title)}
-  .cover .b-yard{max-width:17.5rem}
-  .yard.map{--yw:12;--yts:2.6}
-  .yard.map .yn{font-size:36px}
-  .yard.map .yp{r:12}
   .b-hook{margin-top:var(--s3)}
 }
 
@@ -880,21 +1051,59 @@ export const EXPLORE = `
   #stage:not([data-phase="end"]) #text .cc .advance{width:100%;justify-content:center}
 }
 
-/* — the ending: the whole yard, with a switch at every junction — */
-.end .explore{max-width:36rem;margin-bottom:var(--s5)}
-.bay{position:sticky;top:0;z-index:3;background:var(--paper-2);padding:var(--s2) 0 var(--s3);margin-bottom:var(--s6)}
-.bay::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(--s5);pointer-events:none;
-  background:linear-gradient(var(--paper-2),rgba(251,251,253,0))}
-.ybox{position:relative;max-width:55rem;margin:0 auto}
-.yj{position:absolute;inset:0;display:grid;grid-template-columns:${YARD.E}fr repeat(${YARD.n},${YARD.S}fr) ${YARD.W - YARD.E - YARD.n * YARD.S}fr}
-.yb{grid-row:1;min-width:0;border:0;border-radius:var(--r-s);background:none;cursor:pointer;
-  -webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color var(--d-1) var(--e-out)}
-@media (hover:hover) and (pointer:fine){.yb:hover{background:rgba(0,0,0,.03)}}
-.yb:active{background:rgba(0,0,0,.06)}
+/* — the ending. Three pictures the width of the window, one under another: the
+     junction as you left it over the line you drove, the five who rode along,
+     and what comes next. Words sit under each, in columns. — */
+@media (min-width:560px) and (min-height:501px),(max-width:559px){
+  #stage[data-phase="end"] #room{margin:0 calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}
+  #stage[data-phase="end"] .shot,#stage[data-phase="end"] .chamber{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
+}
+.shot{position:relative;overflow:hidden;height:clamp(200px,40svh,460px);
+  -webkit-mask-image:linear-gradient(transparent,#000 9%,#000 96%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 96%,transparent)}
+.shot svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.shot .lay{position:absolute;inset:0}
+.shot .lay.out{opacity:0;transition:opacity 320ms var(--e-out)}
+.shot:not(.rise){opacity:0;transition:opacity 700ms var(--e-enter)}
+.shot.show{opacity:1}
+
+.aft-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,25rem);column-gap:var(--s8);align-items:start}
+.aft-head .ystat{flex-wrap:nowrap}
+@media (min-width:900px){.walk .wtext{white-space:nowrap}}
+@media (max-width:899px){.aft-head .ystat{flex-wrap:wrap}}
+.aft-head .end-title{margin-top:0;margin-bottom:var(--s2)}
+.end .explore{max-width:27em;margin-bottom:0;font-size:var(--t-sub);line-height:1.5;color:var(--ink-2)}
+.note{padding-top:var(--s2);min-height:9.4rem;transition:opacity 420ms var(--e-out),visibility 0s,transform 680ms var(--e-enter)}
+.nrc{font:400 var(--t-body)/1.4 var(--serif);letter-spacing:var(--tr-body);color:var(--ink)}
+.nrc b{font-weight:500}
+.nterm{font:italic 400 var(--t-sub)/1.4 var(--serif);color:var(--ink-2);margin:2px 0 var(--s2)}
+.nlearn{font:400 var(--t-caption)/1.5 var(--sans);color:var(--ink-2);text-wrap:pretty}
+/* while the route is driven once more there is one thing to look at */
+#after[data-replay] .note{opacity:0}
+
+#after .shot{height:clamp(190px,34svh,440px);margin-top:calc(-1 * var(--s4))}
+.bay{position:relative;z-index:3}
+.ybox{position:relative}
+/* six junctions of the drawing are six columns of the page: the yard is set so
+   that its loops fill the measure, and the line runs on past both edges */
+.ybox .yard{position:absolute;top:0;left:${-(YARD.E / (YARD.n * YARD.S)) * 100}%;width:${(YARD.W / (YARD.n * YARD.S)) * 100}%;height:auto;pointer-events:none;z-index:1}
+.yj{display:grid;grid-template-columns:repeat(${YARD.n},minmax(0,1fr))}
+.yb{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;border:0;background:none;cursor:pointer;text-align:left;
+  padding:calc(${(88 / (YARD.n * YARD.S)) * YARD.n * 100}% + var(--s1)) var(--s2) var(--s2) var(--s3);border-radius:var(--r-m);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color var(--d-2) var(--e-out)}
+.yb .jt{display:flex;gap:6px;font:600 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);transition:color var(--d-2) var(--e-out)}
+.yb .jt i{font-style:normal;font-variant-numeric:tabular-nums;color:var(--ink-3)}
+.yb .jc{font:400 var(--t-sub)/1.35 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink-2);transition:color var(--d-2) var(--e-out);text-wrap:balance}
+.yb.sel .jt,.yb.sel .jt i,.yb.sel .jc{color:var(--ink)}
+.yb.sel{background:var(--paper-3)}
+#after[data-replay] .yb.sel{background:none}
+.yb.off .jt i,.yb.off .jc{color:var(--signal-ink)}
+@media (hover:hover) and (pointer:fine){.yb:hover .jt,.yb:hover .jc{color:var(--ink)}.yb.off:hover .jc{color:var(--signal-ink)}}
+.yb:active{background:var(--rule-soft)}
 .yb:focus-visible{outline-offset:-2px}
-.ystat{display:flex;align-items:center;justify-content:space-between;gap:var(--s3) var(--s5);flex-wrap:wrap;
-  max-width:55rem;min-height:44px;margin:var(--s3) auto 0}
-.routes{font:500 var(--t-caption)/1.3 var(--sans);color:var(--ink-2);font-variant-numeric:tabular-nums;margin-left:auto}
+#after[data-replay] .yb:not(.seen) .jc{opacity:0}
+.yb .jc{transition:opacity 420ms var(--e-out),color var(--d-2) var(--e-out)}
+.ystat{display:flex;align-items:center;justify-content:space-between;gap:var(--s2) var(--s4);min-height:44px;justify-content:flex-start;margin-top:2px}
+.routes{white-space:nowrap;font:500 var(--t-caption)/1.3 var(--sans);color:var(--ink-2);font-variant-numeric:tabular-nums}
 .walk{display:flex;align-items:center;gap:var(--s3);padding:var(--s1) var(--s1) var(--s1) var(--s4);
   border-radius:var(--r-pill);background:var(--paper-3);opacity:0;visibility:hidden;transform:translateY(4px);
   transition:opacity var(--d-2) var(--e-out),transform var(--d-3) var(--e-out),visibility 0s linear var(--d-2)}
@@ -906,32 +1115,72 @@ export const EXPLORE = `
 .back::before{content:"";position:absolute;inset:-4px 0}
 @media (hover:hover){.back:hover{background:#000}}
 .back:active{transform:scale(.97)}
-.jbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,22rem);column-gap:var(--s8);align-items:start}
-.jcard{margin:0}
-.jcard .face{position:relative;background:var(--paper);border-radius:var(--r-m);overflow:hidden;
-  box-shadow:0 0 0 var(--hair) var(--rule);transform-origin:50% 50%}
-.jcard .face::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  border:1px dashed var(--ink-3);opacity:0;transition:opacity var(--d-2) var(--e-out)}
-.jcard.off .face{box-shadow:none}
-.jcard.off .face::after{opacity:1}
-.jcard .plate{aspect-ratio:1280/400;border-bottom:var(--hair) solid var(--rule-soft);overflow:hidden}
-.jcard .plate svg{width:100%;height:100%;display:block}
-.jcard .cap{display:flex;flex-direction:column;gap:2px;padding:var(--s4) var(--s5)}
-.jcard .rt{font:600 var(--t-caption)/1.4 var(--sans);color:var(--ink-2)}
-.jcard .rc{font:400 var(--t-sub)/1.4 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink)}
-.jcard .rterm{font:italic 400 var(--t-caption)/1.4 var(--sans);color:var(--ink-2)}
-.jcard .learn{display:none;margin:var(--s4) 0 0 var(--s5);padding-left:var(--s4);border-left:1.5px solid var(--ink);
-  font:400 var(--t-sub)/1.5 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink-2);text-wrap:pretty}
-.jcard.learned .learn{display:block}
 .r-paras .endline{font-size:var(--t-sub);line-height:1.55;margin-bottom:var(--s4)}
 .r-paras .endline:last-child{margin-bottom:0}
-.play-end{margin-bottom:var(--s9)}
+.r-paras.three{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,4fr);column-gap:var(--s7);padding:0 var(--s3);margin-top:var(--s4)}
+.r-paras.three .endline{font-size:17px;margin:0}
+.r-paras.three .endline:first-child{font:400 var(--t-lead)/1.25 var(--serif);letter-spacing:var(--tr-lead);text-wrap:balance}
+
+.five,.onward{margin-top:clamp(72px,13svh,150px)}
+.five-lead{font:400 var(--t-title)/1.18 var(--serif);letter-spacing:var(--tr-title);max-width:20em;margin:0;text-wrap:balance}
+.five .shot{height:clamp(220px,46svh,520px);margin-top:calc(-1 * var(--s5))}
+.five-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto 1fr;column-gap:var(--s5);margin-top:calc(-1 * var(--s3))}
+.cvoice{padding:0;grid-row:1/span 3;display:grid;grid-template-rows:subgrid}
+.cvoice.show{transition:opacity 520ms var(--e-enter),transform 680ms var(--e-enter)}
+.clabel{font:600 var(--t-caption)/1.4 var(--sans);color:var(--ink)}
+.cschool{font:italic 400 var(--t-sub)/1.4 var(--serif);color:var(--ink-2);margin-bottom:var(--s2)}
+.cline{font:400 var(--t-sub)/1.45 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink);text-wrap:pretty}
+.five .last{max-width:none;margin:var(--s7) 0 0;font:400 var(--t-lead)/1.3 var(--serif);letter-spacing:var(--tr-lead)}
+.cv5{opacity:0;transform:translateY(10px);transition:opacity 420ms var(--e-out),transform 620ms var(--e-enter);cursor:default}
+.cv5.in{opacity:1;transform:none}
+.cvoice>*{transition:opacity var(--d-3) var(--e-out)}
+.five[data-on] .cv5:not(.on){opacity:.22}
+.five[data-on] .cvoice:not(.on)>*{opacity:.35}
+
+.onward .shot{height:clamp(200px,42svh,460px)}
+.onward .end-grid{margin-top:var(--s5);column-gap:var(--s8)}
+.endline.big{font:400 var(--t-lead)/1.38 var(--serif);letter-spacing:var(--tr-lead);text-wrap:pretty}
+.onward .navrow{flex-direction:row;align-items:center;gap:var(--s5);margin-top:var(--s5)}
+/* what waits behind the glass: four lives, not yet anyone's. It clears a
+   little when you reach for the way in. */
+.veiled #sy-scene .friend path,.veiled #sy-scene .friend circle{fill:#A6A6B0;stroke:#A6A6B0}
+.veiled #sy-scene .friend .fn,.veiled #sy-scene .friend .fs2{fill:none}
+.veiled svg{filter:blur(5px);transition:filter 700ms var(--e-out)}
+.veiled.clear svg{filter:blur(2px)}
+.veiled .sack,.veiled .brk,.veiled .fl:not(.fl-worstoff),.veiled .dr:not(.dr-shut){display:none}
+.onward+.end-colophon{margin-top:var(--s8)}
+
+.lives.two{margin:0;padding:0;border:0}
+.lives.two .lives-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,25rem);column-gap:var(--s8);align-items:start;margin-bottom:0}
+.lives.two .end-title{margin:0}
+.lives.two .walk{grid-column:2;justify-self:start}
+@media (min-width:900px){.lives.two .chamber{position:relative;height:clamp(150px,38svh,440px);margin-bottom:var(--s4)}.lives.two .chamber::after{display:none}
+  .lives.two .chamber{-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+  /* a page that scrolls says so: its words fade at the foot, never cut through */
+  #stage[data-phase="end"] #room{-webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 34px),transparent)}}
+
+@media (max-width:1099px){.r-paras.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r-paras.three .endline:first-child{grid-column:1/-1;margin-bottom:var(--s4)}}
 @media (max-width:899px){
-  .jbench{grid-template-columns:minmax(0,1fr);row-gap:var(--s6)}
-  .jcard .cap{padding:var(--s3) var(--s4)}
-  .jcard .learn{margin:var(--s3) 0 0 var(--s4);padding-left:var(--s3)}
+  .aft-head,.lives.two .lives-head{grid-template-columns:minmax(0,1fr);row-gap:var(--s4)}
+  .lives.two .walk{grid-column:1}
+  .aft-head{display:contents}
+  .play-end{display:flex;flex-direction:column}
+  .aft-head>div:first-child{order:0}.play-end>.shot{order:1}.play-end>.bay{order:2}.aft-head .note{order:3}.play-end>.r-paras{order:5}
+  #after .shot{margin-top:var(--s3);height:clamp(150px,27svh,300px)}
+  .note{min-height:0;padding:var(--s3) 0 0}
+  .yb{align-items:center;padding-left:0;padding-right:0;min-height:72px}
+  .yb .jt>span,.yb .jc{display:none}
+  .yb.sel .jt i{color:var(--ink)}.yb.off .jt i{color:var(--signal-ink)}
+  .r-paras.three{padding:0}
+  .r-paras.three{display:block}
+  .r-paras.three .endline{margin-bottom:var(--s4)}
+  .five .shot{margin-top:0;height:clamp(170px,28svh,320px)}
+  .five-cols{display:block;margin-top:0}
+  .cvoice{display:block;padding:var(--s3) 0;border-top:var(--hair) solid var(--rule)}
+  .cv5 .lead{display:none}
+  .onward .shot{height:clamp(170px,28svh,320px)}
+  .onward .navrow{flex-wrap:wrap}
 }
-@media (max-width:700px){.jcard .plate{aspect-ratio:16/10}}
 
 /* the wash: a changed sentence is set on a grey band that fades back into the
    sheet, with a hairline in the margin where the eye starts reading */
@@ -1011,7 +1260,6 @@ export const EXPLORE = `
 }
 /* first under the title, the rules need no rule above them; the life you
    drew follows as its own section, as the yard's card does in chapter one */
-.end-title+.lives{margin-top:var(--s6);padding-top:0;border-top:0}
 .lives+.end-grid{margin-top:var(--s9);padding-top:var(--s7);border-top:var(--hair) solid var(--rule)}
 
 /* — one column: the rule columns stack, each one cause, effect and name in
@@ -1040,8 +1288,6 @@ export const EXPLORE = `
   #room{margin:0 calc(-1 * var(--side));padding-left:var(--side);padding-right:var(--side)}
   #stage:not([data-phase="end"]) #scene{width:auto;margin:0 calc(-1 * var(--side))}
 }
-/* a short window on a desk: the map gives up its place so Begin is in view */
-@media (max-height:700px) and (min-width:900px){.cover .b-yard{display:none}}
 /* — a phone, held sideways: the drawing on the left for the whole height, the
      words beside it, and the choice (or the way on) pinned under them. — */
 @media (max-height:500px) and (min-width:560px){
@@ -1062,7 +1308,7 @@ export const EXPLORE = `
   .choice{min-height:48px;padding:var(--s2)}
   .stakes{margin-bottom:var(--s2)}
   .sit.lede,.sit{margin-bottom:var(--s2)}
-  .cover .b-yard,.cover .b-meta{display:none}
+  .cover .b-meta{display:none}
   .b-hook{margin-top:var(--s2)}
   .cover .b-go{position:sticky;bottom:0;z-index:2;align-self:stretch;margin-top:var(--s2);padding:var(--s3) 0 var(--s2);
     background:linear-gradient(rgba(251,251,253,0),var(--paper-2) var(--s3))}
@@ -1146,12 +1392,12 @@ export function railTop(current: 1 | 2): string {
 
 /** The bottom edge. `track` replaces the ticks with another record of the
  *  way through (chapter one draws its yard there). */
-export function railBottom(progressLabel: string, track = `<span class="ticks" id="ticks"></span>`): string {
+export function railBottom(progressLabel: string, track = `<span class="ticks" id="ticks"></span>`, first = ""): string {
   return `<footer class="rail bot">
     <div id="progress" role="group" aria-label="${esc(progressLabel)}">
       <span class="n" id="stepn"></span>${track}
     </div>
-    <div class="aside"><p id="hint" aria-hidden="true"></p><nav class="colophon" aria-label="Elsewhere">${colophon()}</nav></div>
+    <div class="aside"><p id="hint" aria-hidden="true"></p><nav class="colophon" aria-label="Elsewhere">${first}${colophon()}</nav></div>
   </footer>`;
 }
 
@@ -1230,5 +1476,7 @@ export const MOTION = {
   hush: 2200,     /* after the strike: the picture and one line, nothing else to do */
   settle: 1400,   /* after a rule: the lives behind the glass finish changing before anyone speaks */
   hold: 260,      /* the chosen row holding before the words change */
+  replay: 6400,   /* the ending drives your route once more: about a second a junction */
+  bridge: 9000,   /* a card that explains the change of place: time to read it twice; any key or tap goes on */
   card: 760,      /* the title card holding the white between moments */
 } as const;

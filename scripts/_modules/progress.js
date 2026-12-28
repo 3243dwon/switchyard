@@ -34,6 +34,15 @@ function createProgress(key){
   };
 }
 
+/* What the reader answered at the first junction, from chapter one's saved run
+   (`limits` are its junctions' choice counts): 0 or 1, or null if they have not
+   been there. Chapter two asks before it offers the way back, and the return
+   asks before it plays. */
+function firstAnswer(saved, limits){
+  var r = readDigits(saved, limits, 1);
+  return r ? r[0] : null;
+}
+
 /* the address's #a=1&b=2, as an object */
 function readHash(){
   var o = {};

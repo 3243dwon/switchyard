@@ -90,7 +90,7 @@ numeral.
 The trolley problem was published in 1967 as a diagram; the melodrama came later.
 A saturated dusk with a bloom on impact makes five deaths look like a film still,
 and the reader gets to *feel* something instead of *decide* something. The white
-room refuses that trade: near-white ground, one uninterrupted sheet, New York for
+room refuses that trade: near-white ground, one uninterrupted sheet, Newsreader for
 the fiction and SF Pro for the interface, and greyscale everywhere except a single
 signal colour that belongs to the hazard and to nothing else.
 
@@ -112,19 +112,67 @@ and a few generated ones in all four styles.
 Both chapters run the same four beats with the same parts, so the second one
 plays like a new level of the same game rather than another site.
 
-- **The cover is the drawing.** The kicker and title sit over the first picture,
-  and the picture itself is pressable: clicking it begins, like Begin does.
-  Reaching for Begin (pointer or focus) makes the picture stir. In chapter one
-  the trolley creeps up its run-up; in chapter two the panes part slightly and
-  the signal bracket hops between the four lives behind the glass. Pressing
-  Begin steps into that picture: the title fades and the drawing
-  rises into place. There is no credit on a cover; the longer introduction
-  waits below the fold.
+- **The front door is one picture.** Chapter one's cover (`FRONT` in
+  `_design.ts`, keyed on `data-cover`) is the way into the whole thing, so it
+  says the name, asks the question, and shows the first junction running from
+  one edge of the window to the other. There is one button. The words stand on
+  the window's own margin, not the frame's, as on a poster. The trolley comes
+  into view once and rests; it inches on while Begin or the drawing is held
+  under the pointer and slows when let go. A pointer over the five, or the one,
+  draws the line that would reach them. Coming back part-way, the picture is the
+  junction you had reached (`data-cover="back"`), kept clear of the words.
+- **Begin does not change pages.** The words leave, and the same drawing comes
+  down from the window into the moment's plate (`settle()` in `play.ts`), the
+  trolley still where it stood. The two framings are matched on the drawing's
+  own coordinates, so it holds for all six junctions and at any size.
+- **Chapter two's cover is the drawing too.** The kicker and title sit over the
+  picture, and the picture is pressable, like Begin. Reaching for Begin makes
+  the panes part slightly and the signal bracket hop between the four lives
+  behind the glass. The title fades and the drawing rises into place. There is
+  no credit on a cover; the longer introduction waits below the fold.
+- **One typeface for the fiction.** Newsreader, roman and italic, cut to Latin
+  and one weight (`scripts/_assets/newsreader-*.woff2`, about 105 KB for both,
+  OFL, inlined by `_design.ts`), so the words look the same on every machine.
+  The interface keeps the system sans.
+- **The drawing keeps the window.** While a moment is open (`STAGE` in
+  `_design.ts`, both chapters) the picture runs from edge to edge and up behind
+  the header, and the words stand under it in one band: the moment's name and
+  what changed on one line, then the reading and the choice. The band's height
+  is `--band`; the picture takes the rest.
+- **The drawing answers the hand.** In each of chapter one's drawings one thing
+  is yours to use (`HANDLE` in `play.ts`): the lever, the man at the rail, the
+  instruments, the car. Pointing at it is considering that choice, and says so;
+  pressing it is making it. A finger cannot point, so the first touch considers
+  and the second acts. Doing nothing has no handle, only words. Considering a
+  choice, from the picture or from its row, shows the line, a faint stroke under
+  whoever it would reach, and the lever giving a little. The row and the picture
+  always light together.
+- **A voice looks at something.** While a voice speaks, the part of the drawing
+  it is about stays and the rest goes quiet (`LOOK` in `play.ts`): the counter
+  sees two groups, the line what was done and to whom, the carer the one, the
+  bargain everyone, the mirror you.
+- **Going on is travelling, where there is a track.** The switch, the bridge and
+  the loop are laid end to end on one line and the camera goes along it
+  (`travel()`), one window's width, while the next moment's name and its one
+  change stand alone in the band below; the rest of the words wait `YM.read`
+  after it lands. The ward and the road are other places, so going to them, and
+  back to the line, turns the page with a title card. Never slide a railway into
+  a hospital. Pointing at a junction on the bottom rail says what you did there.
+- **An ordinary place.** Round every scene there is somewhere: a fence, the
+  gang's hut, sleepers waiting, a toolbox and a flask; on the road a wall,
+  trees, a bench (`env` in `scene.js`). It is always paler and thinner than the
+  people, never in the signal colour, never between the reader and a party, and
+  the same at the first junction and at "the one you love", which must match.
+- **Drawn for the size it is shown.** A figure is one silhouette from across the
+  room and a drawing up close: `seam` lines (class `fs`, close to the ink) mark
+  sleeves, lapels and hems, and vanish when the figure is dead. Anything
+  enlarged is looked at again at 2x before it ships. Nobody's head goes under
+  the header and nobody's feet go into the fade.
 - **The yard is the route map.** `yard({ n })` in `_design.ts` draws a chapter as
   a signal-box diagram: one main line, and at each junction a loop that leaves it
-  and comes back. One geometry at three sizes: `map dream` on chapter one's
-  cover (an imagined route, dashed), the strip on the bottom rail while you play,
-  and `big all` on the ending. Chapter two uses the same yard with three
+  and comes back. One geometry at two sizes: the strip on the bottom rail while you play,
+  and `big all` on the ending. It is not on the cover: a map means nothing until
+  you have been somewhere. Chapter two uses the same yard with three
   junctions, one per rule. Set legs are drawn in signal, because the route is
   the hazard's own trail, abstracted.
 - **After a choice, first the picture, then the words.** The scene is held with
@@ -164,11 +212,17 @@ plays like a new level of the same game rather than another site.
   any, the ones on screen (`#route=101100&try=…`, `#rules=021&life=…`), so a
   copied link opens that ending, after its cover. A link that does not read
   cleanly is ignored whole (`test/progress.test.ts`).
-- **Nothing moves on its own for long.** The covers' idle motion rests after
-  about five seconds (`T.idle`) and wakes under the pointer or the keyboard.
+- **The last thing is a choice.** Chapter two's way out leads back to chapter
+  one's page (`#return=1`), which plays the first junction once more and then
+  sets the two answers side by side. `&now=` keeps this time's answer through a
+  reload. A route that arrives on a link is not saved in the tab, so it is never
+  taken for the reader's own first answer.
+- **Nothing moves on its own for long.** The covers' own motion rests within
+  five seconds and wakes under the pointer or the keyboard.
 
 The share card (`node scripts/og.ts`, written to `scripts/_assets/og.png`) is
-chapter one's cover photographed: the kicker and title, the first junction with
-the trolley at the edge of the drawing, and the yard map with one route
-imagined. It is built from the cover's own classes, so rerun it whenever the
-cover changes.
+the front door photographed: the name, the question, and the first junction
+running off both edges with the trolley coming in. It is built from the cover's
+own classes, so rerun it whenever the cover changes.
+
+**Nobody here is a ghost.** At the junctions people are silhouettes, because the reader does not know them. The five voices came the whole way, so when they are drawn, in the endings, they have faces, clothes of their own and something in their hands, and at most the start of a smile. The four lives behind the glass are light grey and only slightly blurred: people waiting, never dark shapes. When the veil lifts they are people too, drawn by the same hand: yours in its own clothes, the other three on plain paper. The stranger's hands are empty, because the words say so.

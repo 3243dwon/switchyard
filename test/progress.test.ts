@@ -16,6 +16,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = readFileSync(join(root, "scripts/_modules/progress.js"), "utf8");
 const readDigits = new Function(`${SRC}\nreturn readDigits;`)() as (s: unknown, limits: number[], need: number) => number[] | null;
 
+const firstAnswer = new Function(`${SRC}\nreturn firstAnswer;`)() as (s: unknown, limits: number[]) => number | null;
+
 const ONE = [2, 2, 2, 2, 2, 2];          // six junctions, two choices each
 const TWO = [3, 3, 3];                   // three rules, three choices each
 
@@ -37,5 +39,17 @@ describe("reading a saved run or a link", () => {
     }
     assert.equal(readDigits("031", TWO, 3), null, "a choice past the round's last");
     for (const bad of [null, undefined, 101100, ["1"], {}]) assert.equal(readDigits(bad, ONE, 1), null);
+  });
+});
+
+describe("coming back to the first junction", () => {
+  test("the first answer is the first digit of the run, finished or not", () => {
+    assert.equal(firstAnswer("011111", ONE), 0);
+    assert.equal(firstAnswer("100000", ONE), 1);
+    assert.equal(firstAnswer("1", ONE), 1);
+  });
+
+  test("with no run, or one that does not read cleanly, there is nothing to come back to", () => {
+    for (const none of [null, undefined, "", "2", "1x", "1011001"]) assert.equal(firstAnswer(none, ONE), null, `"${none}"`);
   });
 });
