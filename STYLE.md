@@ -224,3 +224,5 @@ The share card (`node scripts/og.ts`, written to `scripts/_assets/og.png`) is
 the front door photographed: the name, the question, and the first junction
 running off both edges with the trolley coming in. It is built from the cover's
 own classes, so rerun it whenever the cover changes.
+
+**Nobody here is a ghost.** At the junctions people are silhouettes, because the reader does not know them. The five voices came the whole way, so when they are drawn, in the endings, they have faces, clothes of their own and something in their hands, and at most the start of a smile. The four lives behind the glass are light grey and only slightly blurred: people waiting, never dark shapes.

@@ -236,7 +236,7 @@ They state what changed and nothing more. They never say what it means: the endi
 | line (was `faith`) | The one who keeps faith | **The one who holds the line** | "Faith" reads as religion, and this voice is duty, not religion. "Line" echoes both the moral line and the track. |
 | tend | The one who tends the wound | (same) | |
 | agree | The one who asks what we agreed | **The one who asks what we'd agree to** | Nothing was ever agreed. Contractualism asks what we *would* agree to, and the bridge depends on that reading. |
-| virtue | The one who would be the person worth being | **The one who watches who you become** | Half the length (it wrapped badly in the 10rem column). Its lines used to read "You are the kind who…", which was a verdict; they now name what a choice exercised, mirrored across both choices (see below). |
+| virtue | The one who would be the person worth being | **The one who cares about who you become** (was "watches", which sounded like being spied on) | Half the length (it wrapped badly in the 10rem column). Its lines used to read "You are the kind who…", which was a verdict; they now name what a choice exercised, mirrored across both choices (see below). |
 
 The voice key is now `line` everywhere (it was `faith`); audio indices are unchanged.
 

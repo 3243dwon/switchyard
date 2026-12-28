@@ -619,6 +619,9 @@ const PAGE_CSS = `
 #sy-scene[data-floor="desert"] #sy-fall{transform:translateY(70px)}
 #sy-scene[data-door="shut"] #sy-guest,#sy-scene[data-door="ajar"] #sy-guest{transform:translate(-62px,6px)}
 
+/* behind the glass they are people waiting, not shadows: a light grey, and
+   enough of an outline to see how each one stands */
+#sy-scene:has(~#veil:not(.open)) .fig .fo path,#sy-scene:has(~#veil:not(.open)) .fig .fi path:not(.fd){fill:#9C9CA8;stroke:#9C9CA8}
 /* the bracket only closes around the life you actually drew */
 #sy-scene .brk path{stroke:${C.signal};stroke-width:1.75}
 #sy-scene .brk{opacity:0;transition:opacity var(--d-3) var(--e-out) 300ms}
@@ -632,14 +635,14 @@ const PAGE_CSS = `
    It sits on the plate like a pane on a drawing — a radius, a hairline edge,
    a seam where the two halves meet — so it reads as an object in the room. */
 /* the blur follows the size of the drawing: enough to hide who, never what changed */
-#veil{--blur:13px;position:absolute;inset:0;display:flex;pointer-events:none;overflow:hidden;border-radius:var(--r-l)}
+#veil{--blur:8px;position:absolute;inset:0;display:flex;pointer-events:none;overflow:hidden;border-radius:var(--r-l)}
 /* the glass's edge: drawn above the panes (an inset shadow on #veil itself
    would sit under them and be blurred away), and gone with the glass, so no
    empty frame is left around the plate once the veil has lifted */
 #veil::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08);transition:opacity var(--d-3) var(--e-out)}
 #veil.open::after{opacity:0}
-@media (max-width:899px){#veil{--blur:6px}}
+@media (max-width:899px){#veil{--blur:4.5px}}
 .vpane{flex:1;background:rgba(251,251,253,.36);
   -webkit-backdrop-filter:blur(var(--blur)) saturate(140%);backdrop-filter:blur(var(--blur)) saturate(140%);
   transition:transform 700ms var(--e-enter)}
@@ -655,7 +658,7 @@ const PAGE_CSS = `
 }
 @media (min-width:900px) and (min-height:501px){
   #stage{--band:340px}
-  #stage:not([data-phase="end"]) #veil{--blur:19px}
+  #stage:not([data-phase="end"]) #veil{--blur:10px}
   #stage:not([data-phase="end"]):not([data-phase="begin"]) #scene{padding-top:0}
 }
 
@@ -682,6 +685,7 @@ const PAGE_CSS = `
   .cover .b-sub{font:400 clamp(15px,1.2vw,19px)/1.5 var(--serif);color:var(--ink-2)}
   .cover .b-note{display:none}
   .cover .b-go{order:2;margin-top:auto;display:flex;align-items:center;gap:var(--s5)}
+  .cover .b-go .advance.quiet{min-height:0;padding:var(--s2) 0;box-shadow:none;font:500 var(--t-sub)/1.2 var(--sans)}
   .cover .b-meta{order:3;margin-top:var(--s4)}
 }
 @media (min-width:900px) and (max-height:760px){.cover .b-more{display:none}}
