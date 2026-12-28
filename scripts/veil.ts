@@ -365,7 +365,7 @@ const APP = `
         textEl.innerHTML='<div class="ca"><p class="title line">'+r.title+'</p>'+
           '<p class="did line" id="did" tabindex="-1">'+c.label+'</p>'+
           LEARN.replace('{body}',function(){ return '<p class="fterm">'+L.name+'</p>'+(L.who?'<p class="fwho">'+L.who+'</p>':'')+
-          '<p class="flearn">'+L.line+'</p>'; })+'</div>'+
+          '<p class="flearn">'+L.line+'</p><p class="connection">'+esc(c.connection)+'</p>'; })+'</div>'+
           '<div class="cb">'+VROW+'</div>'+nextBtn(last?W.lastRoundButton:UI.next);
         Array.prototype.forEach.call(textEl.querySelectorAll('.tok'),function(b){ b.onclick=function(){hear(b,c);}; });
         T.recompose($('speech'),''); T.disclose($('ask'),follow);
@@ -468,8 +468,10 @@ const APP = `
     DATA.rounds.forEach(function(r,k){
       Array.prototype.forEach.call(textEl.querySelectorAll('input[name="rule'+k+'"]'),function(inp){
         var on=+inp.value===SEL[r.id]; inp.checked=on; inp.parentNode.classList.toggle('on',on); });
-      var L=DATA.leans[pk[k].lean]||{};
-      T.recompose($('ln'+k),'<p class="nm">'+L.name+'</p><p class="who">'+(L.who||'')+'</p><p class="nl">'+L.line+'</p>');
+      var L=DATA.leans[pk[k].lean], choice=r.choices[SEL[r.id]];
+      T.recompose($('ln'+k),'<p class="connection">'+esc(choice.connection)+'</p>'+
+        '<details><summary class="ask">'+esc(L.name)+' '+${JSON.stringify(icon("plus"))}+'</summary>'+
+        (L.who?'<p class="who">'+esc(L.who)+'</p>':'')+'<p class="nl">'+esc(L.line)+'</p></details>');
       if(SEL[r.id]!==WROTE[r.id]) n++;
     });
     DATA.positions.forEach(function(p){ T.recompose($('lf-'+p.id),lifeUnder(pk,p,DATA).fate); });

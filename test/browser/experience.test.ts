@@ -512,3 +512,33 @@ test("reduced motion waits for the council before sounding the five voices in se
   assert.deepEqual(log.map(c => c.index), [0, 1, 2, 3, 4]);
   for (let i = 1; i < log.length; i++) assert.ok(log[i].at - log[i - 1].at >= 200);
 });
+
+test("every rule asks its own question both after choosing and when trying it", async t => {
+  const page = await openPage(t, true, true);
+  await page.setViewportSize({ width: 320, height: 568 });
+  const questions = new Set<string>();
+  for (let i = 0; i < 3; i++) {
+    await page.goto(base + "veil.html?trial=" + i);
+    await page.evaluate(() => sessionStorage.clear());
+    await page.reload();
+    await page.tap("#beginBtn");
+    await page.tap("#next.show");
+    const replies: string[] = [];
+    for (let j = 0; j < 3; j++) {
+      await page.locator(".choice").nth(i).tap();
+      await page.tap("#ask");
+      const question = await page.locator("#fact .connection").innerText();
+      questions.add(question);
+      replies.push(question);
+      await page.tap("#next.show");
+    }
+    await page.waitForSelector("#born.show");
+    await page.keyboard.press("Escape");
+    await page.tap("#next.show");
+    await page.waitForSelector("#dpara");
+    assert.deepEqual(await page.locator(".lname .connection").allTextContents(), replies);
+    await page.locator(".lname summary").last().tap();
+    assert.ok(await page.locator(".lname .nl").last().isVisible());
+  }
+  assert.equal(questions.size, 9);
+});

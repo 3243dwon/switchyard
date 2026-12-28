@@ -82,13 +82,13 @@ The contractualist asks a version of one question after every choice ("Blind to 
 
 ### Chapter two: three rules, then a life (rolled out 2026-12-05)
 
-Same treatment as chapter one: something to play, a name for every choice if you ask for it, voices tapped rather than read.
+As in chapter one, the reader acts before opening a related idea or reading a voice.
 
 1. **Cover.** `two.begin.hook` is the one-breath invitation: "Three rules, four lives, one of them yours. Write the rules blind, then switch any rule and watch whose life changes." It is the most important line on the page. Then `sub`, `note` and `meta`.
-2. **Each of the three rounds** ("Rule {n} of 3", `two.play.round`): the `lede` says which rule this is, and the reader chooses one of three. The order is harvest (what everyone makes together), then floor (what happens to anyone who falls), then stranger (who counts as one of us).
+2. **Each of the three rounds** ("Rule {n} of 3", `two.play.round`): the `lede` says which rule this is, and the reader chooses one of three. The harvest divides nine sacks this year. The floor asks what someone can count on next year. A stranger arrives after the grain is divided. Membership opens the door to supper and the next harvest. All 27 combinations keep the nine sacks in place.
    - **The outcome** of the choice.
-   - **The learn card**, folded under one line until the reader opens it: `two.play.learnLead` ("Your rule has a name"), then `_veil.json leans[choice.lean]`, which gives `name`, `who` (blank when no single name is honest) and `line` (one verified fact, sources in §10). Each lean is reached from more than one round (equal: harvest and stranger; worstoff: all three; desert: all three; sum: floor only), so every `line` has to read well after each choice that leads to it.
-   - **The five voices**, tap to hear: `two.play.voicesPrompt`, then one chip per voice (`voices.short`, with the full `label`, the `school` and the line), in any order, one at a time.
+   - **The learn card**, folded under one line until the reader opens it: `two.play.learnLead` ("A related idea"), then `_veil.json leans[choice.lean]`, which gives `name`, `who` (blank when no single name is honest) and `line` (one verified fact, sources in §10). Close with the particular choice’s `connection` question. Several policies can raise the same idea without defining it. The mapping spans the rounds (equal: harvest and stranger; worstoff: all three; desert: all three; sum: floor only), so every `line` has to read well after each choice that leads to it.
+   - **The five voices**, choose one to read: `two.play.voicesPrompt`, then one chip per voice (`voices.short`, with the full `label`, the `school` and the line), in any order, one at a time.
    - Continue.
 3. **The veil lifts.** One of four lives is drawn: `two.born` + `positions[].label`, the life's `fate[lean][pos]` (where `lean` is the lean of the rule that governs that life, §6b), and its three `revealVoices`.
 4. **The ending.** The reader's three rules (`rulesLead`, with `governs` on the rule that decided the drawn life) and the drawn life's paragraph (`ending.<key>`, §6b). The reader can **switch any of the three rules** and watch the lives that rule governs (`positions[].name` + `fate[lean][pos]`, under `livesLead`, `livesHint` and `drawn`) change: harvest decides two lives, floor and stranger one each, so a switch moves one or two of the four, never all. The drawn life's paragraph changes when its own rule does. `walking` and `back` frame the what-if. Then `ending.close`, the council (`voices.close.two`), and the close of the whole piece (`two.ending.final`).
@@ -103,7 +103,7 @@ The close for the whole piece, after the council:
 > In chapter one you were inside the moment, with your own hands and one life at a time. Here you had as long as you liked, no idea who you were, and everyone at once.
 > Almost no one ever stands at a lever. Rules get written every day, by school councils, companies and parliaments, and nobody writing them can see every life they will reach.
 
-It describes, and the reader draws the conclusion. For a reader who has answered the first junction, the ch2 ending then offers "Back to the first junction" (below). One who came straight to chapter two has no first answer to return to, so they get "Back to the beginning", and the piece ends there. Both can "Write the rules again".
+It describes, and the reader draws the conclusion. For a reader who has answered the first junction, the ch2 ending then offers "Answer the first question again" (below). One who came straight to chapter two has no first answer to return to, so they get "Back to the beginning", and the piece ends there. Both can "Write the rules again".
 
 ### The return: the first junction, unchanged
 
@@ -204,7 +204,7 @@ When it opens, the route is driven once more and the picture follows it, junctio
 | `_veil.json ending.{weakestFloor, weakestNoFloor, strangerOpen, strangerWaits, averageShared, averageKeeps, fortunateShares, fortunateKeeps}` | one paragraph, keyed by the drawn life and the governing rule (§6b). These were renamed from `served / betrayed / strangerServed / strangerBetrayed / averageServed / averageBetrayed / sacrifice / windfall`, which were verdict words. They are written in the past tense for the life the reader **drew** ("you were born…"). A view that shows all four lives should use `fate[lean][pos]`, which reads as "if this were you". |
 | `_veil.json positions[].name` | short name of each life, for the four-lives view. True under any rules: "Too sick to work", "The stranger", "The wide middle", "Strong and able". |
 | `two.ending.livesLead`, `livesHint`, `drawn` | the four-lives view: its lead, the invitation to change a rule, and the tag on the life the reader drew |
-| `two.ending.namesLead` + `_veil.json leans.<lean>.{name, who, line}` | "Philosophers have names for these rules" (true both for the rules written and for rules switched to while walking, so one key serves both): for each lean among the rules on screen, its name, who and when (`who` is `""` when no single name is honest, as for strict equality), and one verified fact (≤ 2 sentences, ≤ 45 words; sources in §10) |
+| `two.ending.namesLead`, `choice.connection` and `leans[choice.lean]` | Each option asks a different question. The related idea opens to reveal its history. Changing the rule updates both. |
 | `two.ending.walking`, `back` | status while the reader tries rules they did not write, and the way back. `walking` may contain `{n}` (rules switched); the UI fills it if present. |
 | `two.ending.wrote` | screen-reader suffix after the option the reader originally wrote, which keeps a ring on its dot after they switch: "what you wrote", lower case, no verdict |
 | `_veil.json ending.close` | after that paragraph |
@@ -219,7 +219,7 @@ When it opens, the route is driven once more and the picture follows it, junctio
 | `two.ending.again` | nav, quiet → reload |
 | `attribution`, `sources` | colophon |
 
-The order of the ch2 ending screen: title → rulesLead + three rules (the governing one captioned with `governs`) → paragraph → close → councilLead → council → final ×2 → [Back to the first junction, or Back to the beginning] [Write the rules again] → colophon.
+The order of the ch2 ending screen: title → rulesLead + three rules (the governing one captioned with `governs`) → paragraph → close → councilLead → council → final ×2 → [Answer the first question again, or Back to the beginning] [Write the rules again] → colophon.
 
 **Removed 2026-12-05 (nothing in `scripts/*.ts` or `scripts/_modules/*.js` read them):** `voices.firstLead`, `one.ending.recordLead`, `one.ending.turn`. `ui.card` is `SITE.ui.card` in `_design.ts`, not a copy key; it is outside these files.
 
@@ -274,7 +274,7 @@ The tally covers the whole route. Each `how` line knows only the first three cho
 
 | life | `rule` | why |
 |---|---|---|
-| weakest (sick, can't work) | `floor` | "Someone is falling: illness, bad luck… How far down can they go?" |
+| weakest (sick, can't work) | `floor` | "Suppose next year someone is too ill to work. What can they count on?" |
 | stranger | `stranger` | the rule for exactly this person |
 | average | `harvest` | an ordinary worker's life is what the harvest rule does to what they make |
 | fortunate | `harvest` | what the strong keep is the harvest rule |

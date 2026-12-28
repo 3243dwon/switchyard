@@ -1339,7 +1339,12 @@ export const EXPLORE = `
 .nlead{grid-row:4;grid-column:1/-1;font:500 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);
   padding-top:var(--s5);border-top:var(--hair) solid var(--rule);margin-bottom:var(--s3)}
 .nlead-m{display:none}
-.lname .nm{font:italic 400 var(--t-lead)/1.2 var(--serif);letter-spacing:var(--tr-lead);color:var(--ink);text-wrap:balance}
+.connection{font:400 var(--t-body)/1.4 var(--serif);letter-spacing:var(--tr-body);text-wrap:pretty}
+.fact .connection{margin-top:var(--s3)}
+.lname summary{list-style:none}
+.lname summary::-webkit-details-marker{display:none}
+.lname details[open] .ask{color:var(--ink)}
+.lname details[open] .pv{transform:scaleY(0)}
 .lname .who{font:400 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-top:var(--s1)}
 .lname .who:empty{display:none}
 .lname .nl{font:400 var(--t-sub)/1.5 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink-2);margin-top:var(--s2);text-wrap:pretty}

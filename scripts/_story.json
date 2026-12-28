@@ -68,7 +68,7 @@
     },
     "progressLabel": "Progress through six junctions",
     "play": {
-      "voicesPrompt": "Five ways of seeing it. Tap any to hear one.",
+      "voicesPrompt": "Choose any voice to read its reply.",
       "learnLead": "This question has a name",
       "tapAgain": "Tap again",
       "junction": "Junction {n} of 6"
@@ -94,7 +94,7 @@
         "title": "The loop",
         "change": "A lever again, so no hands. But as on the bridge, only the man’s body would stop it.",
         "term": "the doctrine of double effect",
-        "learn": "Double effect is the idea that using someone as a means is worse than harming them as a side effect. Judith Jarvis Thomson built the loop in 1985 to test it; in a 2007 study, 56% allowed it, between the switch and the push.",
+        "learn": "Double effect asks whether the harm is part of the plan or a side effect you foresee. Judith Jarvis Thomson built the loop in 1985 to test it. In a 2007 study, 56% allowed it, between the switch and the push.",
         "past": ["did nothing", "pulled the lever"]
       },
       "ward": {
@@ -138,7 +138,7 @@
         "111": "You pulled the first lever, pushed the man off the bridge and pulled again at the loop. Three ways to save the five.",
         "110": "You pulled the first lever and pushed on the bridge, then left the loop alone. The loop kept the bridge’s trade and took away your hands, and that is where you stopped.",
         "101": "You pulled the first lever and the one at the loop. His body stopped the trolley there. On the bridge, where you would have had to push him, you held back.",
-        "100": "You pulled the first lever, then held back on the bridge and at the loop, where his body would be the brake. That is the line double effect draws: a death on the side track, but not a person used to stop it.",
+        "100": "You pulled the first lever, then held back on the bridge and at the loop. Only at the first junction would the five still live if the man stepped clear.",
         "011": "You left the first lever alone, then pushed on the bridge and pulled at the loop. Both times, his body was the brake.",
         "010": "Of the first three junctions, you acted only on the bridge, where you had to push the man yourself.",
         "001": "You held back at the switch and on the bridge, then pulled the lever at the loop. Of three ways to trade one for five, that was the only one you took.",
@@ -189,15 +189,15 @@
       "kicker": "Chapter two of two",
       "title": "The veil of ignorance",
       "sub": "In chapter one you decided inside the moment, one life at a time. Here you decide before anyone is born: three rules for a whole society, and only then do you find out which life in it is yours.",
-      "note": "After each rule you learn its name in philosophy, and the same five voices are waiting. Nothing is scored.",
+      "note": "After each rule you can read the five voices and explore a related idea in philosophy. Nothing is scored.",
       "meta": "Three rules · about five minutes · sound recommended",
       "hook": "Three rules, four lives, one of them yours. Write the rules blind, then switch any rule and watch whose life changes.",
       "resume": "Continue from rule {n}"
     },
     "progressLabel": "Progress through three rules",
     "play": {
-      "voicesPrompt": "Five ways of seeing this rule. Tap any to hear one.",
-      "learnLead": "Your rule has a name",
+      "voicesPrompt": "Choose any voice to read its reply.",
+      "learnLead": "A related idea",
       "round": "Rule {n} of 3"
     },
     "introTitle": "Before you are anyone",
@@ -209,19 +209,19 @@
     "ending": {
       "title": "What you wrote",
       "rulesLead": "Your three rules",
-      "governs": "This one decided the life you drew.",
+      "governs": "This rule shapes the life you drew.",
       "councilLead": "The same five voices wrote it with you, blind.",
       "final": [
         "At the lever, you can see the people on both tracks. When you wrote the rules, you couldn’t tell which life would be yours.",
         "Almost no one ever stands at a lever. Rules get written every day, by school councils, companies and parliaments, and nobody writing them can see every life they will reach."
       ],
       "home": "Back to the beginning",
-      "toReturn": "Back to the first junction",
+      "toReturn": "Answer the first question again",
       "again": "Write the rules again",
       "livesLead": "The same three rules, from inside each of the four lives",
-      "livesHint": "Change any rule and watch whose life changes with it.",
+      "livesHint": "Each life shows one rule at work. Try changing it.",
       "drawn": "the life you drew",
-      "namesLead": "Philosophers have names for these rules",
+      "namesLead": "Related ideas in philosophy",
       "asWritten": "Your original rule",
       "asTried": "The rule you’re trying",
       "walking": "Trying other rules",
