@@ -276,15 +276,13 @@ const APP = `
     if(RES){            // back into a saved run, or a linked ending
       RES.forEach(function(x,k){ var r=DATA.rounds[k], c=r.choices[x];
         picks.push({round:r.id,title:r.title,label:c.label,lean:c.lean,i:x}); });
-      var n=RES.length, life=LIFE, tr=TRY; RES=LIFE=TRY=null;
+      var n=RES.length, life=LIFE; RES=LIFE=null;
       if(n<LIM.length){ T.swap(function(){ round(n); },{out:${MOTION.base - 20}}); return; }
       if(!life){ lift(); return; }
       drawn={pos:life,round:lifeUnder(picks,life,DATA).round}; paintChamber();
       picks.forEach(function(p){ WROTE[p.round]=p.i; });
       settle(life); A.setMood('warm'); paintStrip();
-      T.swap(function(){ ending();
-        if(tr){ DATA.rounds.forEach(function(r,k){ SEL[r.id]=tr[k]; }); paintLives(); }
-        revealEnding(); },{out:${MOTION.base - 20}});
+      T.swap(function(){ ending(); revealEnding(); },{out:${MOTION.base - 20}});
       return;
     }
     T.swap(intro,{out:${MOTION.base - 20}});
@@ -483,7 +481,8 @@ const APP = `
 
   function ending(){
     clearTimers(); setPhase('end'); room.onclick=null; skip=null;
-    SEL={}; for(var id in WROTE) SEL[id]=WROTE[id];
+    // Draw and announce the linked rules together, without changing WROTE.
+    DATA.rounds.forEach(function(r,k){ SEL[r.id]=TRY?TRY[k]:WROTE[r.id]; });
     // the plate as it was left: your life bracketed, the others empty
     var s=qs('#sy-scene'), plate=s?s.outerHTML:'';
     sceneEl.innerHTML=''; textEl.className='ending';

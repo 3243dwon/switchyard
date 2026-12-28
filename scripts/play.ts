@@ -397,7 +397,7 @@ const APP = `
       var was=where();
       stage.removeAttribute('data-cover'); stage.removeAttribute('data-leave');
       ledeEl.hidden=true; ledeEl.innerHTML=''; room.scrollTop=0;
-      if(end){ ending(); if(TRY){ ROUTE=TRY.map(Boolean); TRY=null; paintYard(); recomposeParas(); } revealEnding(); return; }
+      if(end){ ending(); revealEnding(); return; }
       var f=crept0; late=T.reduced?0:${YM.settle - 420}; arrive(); renderScene(DATA[i],f); settle(was);
     },{out:${MOTION.base - 20}});
   }
@@ -728,10 +728,7 @@ const APP = `
   });
 
   /* ---- after ------------------------------------------------------------
-     STORY.md §6, verbatim: each paragraph compares two moments that differ by
-     one variable, so a different answer names the variable that moved you.
-     Checked by the story agent against all 64 paths, which is what lets the
-     ending yard drive any of them. */
+     The tally and comparisons in STORY.md §6 follow the route on the yard. */
   /* composeEnding(log, E) lives in _modules/story.js, so test/story.test.ts runs the same copy. */
 
   var ORIG=[], ROUTE=[], SEEN={}, SEL=0, ySvg=null, LEN=null;
@@ -823,7 +820,7 @@ const APP = `
     if(!replay) return; replay.forEach(clearTimeout); replay=null;
     $('after').removeAttribute('data-replay');
     Array.prototype.forEach.call(textEl.querySelectorAll('.yb'),function(b){ b.classList.add('seen'); });
-    var t=ySvg.querySelector('.ytro'); if(t&&t._a){ try{t._a.cancel();}catch(e){} t._a=null; }
+    roll(ySvg,routeD(ROUTE),'100%','100%',0);
   }
   function playBack(){
     var ms=${MOTION.replay}, bs=textEl.querySelectorAll('.yb'), at=runRoute(0,ms);
@@ -851,8 +848,12 @@ const APP = `
     sceneEl.innerHTML=''; sceneEl.removeAttribute('data-id');
     textEl.className='ending';
     A.setMood('warm');
-    ORIG=log.map(function(e){return !e.diesMany;}); ROUTE=ORIG.slice(); SEEN={}; SEEN[rkey(ROUTE)]=1; SEL=DATA.length-1; LEN=null;
-    var paras=composeEnding(log,E), btns='';
+    // A shared alternative is the first frame, even without a replay. Keep
+    // the actual run separate for Back, the hash and the final comparison.
+    ORIG=log.map(function(e){return !e.diesMany;});
+    ROUTE=TRY?TRY.map(Boolean):ORIG.slice();
+    SEEN={}; SEEN[rkey(ORIG)]=SEEN[rkey(ROUTE)]=1; SEL=DATA.length-1; LEN=null;
+    var paras=composeEnding(routeLog(ROUTE),E), btns='';
     DATA.forEach(function(d,k){
       btns+='<button type="button" class="yb" aria-pressed="false"><span class="jt"><i>'+(k+1)+'</i> <span>'+d.title+'</span></span><span class="jc"></span></button>';
     });
@@ -875,14 +876,19 @@ const APP = `
     textEl.innerHTML=h;
     ySvg=textEl.querySelector('.bay .yard');
     paras.forEach(function(s,k){ T.recompose($('ep'+k),s); });
-    var wait=0;
     Array.prototype.forEach.call(textEl.querySelectorAll('.yb'),function(b,k){
       var seg=ySvg.querySelectorAll('.yseg')[k], hl=function(on){ return function(){ seg.classList.toggle('hl',on); }; };
-      b.onclick=function(){ clearTimeout(wait); throwJ(k); };
-      // resting on a junction brings its picture up; only a click throws the switch
-      b.addEventListener('pointerenter',function(e){ hl(true)(); if(e.pointerType!=='mouse') return;
-        clearTimeout(wait); wait=setTimeout(function(){ endReplay(); select(k); },110); });
-      b.addEventListener('pointerleave',function(){ hl(false)(); clearTimeout(wait); });
+      var wait=0;
+      function cancelPreview(){ clearTimeout(wait); wait=0; }
+      b.onclick=function(){ cancelPreview(); throwJ(k); };
+      // The yard can appear under a stationary mouse after Begin. Only an
+      // actual movement onto a switch should interrupt the replay.
+      b.addEventListener('pointermove',function(e){
+        if(e.pointerType!=='mouse'||wait) return;
+        hl(true)();
+        wait=setTimeout(function(){ endReplay(); select(k); },110);
+      });
+      b.addEventListener('pointerleave',function(){ hl(false)(); cancelPreview(); });
       b.addEventListener('focus',function(){ hl(true)(); if(b.matches(':focus-visible')){ endReplay(); select(k); } }); b.addEventListener('blur',hl(false));
     });
     $('back').onclick=goBack;
@@ -913,8 +919,8 @@ const APP = `
     if(!T.reduced) $('after').setAttribute('data-replay','');
     T.revealLines($('after'),{selector:'.endline,.rise',stagger:70,start:T.reduced?0:120});
     focusQuiet($('etitle'));
-    if(T.reduced){ replay=[]; endReplay(); roll(ySvg,routeD(ROUTE),'100%','100%',0); }
-    else { SEL=-1; replay=[]; later(620,playBack); }
+    if(T.reduced){ replay=[]; endReplay(); }
+    else replay=[setTimeout(playBack,620)];
     revealCouncil(textEl,T,function(idx){ A.voice(idx,{ending:true}); });
     T.revealOnView(textEl.querySelectorAll('.onward .endline,.onward .shot'));
   }
