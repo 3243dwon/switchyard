@@ -42,6 +42,7 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:var(--paper-2)}
 .og #scene{position:absolute;left:0;right:0;top:206px;bottom:-44px;width:auto;aspect-ratio:auto;max-height:none}
 .og .f-ask{max-width:none;white-space:nowrap}
 .og #sy-world{mask:none}
+.og .env{display:none}
 `;
 
 const BODY = `<div class="og">

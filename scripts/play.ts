@@ -69,6 +69,7 @@ const DATA = prose.map((d) => {
     title: m.title,
     change: m.change,
     signpost: m.signpost || null,
+    bridge: m.bridge || null,
     kind: d.kind,
     mood: d.mood,
     counts: COUNTS[d.id] || { many: 5, few: 1 },
@@ -712,8 +713,8 @@ const APP = `
     else if(n<DATA.length){
       // off the line and into another place: that is a page, not a journey
       var d=DATA[n];
-      turning=T.turn({ card:{n:fmt(P.junction,{n:n+1}),t:d.title}, hold:${MOTION.card},
-        swap:function(){ look(null); i=n; renderScene(d); textEl.innerHTML=''; paintStrip(); },
+      turning=T.turn({ card:{n:fmt(P.junction,{n:n+1}),t:d.title,b:d.bridge||''}, hold:d.bridge?${MOTION.bridge}:${MOTION.card},
+        swap:function(){ look(null); i=n; renderScene(d); textEl.innerHTML=''; paintStrip(); if(d.bridge) say(d.title+'. '+d.bridge); },
         done:function(){ turning=null; arrive(); } });
     } else {
       turning=T.turn({ swap:function(){ i=n; ending(); }, done:function(){ turning=null; revealEnding(); } });
@@ -925,7 +926,7 @@ const BODY = `
       <div id="scene"></div>
       <div id="text"></div>
     </main>
-    <div id="card" aria-hidden="true"><p class="card-n"></p><p class="card-t"></p></div>
+    <div id="card" aria-hidden="true"><p class="card-n"></p><p class="card-t"></p><p class="card-b"></p></div>
     ${railBottom(ONE.progressLabel, `<span class="ystrip">${yard()}</span><span id="snote" aria-hidden="true"></span>`, NEXT)}
   </div>
   <p class="vh" id="live" aria-live="polite" role="status"></p>

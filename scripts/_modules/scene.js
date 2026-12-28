@@ -532,19 +532,36 @@ function buildScene(id, mood, counts, aspect){
     });
     s += box(-L, -W, 0.62, L, W, 2.42, 'tro');
     s += box(-L + 0.12, -W + 0.12, 2.42, L - 0.12, W - 0.12, 2.56, 'tro-r');
+    // the roof: boards along it, vents, and the pole that takes the current
+    [-0.62, 0.62].forEach(function(y){ s += wline([[-L + 0.2, y, 2.56], [L - 0.2, y, 2.56]], 'trim'); });
+    [-1.72, 1.52].forEach(function(x){ s += box(x - 0.16, -0.2, 2.56, x + 0.16, 0.2, 2.64, 'tro-r'); });
     s += box(-0.7, -0.3, 2.56, 0.7, 0.3, 2.66, 'tro-r');
+    for (i = -2; i < 3; i++) s += wline([[i * 0.24, -0.22, 2.66], [i * 0.24, 0.22, 2.66]], 'trim');
+    s += box(-0.12, -0.12, 2.66, 0.12, 0.12, 2.76, 'tro-u') + wline([[0, 0, 2.76], [-2.0, 0, 3.12]], 'pole') + box(-2.08, -0.04, 3.08, -1.96, 0.04, 3.18, 'tro-u');
     for (i = 0; i < 5; i++){
       var x0 = -L + 0.2 + i * 0.64;
       s += poly([P(x0, W, 1.5), P(x0 + 0.52, W, 1.5), P(x0 + 0.52, W, 2.18), P(x0, W, 2.18)], 'win');
+      // a top light, and past the glass the back of an empty seat
+      s += wline([[x0, W, 2.0], [x0 + 0.52, W, 2.0]], 'trim');
+      s += poly([P(x0 + 0.1, W, 1.5), P(x0 + 0.42, W, 1.5), P(x0 + 0.42, W, 1.66), P(x0 + 0.38, W, 1.7), P(x0 + 0.14, W, 1.7), P(x0 + 0.1, W, 1.66)], 'seat');
+      s += poly([P(x0 + 0.04, W, 0.86), P(x0 + 0.48, W, 0.86), P(x0 + 0.48, W, 1.24), P(x0 + 0.04, W, 1.24)], 'trim');
     }
     s += poly([P(L - 0.86, W, 0.72), P(L - 0.2, W, 0.72), P(L - 0.2, W, 2.18), P(L - 0.86, W, 2.18)], 'trim');
     s += wline([[L - 0.53, W, 0.72], [L - 0.53, W, 2.18]], 'trim');
+    [[-0.8, -0.58], [-0.48, -0.26]].forEach(function(d){ s += poly([P(L + d[0], W, 1.42), P(L + d[1], W, 1.42), P(L + d[1], W, 2.08), P(L + d[0], W, 2.08)], 'win'); });
+    s += wline([[L - 0.93, W, 1.0], [L - 0.93, W, 1.7]], 'grab') + wline([[L - 0.12, W, 1.0], [L - 0.12, W, 1.7]], 'grab');
+    s += box(L - 0.86, W, 0.44, L - 0.2, W + 0.16, 0.5, 'tro-u');                                  // the step
     s += wline([[-L, W, 1.34], [L, W, 1.34], [L, -W, 1.34]], 'trim');
     s += wline([[-L, W, 2.3], [L, W, 2.3]], 'trim');
     s += poly([P(L, -0.82, 1.5), P(L, 0.82, 1.5), P(L, 0.82, 2.24), P(L, -0.82, 2.24)], 'win');
     s += wline([[L, 0, 1.5], [L, 0, 2.24]], 'trim');
+    s += wline([[L + 0.01, 0.42, 1.5], [L + 0.01, 0.2, 1.92]], 'grab') + wline([[L + 0.01, -0.4, 1.5], [L + 0.01, -0.62, 1.92]], 'grab');
+    s += poly([P(L, -0.5, 1.08), P(L, 0.5, 1.08), P(L, 0.5, 1.3), P(L, -0.5, 1.3)], 'trim');
     s += discYZ(L, 0.66, 0.98, 0.12, 'lamp') + discYZ(L, -0.66, 0.98, 0.12, 'lamp');
     s += box(L, -0.98, 0.62, L + 0.12, 0.98, 0.84, 'tro-u');
+    s += box(L + 0.12, -0.09, 0.66, L + 0.24, 0.09, 0.8, 'tro-u');                                  // the coupling
+    [-0.7, -0.42, -0.14, 0.14, 0.42, 0.7].forEach(function(y){ s += wline([[L + 0.1, y, 0.62], [L + 0.04, y, 0.36]], 'grab'); });
+    s += wline([[L + 0.04, -0.78, 0.36], [L + 0.04, 0.78, 0.36]], 'grab');
     for (i = 0; i < 18; i++) rv.push([-L + 0.15 + i * 0.25, W, 0.74]);
     s += pa(dots(rv), 'rivet');
     return '<g id="sy-trolley" class="hz">' + s + '</g>';
@@ -601,7 +618,16 @@ function buildScene(id, mood, counts, aspect){
       '<g class="when-act">' + discSteer(1.35, W, 0.32, 0.32, steer, 'whl') + discSteer(1.35, W + 0.01, 0.32, 0.12, steer, 'hub') + '</g>';
     s += wline([[-0.36, W, 0.36], [-0.36, W, 0.95]], 'trim') + wline([[0.96, W, 0.4], [0.96, W, 0.93]], 'trim');
     s += wline([[-2.12, W, 0.62], [2.16, W, 0.62]], 'trim');
-    s += pa(dots([[0.62, W, 0.82], [-0.62, W, 0.82]]), 'rivet');
+    s += wline([[0.5, W, 0.84], [0.68, W, 0.84]], 'grab') + wline([[-0.72, W, 0.84], [-0.54, W, 0.84]], 'grab');
+    s += wline([[-2.0, W, 0.4], [-1.72, W, 0.4]], 'grab') + wline([[-0.98, W, 0.38], [0.96, W, 0.38]], 'grab');
+    // the bonnet's two creases, the wipers, the grille, a plate with nothing on it
+    s += wline([[1.06, -0.46, 0.96], [2.02, -0.5, 0.85]], 'trim') + wline([[1.06, 0.46, 0.96], [2.02, 0.5, 0.85]], 'trim');
+    s += wline([[0.97, 0.52, 1.0], [0.7, 0.12, 1.19]], 'grab') + wline([[0.97, -0.08, 1.0], [0.7, -0.48, 1.19]], 'grab');
+    [0.62, 0.68, 0.74].forEach(function(z){ s += wline([[2.17, -0.38, z], [2.17, 0.38, z]], 'trim'); });
+    s += poly([P(2.15, -0.24, 0.42), P(2.15, 0.24, 0.42), P(2.17, 0.24, 0.54), P(2.17, -0.24, 0.54)], 'win');
+    s += wline([[2.13, -0.86, 0.38], [2.13, 0.86, 0.38]], 'grab');
+    s += wline([[-1.36, 0.62, 1.455], [0.32, 0.62, 1.435]], 'trim') + wline([[-1.36, -0.62, 1.455], [0.32, -0.62, 1.435]], 'trim');
+    for (var hs = 0; hs < 5; hs++){ var ha = hs / 5 * 2 * Math.PI + 0.3; [-1.35].forEach(function(cx){ s += wline([[cx + 0.12 * Math.cos(ha), W + 0.01, 0.32 + 0.12 * Math.sin(ha)], [cx + 0.2 * Math.cos(ha), W + 0.01, 0.32 + 0.2 * Math.sin(ha)]], 'spoke'); }); }
     s += discYZ(2.14, 0.56, 0.68, 0.11, 'lamp') + discYZ(2.14, -0.56, 0.68, 0.11, 'lamp');
     s += box(0.62, W, 0.98, 0.78, W + 0.16, 1.1, 'tro');
     return '<g id="sy-trolley" class="hz">' + s + (rider || '') + '</g>';
@@ -627,6 +653,59 @@ function buildScene(id, mood, counts, aspect){
       '<circle class="pivot" cx="0" cy="0" r="0.045"/></g>';
     return s;
   }
+  /* THE SURROUNDINGS. Everything here is quieter than the people: pale, thin,
+     never in the signal colour, and never between the reader and a party. It
+     says that this is a place, and that it was an ordinary day in it. */
+  function tuft(x, y){
+    var p = P(x, y, 0), d = '';
+    [[-5, -5], [-2, -9], [1.5, -7], [5, -5.5]].forEach(function(b){ d += 'M' + q(p[0] + b[0] * 0.3) + ' ' + q(p[1]) + 'Q' + q(p[0] + b[0] * 0.4) + ' ' + q(p[1] + b[1] * 0.6) + ' ' + q(p[0] + b[0]) + ' ' + q(p[1] + b[1]); });
+    return pa(d, 'gr');
+  }
+  function tufts(list){ return list.map(function(c){ return tuft(c[0], c[1]); }).join(''); }
+  function fence(y, x0, x1){
+    var s = '', a = Math.ceil(x0 / 1.9) * 1.9;
+    for (var x = a; x < x1; x += 1.9) s += box(x - 0.045, y - 0.045, 0, x + 0.045, y + 0.045, 0.98, 'lt');
+    [0.34, 0.62, 0.9].forEach(function(z){ s += wline([[x0, y + 0.05, z], [x1, y + 0.05, z]], 'wire'); });
+    return s;
+  }
+  /* the gang's hut: boards, a felt roof, a stove pipe, a door on the latch */
+  function hut(x, y){
+    var s = poly([P(x - 1.05, y - 0.6, 0), P(x + 1.5, y - 0.6, 0), P(x + 1.5, y + 0.95, 0), P(x - 1.05, y + 0.95, 0)], 'under');
+    s += box(x - 1, y - 0.7, 0, x + 1, y + 0.7, 1.75, 'bx');
+    for (var b = -0.8; b < 0.99; b += 0.2) s += wline([[x + b, y + 0.7, 0.02], [x + b, y + 0.7, 1.72]], 'lnf');
+    s += poly([P(x + 0.12, y + 0.71, 0), P(x + 0.72, y + 0.71, 0), P(x + 0.72, y + 0.71, 1.5), P(x + 0.12, y + 0.71, 1.5)], 'door') + pa(dots([[x + 0.22, y + 0.72, 0.75]]), 'rivet');
+    s += poly([P(x - 0.72, y + 0.71, 0.85), P(x - 0.2, y + 0.71, 0.85), P(x - 0.2, y + 0.71, 1.35), P(x - 0.72, y + 0.71, 1.35)], 'night') +
+      wline([[x - 0.46, y + 0.72, 0.85], [x - 0.46, y + 0.72, 1.35]], 'night-r') + wline([[x - 0.72, y + 0.72, 1.1], [x - 0.2, y + 0.72, 1.1]], 'night-r');
+    s += cyl(x - 0.55, y - 0.3, 0.07, 1.7, 2.5, 'dk', 8) + cyl(x - 0.55, y - 0.3, 0.12, 2.5, 2.56, 'dk', 8);
+    s += box(x - 1.12, y - 0.82, 1.75, x + 1.12, y + 0.84, 1.86, 'dk');
+    return s;
+  }
+  /* sleepers waiting to be laid, two lengths of rail beside them */
+  function stack(x, y){
+    var s = poly([P(x - 1.1, y - 0.5, 0), P(x + 1.5, y - 0.5, 0), P(x + 1.5, y + 0.75, 0), P(x - 1.1, y + 0.75, 0)], 'under');
+    [[0, 3], [1, 2]].forEach(function(l){ for (var k = 0; k < l[1]; k++){ var yy = y - 0.42 + k * 0.32 + l[0] * 0.14; s += box(x - 1.05 + l[0] * 0.12, yy, l[0] * 0.17, x + 1.2 - l[0] * 0.06, yy + 0.26, l[0] * 0.17 + 0.16, 'tie'); } });
+    return s + box(x - 1.3, y + 0.66, 0, x + 1.5, y + 0.73, 0.1, 'cast');
+  }
+  /* their tools, a coat over the box, and a flask: they mean to stop for lunch */
+  function kit(x, y){
+    var s = poly([P(x - 0.36, y - 0.18, 0), P(x + 0.8, y - 0.18, 0), P(x + 0.8, y + 0.3, 0), P(x - 0.36, y + 0.3, 0)], 'under');
+    s += box(x - 0.36, y - 0.17, 0, x + 0.3, y + 0.17, 0.28, 'cast') + wline([[x - 0.18, y, 0.28], [x - 0.14, y, 0.42], [x + 0.08, y, 0.42], [x + 0.12, y, 0.28]], 'cut');
+    s += cyl(x + 0.52, y, 0.06, 0, 0.3, 'dk', 8) + cyl(x + 0.52, y, 0.045, 0.3, 0.36, 'cast', 8);
+    return s;
+  }
+  function tree(x, y, h){
+    var b = P(x, y, 0), t = P(x, y, h), R = 0.62 * U, s = ringOn(x + 0.3, y + 0.05, 0, 0.8, 0.42, 'under') + box(x - 0.4, y - 0.4, 0, x + 0.4, y + 0.4, 0.06, 'dk') + cyl(x, y, 0.07, 0, h * 0.62, 'dk', 8);
+    s += '<path class="leaf-b" d="' + [[0, -0.5, 1.05], [-0.72, 0.1, 0.8], [0.74, 0.02, 0.84], [0.05, 0.42, 0.9]].map(function(c){ return circ([t[0] + c[0] * R, t[1] + c[1] * R + 10], c[2] * R); }).join('') + '"/>';
+    s += '<path class="leaf-f" d="' + [[0, -0.5, 1.02], [-0.72, 0.1, 0.77], [0.74, 0.02, 0.81], [0.05, 0.42, 0.87]].map(function(c){ return circ([t[0] + c[0] * R, t[1] + c[1] * R + 10], c[2] * R); }).join('') + '"/>';
+    return s + pa('M' + q(t[0] - 20) + ' ' + q(t[1] - 6) + 'q7 -9 16 -6M' + q(t[0] + 8) + ' ' + q(t[1] + 14) + 'q8 -8 17 -4M' + q(t[0] - 8) + ' ' + q(t[1] + 26) + 'q6 -7 13 -4', 'gr');
+  }
+  /* the pole at a crossing: banded, with a globe */
+  function beacon(x, y){
+    var s = ringOn(x, y, 0.14, 0.16, 0.1, 'shd');
+    for (var k = 0; k < 7; k++) s += cyl(x, y, 0.05, 0.14 + k * 0.33, 0.14 + (k + 1) * 0.33, k % 2 ? 'lt' : 'cast', 8);
+    var g = P(x, y, 2.6); return s + '<path class="screen" d="' + circ(g, 0.15 * U) + '"/>';
+  }
+  function env(s){ return '<g class="env">' + s + '</g>'; }
   function throwRod(x, y0, y1){ return box(x - 0.03, y0, 0.3, x + 0.03, y1, 0.36, 'cast'); }
   /* the lever's handle, for the hand that holds it: back (normal) or thrown */
   function leverHandle(x, y, thrown){
@@ -669,6 +748,13 @@ function buildScene(id, mood, counts, aspect){
     '#sy-scene .cv .tp{fill:#D9D9E0}#sy-scene .cv .fy{fill:#C6C6CF}#sy-scene .cv .fx{fill:#B9B9C3}#sy-scene .cv path{stroke:#A2A2AC;stroke-width:.7;stroke-linejoin:round}' +
     '#sy-scene .cv-l{fill:none;stroke:#A9A9B4;stroke-width:.8;stroke-linecap:round}' +
     '#sy-scene .cur{fill:#EEEEF2;stroke:' + K.ink4 + ';stroke-width:.7;stroke-linejoin:round}#sy-scene .cur-l{fill:none;stroke:#C4C4CC;stroke-width:.8}' +
+    '#sy-scene .gr{fill:none;stroke:#C6C6CD;stroke-width:.9;stroke-linecap:round}#sy-scene .wire{fill:none;stroke:#CFCFD6;stroke-width:.7}' +
+    '#sy-scene .door{fill:#DCDCE2;stroke:' + K.ink4 + ';stroke-width:.7}#sy-scene .cover{fill:#E3E3E8;stroke:' + K.ink4 + ';stroke-width:.7}' +
+    '#sy-scene .leaf-b{fill:#EDEDF1;stroke:' + K.ink4 + ';stroke-width:1.8;stroke-linejoin:round}#sy-scene .leaf-f{fill:#EDEDF1;stroke:none}' +
+    '#sy-scene .hz .grab,#sy-scene .hz .pole{fill:none;stroke:' + K.signalInk + ';stroke-width:1.3;stroke-linecap:round}#sy-scene .hz .pole{stroke-width:1.8}' +
+    '#sy-scene .hz .seat{fill:#F3C9B8;stroke:none}#sy-scene .hz .spoke{fill:none;stroke:' + K.ink3 + ';stroke-width:1.4}' +
+    '#sy-scene.dead-many .hz .grab,#sy-scene.dead-few .hz .grab,#sy-scene.dead-many .hz .pole,#sy-scene.dead-few .hz .pole{stroke:' + K.ink4 + '}' +
+    '#sy-scene.dead-many .hz .seat,#sy-scene.dead-few .hz .seat{fill:#E9E9ED}' +
     '#sy-scene .leafy{fill:#A9A9B4;stroke:none}' +
     '#sy-scene .ln{fill:none;stroke:' + K.ink4 + ';stroke-width:.75;stroke-linecap:round}' +
     '#sy-scene .lnf{fill:none;stroke:' + K.rule + ';stroke-width:.6;stroke-linecap:round}' +
@@ -872,7 +958,10 @@ function buildScene(id, mood, counts, aspect){
     var main = frames(fnPts(function(){ return 0; }, sp[0], sp[1], 0.2));
     var sideEnd = LOOP ? x2b : sp[1] + 2;
     var side = frames(fnPts(sideY, xJ, sideEnd, 0.2));
-    var g = '';
+    var far = LOOP ? -4.7 : -6.7;
+    var g = env(fence(far, sp[0], sp[1]) + (LOOP ? hut(8.2, -4.0) : hut(7.3, -5.75)) + tufts(LOOP
+      ? [[-1.5, -3.9], [2.6, -4.1], [4.4, -3.2], [6.2, -4.3], [10.4, -3.6], [12.6, -2.9], [15, -3.8], [17.4, -2.8], [19.6, -3.9], [-3.2, 3.2], [15.6, 2.9]]
+      : [[-3.6, -3.4], [-0.6, -4.6], [1.4, -3.1], [2.8, -5.4], [5.0, -6.0], [9.2, -5.2], [11.6, -6.2], [13.4, -5.9], [-4.6, 3.6], [-0.8, 3.3], [0.2, 2.6]]));
     g += bedOf(side) + bedOf(main);
     g += tiesOf(side, null, function(f){ return Math.abs(f.y) < 2.7; });
     g += tiesOf(main, function(f){
@@ -881,6 +970,7 @@ function buildScene(id, mood, counts, aspect){
       return SIDE < 0 ? [-1.3 - sy, 1.3] : [-1.3, 1.3 + sy];
     });
     g += railsOf(side) + railsOf(main);
+    g += env(LOOP ? kit(11.4, -2.6) + stack(4.6, -3.0) : stack(-3.4, 3.1) + kit(3.5, 2.55));
     // the rodding: from the lever's crank to the stretcher at the toe of the points
     g += rodBetween([leverX - 0.12, leverY - LS * 0.26], [xJ + 0.45, LS * (G + 0.12)], 0.4, 0.47);
     g += LS > 0 ? box(xJ + 0.36, -G - 0.06, 0.4, xJ + 0.54, G + 0.14, 0.47, 'cast')
@@ -949,7 +1039,8 @@ function buildScene(id, mood, counts, aspect){
     var sp = spanX(0);
 
     var main = frames(fnPts(function(){ return 0; }, sp[0], sp[1], 0.2));
-    var g = bedOf(main) + tiesOf(main) + railsOf(main);
+    var g = env(fence(-5.6, sp[0], sp[1]) + hut(8.6, -4.7) + tufts([[-4.4, -4.6], [-1.8, -3.4], [0.2, -4.8], [5.2, -3.2], [6.4, -4.9], [11.2, -4.4], [12.8, -3.3], [-5, 3.2], [-1.6, 3.4]]) + kit(11.9, -2.9)) +
+      bedOf(main) + tiesOf(main) + railsOf(main) + env(stack(-2.6, 3.0));
 
     GEO.approach = pathOf([[xStart, 0], [xPark, 0]], RZ);
     GEO.stay = pathOf([[xPark, 0], [five[0] - GAP - TF, 0]], RZ);
@@ -971,14 +1062,15 @@ function buildScene(id, mood, counts, aspect){
       var s = '';
       for (var y = Y1 - 0.08; y > Y0; y -= 0.9) s += box(x - 0.03, y - 0.03, DZ, x + 0.03, y + 0.03, DZ + 1.06, 'bx');
       s += box(x - 0.045, Y0, DZ + 1.04, x + 0.045, Y1 - 0.02, DZ + 1.1, 'bx');
-      s += wline([[x, Y0, DZ + 0.55], [x, Y1 - 0.08, DZ + 0.55]], 'ln');
+      s += wline([[x, Y0, DZ + 0.72], [x, Y1 - 0.08, DZ + 0.72]], 'ln') + wline([[x, Y0, DZ + 0.4], [x, Y1 - 0.08, DZ + 0.4]], 'ln');
+      s += box(x - 0.02, Y0, DZ, x + 0.02, Y1 - 0.08, DZ + 0.12, 'dk');                             // the kick board
       return s;
     }
     // the deck: a box girder with a walkway on it, cut where it leaves the drawing
     // toward you. The break line is the draughtsman's mark for "it goes on".
     var deck = box(xB - 1.02, Y0, GZ, xB + 1.02, Y1, DZ, 'bx');
     var planks = '';
-    for (var yp = Y1 - 1.6; yp > Y0; yp -= 1.8) planks += wline([[xB - 1.02, yp, DZ], [xB + 1.02, yp, DZ]], 'lnf');
+    for (var yp = Y1 - 0.45; yp > Y0; yp -= 0.45) planks += wline([[xB - 1.02, yp, DZ], [xB + 1.02, yp, DZ]], 'lnf');
     // where the deck is, on the ground: the band it covers, straight below it
     var shade = poly([P(xB - 1.02, -YP, 0), P(xB + 1.02, -YP, 0), P(xB + 1.02, Y1, 0), P(xB - 1.02, Y1, 0)], 'shd');
     var zm = (GZ + DZ) / 2, yc = Y1 + 0.01;
@@ -1191,6 +1283,17 @@ function buildScene(id, mood, counts, aspect){
       if (Math.abs(zy + 0.22) < 0.62) continue;
       s += band(xC - 1.5, xC + 1.5, zy, zy + 0.45);
     }
+    // along the far footway: a garden wall, trees, somewhere to sit; in the road, its covers
+    var jj = '', wy = -5.6;
+    s += box(x0, wy - 0.22, 0.14, x1, wy, 0.78, 'bx') + box(x0, wy - 0.28, 0.78, x1, wy + 0.05, 0.86, 'dk');
+    [0.3, 0.46, 0.62].forEach(function(z){ jj += D([P(x0, wy, z), P(x1, wy, z)], true); });
+    for (var jx = Math.ceil(x0 / 0.6) * 0.6; jx < x1; jx += 0.6) jj += D([P(jx, wy, 0.3), P(jx, wy, 0.46)], true) + D([P(jx + 0.3, wy, 0.46), P(jx + 0.3, wy, 0.62)], true);
+    s += pa(jj, 'lnf') + env(tree(3.7, -4.75, 2.1) + tree(12.9, -4.75, 2.1) + tree(-9.6, -4.75, 2.1) +
+      box(5.0, -5.2, 0.14, 5.06, -4.8, 0.54, 'cast') + box(6.5, -5.2, 0.14, 6.56, -4.8, 0.54, 'cast') + box(4.85, -5.24, 0.54, 6.7, -4.78, 0.6, 'bx') + box(4.85, -5.28, 0.72, 6.7, -5.24, 1.02, 'bx') +
+      cyl(7.5, -4.95, 0.2, 0.14, 0.86, 'cast', 12) + cyl(7.5, -4.95, 0.22, 0.86, 0.92, 'dk', 12) +
+      beacon(xC - 1.95, -3.85) + beacon(xC + 1.95, -3.85));
+    s += ringOn(-2.4, 2.2, 0.005, 0.34, 0.34, 'cover') + ringOn(-2.4, 2.2, 0.005, 0.24, 0.24, 'cover') + ringOn(4.7, -2.5, 0.005, 0.34, 0.34, 'cover') + ringOn(4.7, -2.5, 0.005, 0.24, 0.24, 'cover');
+    [-5.2, 3.2, 11.6].forEach(function(dx){ s += poly([P(dx, -3.3, 0.005), P(dx + 0.6, -3.3, 0.005), P(dx + 0.6, -3.05, 0.005), P(dx, -3.05, 0.005)], 'cover'); for (var g = 0.12; g < 0.6; g += 0.12) s += wline([[dx + g, -3.28, 0.005], [dx + g, -3.07, 0.005]], 'cut'); });
     // the median, broken for a refuge where the crossing meets it
     s += box(x0, -0.55, 0, xC - 1.6, 0.55, 0.15, 'lt') + box(xC + 1.6, -0.55, 0, x1, 0.55, 0.15, 'lt');
 
@@ -1206,6 +1309,8 @@ function buildScene(id, mood, counts, aspect){
         }
         c += wline(pts, 'ln');
       }
+      // a plate on the side the traffic sees, and the bolts that hold the footing
+      c += pa(dots([[xp - 0.62, 0.42, 0.32], [xp + 0.62, 0.42, 0.32], [xp - 0.62, -0.42, 0.32], [xp + 0.62, -0.42, 0.32]]), 'rivet');
       return '<g class="pil">' + c + '</g>';
     }
 

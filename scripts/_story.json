@@ -98,6 +98,7 @@
       },
       "ward": {
         "title": "The ward",
+        "bridge": "You have answered three times on the tracks. Now take the trolley away and keep the numbers: five people, and one. Is it still the same question? The trolley comes back after this.",
         "change": "No trolley, and nothing moving. The same trade, but you would be starting the harm, not turning it aside.",
         "term": "redirecting harm or creating it",
         "learn": "When Judith Jarvis Thomson named the trolley problem in 1976, this was the problem: why may a driver turn a trolley onto one to save five, but a surgeon may not cut up one healthy patient to save five?",
@@ -106,6 +107,7 @@
       "beloved": {
         "title": "The one you love",
         "signpost": "The first four asked how the one dies. The last two ask who.",
+        "bridge": "Back on the tracks, at the first junction. The trolley is the same, and so are the five.",
         "change": "The first junction again, exactly. Only the one has changed.",
         "term": "partiality",
         "learn": "Bernard Williams pictured a man who can rescue only one of two people, and one is his wife. If he first checks that saving his wife is allowed, Williams said, he has had one thought too many.",
@@ -113,6 +115,7 @@
       },
       "passenger": {
         "title": "The driver",
+        "bridge": "The last junction is on a road. Still five people, and one.",
         "change": "The same five against one, on a road now. The last change: the one who would die is you.",
         "term": "self-sacrifice",
         "learn": "In a 2016 survey, 76% said it was more moral for a self-driving car to sacrifice its passenger than to kill ten pedestrians. People wanted others to buy that car, and to ride themselves in one that protects them.",

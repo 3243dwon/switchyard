@@ -153,6 +153,7 @@ Timings use the `MOTION` tokens in `_design.ts` as they stand now (`stagger 90`,
 | `one.order` | Must equal the id order of `_prose.json`. Assert it at build time so the two can't drift. |
 | `one.moments.<id>.title` | the moment's title, first on the head line; also in the note on the bottom rail |
 | `one.moments.<id>.change` | **Every moment, including the first.** On the head line of the words, in italic beside the moment's title: `.ch .change`. Keep it to one breath, since it shares that line. |
+| `one.moments.<id>.bridge` | ward, beloved, passenger only: the sentence on the title page before the moment (`#card .card-b`), because the place changes and the reader must not lose the thread. It says what stays the same. The ward's also says the trolley comes back. |
 | `one.moments.beloved.signpost` | beloved only: set before its change line, in the same line of italic |
 | `one.moments.<id>.past[0 or 1]` | ending record: "You {past}." in the plate's figcaption (`.rc`), indexed by which choice was taken (0 = do nothing). Replaces the present-tense `e.label`. |
 | `one.moments.<id>.term` | (a) after the choice, when `play.learnLead` is opened; (b) ending record, a caption under `.rc`. These are the names to look up. |

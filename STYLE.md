@@ -158,6 +158,11 @@ plays like a new level of the same game rather than another site.
   after it lands. The ward and the road are other places, so going to them, and
   back to the line, turns the page with a title card. Never slide a railway into
   a hospital. Pointing at a junction on the bottom rail says what you did there.
+- **An ordinary place.** Round every scene there is somewhere: a fence, the
+  gang's hut, sleepers waiting, a toolbox and a flask; on the road a wall,
+  trees, a bench (`env` in `scene.js`). It is always paler and thinner than the
+  people, never in the signal colour, never between the reader and a party, and
+  the same at the first junction and at "the one you love", which must match.
 - **Drawn for the size it is shown.** A figure is one silhouette from across the
   room and a drawing up close: `seam` lines (class `fs`, close to the ink) mark
   sleeves, lapels and hems, and vanish when the figure is dead. Anything

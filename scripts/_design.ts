@@ -546,6 +546,10 @@ export const FRONT = `
 .f-name{font-size:var(--f-name);line-height:1;letter-spacing:-.035em;margin-left:-.035em}
 .f-ask{font-size:var(--f-ask);line-height:1.28;letter-spacing:-.012em;max-width:25em;margin-top:.55em;text-wrap:balance}
 .f-sub{font:400 max(14px,calc(var(--f-ask)*.6))/1.5 var(--serif);color:var(--ink-2);margin-top:.75em;text-wrap:pretty}
+/* the cover is the question and nothing else: the place it happens in comes up
+   round it as the words leave */
+#scene .env{transition:opacity 900ms var(--e-out)}
+#stage[data-cover] #scene .env{opacity:0}
 #stage{--f-name:128px;--f-ask:30px;--f-under:-118px}
 #stage[data-cover] .wordmark,#stage[data-cover] .chapters{visibility:hidden}
 .to-next{display:none}
@@ -705,6 +709,8 @@ export const CHROME = `
   transition:opacity 280ms var(--e-out),transform 280ms var(--e-out)}
 #card .card-n{font:500 var(--t-caption)/1 var(--sans);color:var(--ink-2);font-variant-numeric:tabular-nums}
 #card .card-t{font:400 var(--t-display)/1.04 var(--serif);letter-spacing:var(--tr-display);color:var(--ink);text-wrap:balance}
+#card .card-b{font:400 clamp(17px,1.5vw,22px)/1.5 var(--serif);color:var(--ink-2);max-width:31em;margin-top:var(--s2);padding:0 var(--s5);text-wrap:balance}
+#card .card-b:empty{display:none}
 #stage[data-card] #card{opacity:1;transform:none;
   transition:opacity 480ms var(--e-enter),transform 640ms var(--e-enter)}
 
@@ -1398,5 +1404,6 @@ export const MOTION = {
   hush: 2200,     /* after the strike: the picture and one line, nothing else to do */
   settle: 1400,   /* after a rule: the lives behind the glass finish changing before anyone speaks */
   hold: 260,      /* the chosen row holding before the words change */
+  bridge: 9000,   /* a card that explains the change of place: time to read it twice; any key or tap goes on */
   card: 760,      /* the title card holding the white between moments */
 } as const;
