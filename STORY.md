@@ -47,7 +47,7 @@ The project's name is the game. A switchyard is a set of junctions. Chapter one'
 | 10 | ch1 → ch2 | A quiet text link after "Neither, now, will you." No reason to go on. | A bridge (`one.ending.bridge`) that answers the contractualist's question, and a primary button "Begin chapter two". |
 | 11 | ch2 intro | "The cloth takes your name", but the picture is frosted glass. Nothing points at the four figures in the picture. | "Behind the veil are four lives. One of them will be yours." "veil" everywhere, never cloth or glass. |
 | 12 | ch2 reveal | "You never watch the ground come up" is cryptic. Worse, the fate is picked by the reader's *dominant lean*, so a reader who wrote "No floor and no ceiling" could be told "You wrote a floor". | Each life is now decided by **the one rule written for it** (§6b). Every fate and ending paragraph is true for every combination that reaches it. |
-| 13 | ch2 ending | Called "What you wrote" but never shows what you wrote. Its link loops back to chapter one, so the whole piece never actually ends. | List the three rules, then the fate paragraph, then a **final close** for the whole work (`two.ending.final`), attribution and sources. Links: "Back to the beginning" / "Write the rules again". |
+| 13 | ch2 ending | Called "What you wrote" but never shows what you wrote. Its link loops back to chapter one, so the whole piece never actually ends. | List the three rules, then the fate paragraph, then a **final close** for the whole work (`two.ending.final`), attribution and sources. Links: "Back to the beginning" / "Rewrite the rules". |
 
 ## 3. The arc
 
@@ -103,7 +103,7 @@ The close for the whole piece, after the council:
 > In chapter one you were inside the moment, with your own hands and one life at a time. Here you had as long as you liked, no idea who you were, and everyone at once.
 > Almost no one ever stands at a lever. Rules get written every day, by school councils, companies and parliaments, and nobody writing them can see every life they will reach.
 
-It describes, and the reader draws the conclusion. For a reader who has answered the first junction, the ch2 ending then offers "Answer the first question again" (below). One who came straight to chapter two has no first answer to return to, so they get "Back to the beginning", and the piece ends there. Both can "Write the rules again".
+It describes, and the reader draws the conclusion. For a reader who has answered the first junction, the ch2 ending then offers "Answer again at the lever" (below). One who came straight to chapter two has no first answer to return to, so they get "Back to the beginning", and the piece ends there. Both can "Rewrite the rules".
 
 ### The return: the first junction, unchanged
 
@@ -219,7 +219,7 @@ When it opens, the route is driven once more and the picture follows it, junctio
 | `two.ending.again` | nav, quiet → reload |
 | `attribution`, `sources` | colophon |
 
-The order of the ch2 ending screen: title → rulesLead + three rules (the governing one captioned with `governs`) → paragraph → close → councilLead → council → final ×2 → [Answer the first question again, or Back to the beginning] [Write the rules again] → colophon.
+The order of the ch2 ending screen: title → rulesLead + three rules (the governing one captioned with `governs`) → paragraph → close → councilLead → council → final ×2 → [Answer again at the lever, or Back to the beginning] [Rewrite the rules] → colophon.
 
 **Removed 2026-12-05 (nothing in `scripts/*.ts` or `scripts/_modules/*.js` read them):** `voices.firstLead`, `one.ending.recordLead`, `one.ending.turn`. `ui.card` is `SITE.ui.card` in `_design.ts`, not a copy key; it is outside these files.
 

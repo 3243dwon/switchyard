@@ -477,6 +477,7 @@ const APP = `
     DATA.positions.forEach(function(p){ T.recompose($('lf-'+p.id),lifeUnder(pk,p,DATA).fate); });
     paintChamber(leansOf(SEL));
     T.recompose($('dpara'),readingOfLife(pk),{wash:false});
+    $('toLife').querySelector('span').textContent=SEL[drawn.round]===WROTE[drawn.round]?E.toLife:E.toComparison;
     // The drawing and the controls always reflect the rules on screen.
     $('walk').classList.toggle('on',n>0);
     $('wtext').textContent=fmt(E.walking,{n:n});
@@ -514,7 +515,8 @@ const APP = `
     var s=qs('#sy-scene'), plate=s?s.outerHTML:'';
     sceneEl.innerHTML=''; textEl.className='ending';
     var h='<div class="end"><section class="lives two" aria-labelledby="etitle"><div class="lives-head"><h2 class="end-title" id="etitle" tabindex="-1">'+E.title+'</h2><div class="lh rise">'+
-      '<h3 class="lives-lead" id="llead">'+E.livesLead+'</h3><p class="lives-hint">'+E.livesHint+'</p></div>'+
+      '<h3 class="lives-lead" id="llead">'+E.livesLead+'</h3><p class="lives-hint">'+E.livesHint+'</p>'+
+      '<button type="button" id="toLife" class="jump" aria-controls="personal"><span></span>'+CHEV+'</button></div>'+
       '<div class="walk" id="walk"><span class="wtext" id="wtext"></span>'+
       '<button class="back" type="button" id="back">'+BACK+'<span>'+E.back+'</span></button></div></div>'+
       '<div class="chamber rise" aria-hidden="true">'+plate+'</div><div class="lgrid rise">';
@@ -537,11 +539,12 @@ const APP = `
       h+='</ul><p class="nlead-m">'+E.namesLead+'</p><div class="lname" id="ln'+k+'"></div></div>';
     });
     h+='<p class="nlead">'+E.namesLead+'</p></div><p class="vh" id="wrote">'+E.wrote+'</p></section>'+
-      '<div class="end-grid rise"><div class="ca"><p class="did show">'+fmt(W.born,{label:drawn.pos.label})+'</p></div>'+
-      '<div class="cb r-paras" aria-live="polite"><p class="endline" id="dpara" tabindex="-1"></p><p class="endline quiet">'+DATA.ending.close+'</p></div></div>'+
+      '<div class="end-grid rise" id="personal"><div class="ca"><p class="did show" id="lifeHeading" tabindex="-1">'+fmt(W.born,{label:drawn.pos.label})+'</p></div>'+
+      '<div class="cb r-paras"><p class="endline" id="dpara" tabindex="-1" aria-live="polite"></p><p class="endline quiet">'+DATA.ending.close+'</p>'+
+      '<button type="button" id="toTracks" class="jump" aria-controls="lastScene">'+E.toTracks+' '+CHEV+'</button></div></div>'+
       councilHTML(E.councilLead,V,'')+
-      '<section class="onward"><div class="shot" id="onward" aria-hidden="true"></div>'+
-      '<div class="end-grid"><div class="ca"><p class="endline big">'+E.final[0]+'</p></div>'+
+      '<section class="onward" id="lastScene"><div class="shot" id="onward" aria-hidden="true"></div>'+
+      '<div class="end-grid"><div class="ca"><p class="endline big" id="atLever" tabindex="-1">'+E.final[0]+'</p></div>'+
       '<div class="cb"><p class="endline big quiet">'+E.final[1]+'</p><div class="navrow"><a class="advance show" href="'+(BEEN?'./#return=1':'./')+'">'+(BEEN?E.toReturn:E.home)+' '+CHEV+'</a>'+
       '<button class="advance quiet show" type="button" id="again">'+E.again+'</button></div></div></div></section>'+
       ENDCOLOPHON+'</div>';
@@ -551,6 +554,16 @@ const APP = `
       inp.addEventListener('change',function(){ if(inp.checked) setRule(k,+inp.value); });
     });
     fitChamber();
+    // The URL belongs to the rules. A shortcut moves the reading position
+    // and keyboard focus together, without replacing the linked ending.
+    function jump(button,heading){
+      button.onclick=function(){
+        $(button.getAttribute('aria-controls')).scrollIntoView({block:'start'});
+        heading.focus({preventScroll:true});
+      };
+    }
+    jump($('toLife'),$('lifeHeading'));
+    jump($('toTracks'),$('atLever'));
     $('back').onclick=goBack;
     $('again').onclick=function(){ PROG.clear(); writeHash({}); location.reload(); };
     paintLives(); paintStrip(); drawEnd();

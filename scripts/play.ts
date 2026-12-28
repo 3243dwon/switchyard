@@ -745,7 +745,8 @@ const APP = `
     else if(n<DATA.length){
       // off the line and into another place: that is a page, not a journey
       var d=DATA[n];
-      turning=T.turn({ card:{n:fmt(P.junction,{n:n+1}),t:d.title,b:d.bridge||''}, hold:d.bridge?${MOTION.bridge}:${MOTION.card},
+      var hold=d.id==='passenger'?${MOTION.road}:${MOTION.bridge};
+      turning=T.turn({ card:{n:fmt(P.junction,{n:n+1}),t:d.title,b:d.bridge||''}, hold:d.bridge?hold:${MOTION.card},
         swap:function(){ look(null); i=n; renderScene(d); textEl.innerHTML=''; paintStrip(); if(d.bridge) say(d.title+'. '+d.bridge); },
         done:function(){ turning=null; arrive(); } });
     } else {
@@ -898,7 +899,7 @@ const APP = `
     });
     var h='<div class="end"><section class="play-end" id="after" aria-labelledby="etitle">'+
       '<div class="aft-head"><div><h2 class="end-title" id="etitle" tabindex="-1">'+E.title+'</h2>'+
-      '<p class="endline explore">'+E.explore+'</p>'+
+      '<p class="endline explore"><span>'+E.explore+'</span><span class="touch">'+E.exploreTouch+'</span></p>'+
       '<div class="ystat rise"><p class="routes" id="routes"></p><div class="walk" id="walk"><span class="wtext" id="wtext"></span>'+
       '<button class="back" type="button" id="back">'+BACK+'<span>'+E.back+'</span></button></div></div>'+'</div>'+
       '<div class="note rise" id="note"><div class="lookback"><p class="nrc" id="nrc"></p>'+

@@ -117,7 +117,7 @@
       "passenger": {
         "title": "The driver",
         "bridge": "The last junction is on a road. Still five people, and one.",
-        "change": "The same five against one, on a road now. The last change: the one who would die is you.",
+        "change": "This time the one who would die is you.",
         "term": "self-sacrifice",
         "learn": "In a 2016 survey, 76% said it was more moral for a self-driving car to sacrifice its passenger than to kill ten pedestrians. People wanted others to buy that car, and to ride themselves in one that protects them.",
         "past": ["did nothing", "turned into the pillar"]
@@ -173,6 +173,7 @@
       "next": "Begin chapter two",
       "again": "Start over",
       "explore": "Throw a switch to see where a different choice would have taken you.",
+      "exploreTouch": "Use the arrows to look back. Tap a number to change a choice.",
       "previousScene": "View the previous junction",
       "nextScene": "View the next junction",
       "turnLabel": "Throw the switch: {title}",
@@ -216,10 +217,13 @@
         "Almost no one ever stands at a lever. Rules get written every day, by school councils, companies and parliaments, and nobody writing them can see every life they will reach."
       ],
       "home": "Back to the beginning",
-      "toReturn": "Answer the first question again",
-      "again": "Write the rules again",
+      "toReturn": "Answer again at the lever",
+      "again": "Rewrite the rules",
       "livesLead": "The same three rules, from inside each of the four lives",
       "livesHint": "Each life shows one rule at work. Try changing it.",
+      "toLife": "See the life you drew",
+      "toComparison": "Compare the two rules",
+      "toTracks": "Return to the tracks",
       "drawn": "the life you drew",
       "namesLead": "Related ideas in philosophy",
       "asWritten": "Your original rule",

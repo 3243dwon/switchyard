@@ -1154,7 +1154,10 @@ export const EXPLORE = `
 /* while the route is driven once more there is one thing to look at */
 #after[data-replay] .note{opacity:0}
 .lookback button{display:none}
+.explore .touch{display:none}
 @media (max-width:899px),(pointer:coarse){
+  .explore span:first-child{display:none}
+  .explore .touch{display:inline}
   .lookback{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center}
   .lookback button{display:grid;place-items:center;background:none;border:0;min-height:44px;
     color:var(--ink-2);cursor:pointer;touch-action:manipulation;border-radius:var(--r-pill)}
@@ -1228,7 +1231,14 @@ export const EXPLORE = `
 .onward .shot{height:clamp(200px,42svh,460px)}
 .onward .end-grid{margin-top:var(--s5);column-gap:var(--s8)}
 .endline.big{font:400 var(--t-lead)/1.38 var(--serif);letter-spacing:var(--tr-lead);text-wrap:pretty}
-.onward .navrow{flex-direction:row;align-items:center;gap:var(--s5);margin-top:var(--s5)}
+.onward .navrow{flex-direction:row;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s5);margin-top:var(--s5)}
+.onward .advance{flex:none;max-width:100%;line-height:1.25;text-wrap:balance}
+.jump{display:inline-flex;gap:var(--s2);align-items:center;min-height:44px;cursor:pointer;
+  background:none;border:0;color:var(--ink);font:500 var(--t-caption)/1.3 var(--sans)}
+.jump svg{transform:rotate(90deg);color:var(--signal-ink)}
+.jump:hover,.jump:focus-visible{text-decoration:underline;text-underline-offset:.22em}
+#personal,#lastScene{scroll-margin-top:var(--s4)}
+#personal .endline.quiet{margin-bottom:var(--s2)}
 /* what waits behind the glass: four lives, not yet anyone's. It clears a
    little when you reach for the way in. */
 .veiled #sy-scene .friend path,.veiled #sy-scene .friend circle{fill:#A6A6B0;stroke:#A6A6B0}
@@ -1273,7 +1283,19 @@ export const EXPLORE = `
   .cvoice{display:block;padding:var(--s3) 0;border-top:var(--hair) solid var(--rule)}
   .cv5 .lead{display:none}
   .onward .shot{height:clamp(170px,28svh,320px)}
-  .onward .navrow{flex-wrap:wrap}
+  .onward .advance:not(.quiet){padding-inline:var(--s4)}
+  #lastScene .end-grid{margin-top:var(--s3)}
+  #lastScene .end-grid .cb{margin-top:0}
+  #lastScene .endline.big{margin-bottom:var(--s4)}
+  #lastScene .navrow{margin-top:var(--s3)}
+  #lastScene .shot{height:clamp(140px,26svh,300px)}
+}
+@media (max-height:500px) and (min-width:560px) and (max-width:899px){
+  #lastScene{scroll-margin-top:0}
+  #lastScene .shot{height:clamp(88px,26svh,130px)}
+  #lastScene .endline.big{font-size:17px;line-height:1.3;margin-bottom:var(--s2)}
+  #lastScene .navrow{margin-top:var(--s2)}
+  #lastScene .end-grid{margin-top:var(--s2)}
 }
 
 /* the wash: a changed sentence is set on a grey band that fades back into the
@@ -1382,6 +1404,8 @@ export const EXPLORE = `
 }
 @media (max-width:559px){
   #stage #room:has(.lives-head .walk.on){margin-bottom:52px}
+  #stage:has(.lives-head .walk.on) .rail.bot::before{content:"";position:absolute;pointer-events:none;left:0;right:0;
+    bottom:calc(var(--rail-h) + 52px);height:16px;background:linear-gradient(transparent,var(--paper-2))}
   .lives-head .walk{left:0;right:0;margin:0 auto;bottom:calc(var(--rail-h) + env(safe-area-inset-bottom,0px))}
   .lives-head .walk .wtext{font-size:12px}
   .lives-head .walk .back{padding:0 var(--s2)}
@@ -1586,5 +1610,6 @@ export const MOTION = {
   hold: 260,      /* the chosen row holding before the words change */
   replay: 6400,   /* the ending drives your route once more: about a second a junction */
   bridge: 9000,   /* a card that explains the change of place: time to read it twice; any key or tap goes on */
+  road: 4500,     /* the last card is just one short sentence */
   card: 760,      /* the title card holding the white between moments */
 } as const;

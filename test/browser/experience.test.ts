@@ -542,3 +542,27 @@ test("every rule asks its own question both after choosing and when trying it", 
   }
   assert.equal(questions.size, 9);
 });
+
+test("ending shortcuts preserve the trial and lead to the two original answers", async t => {
+  for (const reduced of [true, false]) {
+    const page = await openPage(t, reduced, true);
+    await page.addInitScript(() => sessionStorage.setItem("switchyard.one", "010111"));
+    await page.setViewportSize({ width: 390, height: 844 });
+    const url = base + "veil.html#rules=012&life=fortunate&try=212";
+    await page.goto(url);
+    await page.tap("#beginBtn");
+    await page.tap("#toLife");
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "lifeHeading");
+    assert.equal(await page.locator("#dpara .reading").count(), 2);
+    await page.tap("#toTracks");
+    assert.equal(page.url(), url);
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "atLever");
+    await page.tap('#lastScene a[href*="return=1"]');
+    await page.tap("#choices:not([inert]) .choice:last-child");
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#first.show");
+    assert.equal(await page.locator("#did").textContent(), "You pull the lever.");
+    assert.equal(await page.locator("#first").textContent(), "You did nothing.");
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("switchyard.one")), "010111");
+  }
+});
