@@ -643,7 +643,7 @@ const PAGE_CSS = `
 #sy-scene:has(~#veil:not(.open)) .friend path,#sy-scene:has(~#veil:not(.open)) .friend circle{fill:#9C9CA8;stroke:#9C9CA8}
 #sy-scene:has(~#veil:not(.open)) .friend .fn,#sy-scene:has(~#veil:not(.open)) .friend .fs2{fill:none}
 /* the bracket only closes around the life you actually drew */
-#sy-scene .brk path{stroke:${C.signal};stroke-width:1.75}
+#sy-scene .life.lit .brk path{stroke:${C.signal};stroke-width:1.75}
 #sy-scene .brk{opacity:0;transition:opacity var(--d-3) var(--e-out) 300ms}
 #sy-scene .life.lit .brk{opacity:1}
 

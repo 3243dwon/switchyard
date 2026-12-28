@@ -354,3 +354,21 @@ test("only changes to the drawn life’s rule compare the original with an alter
   assert.equal(page.url(), url);
   assert.equal(await page.evaluate(() => document.activeElement?.id), "dpara");
 });
+
+test("the door changes membership without adding grain to any harvest", async t => {
+  const page = await openPage(t, true, true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(base + "veil.html#rules=000&life=stranger");
+  await page.tap("#beginBtn");
+  const scene = page.locator(".chamber #sy-scene");
+  const stroke = await scene.locator(".lit .brk path").first().evaluate(el => getComputedStyle(el).strokeWidth);
+  assert.equal(stroke, "1.75px");
+  for (let i = 0; i < 27; i++) {
+    const digits = i.toString(3).padStart(3, "0");
+    for (const [k, digit] of Array.from(digits).entries()) {
+      await page.locator('input[name="rule' + k + '"]').nth(+digit).evaluate(el => (el as HTMLInputElement).click());
+    }
+    assert.equal(await scene.locator(".sack.on").count(), 9, digits);
+    assert.equal(await scene.getAttribute("data-door"), ["open", "ajar", "bed"][+digits[2]!], digits);
+  }
+});

@@ -188,15 +188,20 @@ describe("chapter two drawing", () => {
 
   test("before any rule the harvest is one pile, the ground is bare and the door is shut", () => {
     assert.deepEqual(chamberState({ harvest: null, floor: null, stranger: null }), {
-      sacks: { pile: 9, weakest: 0, average: 0, fortunate: 0, stranger: 0 }, floor: "none", door: "shut",
+      sacks: { pile: 9 }, floor: "none", door: "shut",
     });
   });
 
-  test("every way of dividing the harvest gives out the same nine sacks", () => {
+  test("all 27 societies keep the same nine sacks, even after admitting a stranger", () => {
     for (const harvest of leansOf("harvest")) {
-      const { sacks } = chamberState({ harvest, floor: null, stranger: null });
-      assert.equal(sacks.pile, 0, harvest);
-      assert.equal(sacks.weakest! + sacks.average! + sacks.fortunate!, 9, harvest);
+      const first = chamberState({ harvest, floor: null, stranger: null });
+      assert.equal(first.sacks.weakest! + first.sacks.average! + first.sacks.fortunate!, 9);
+      for (const floor of leansOf("floor")) for (const stranger of leansOf("stranger")) {
+        const { sacks, door } = chamberState({ harvest, floor, stranger });
+        assert.deepEqual(sacks, first.sacks);
+        assert.equal(Object.values(sacks).reduce((a,b) => a+b, 0), 9);
+        if (stranger === "equal") assert.equal(door, "open");
+      }
     }
   });
 

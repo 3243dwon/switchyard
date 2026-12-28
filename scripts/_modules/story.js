@@ -63,8 +63,8 @@ function chamberState(leans){
           worstoff: {weakest:4, average:3, fortunate:2},
           desert:   {weakest:0, average:3, fortunate:6} }[leans.harvest];
   return {
-    sacks:{ pile:h?0:9, weakest:h?h.weakest:0, average:h?h.average:0, fortunate:h?h.fortunate:0,
-            stranger:leans.stranger==='equal'?3:0 },
+    // This year's harvest is already divided. The door shows who belongs.
+    sacks:h || {pile:9},
     floor:leans.floor||'none',
     door:{ equal:'open', worstoff:'bed', desert:'ajar' }[leans.stranger]||'shut'
   };
