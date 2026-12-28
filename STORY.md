@@ -142,8 +142,8 @@ Timings use the `MOTION` tokens in `_design.ts` as they stand now (`stagger 90`,
 | key | screen · trigger · timing |
 |---|---|
 | `one.pageTitle`, `one.pageDescription` | `<title>`, meta description |
-| `one.begin.question` | **The most important line on the site.** The front door, under the name: the first thing a stranger reads. It states the case in one sentence and asks the question the whole piece is about in the next. It must stay true for someone who has answered nothing yet. |
-| `one.begin.sub` | Under the question, introduce the six choices and the chance to try another route at the end. Hidden on short or very narrow screens. |
+| `one.begin.question` | **The most important line on the site.** The front door, under the name: the first thing a stranger reads. It puts the trolley in motion and asks whether the reader would make the trade. It must stay true for someone who has answered nothing yet. |
+| `one.begin.sub` | Under the immediate dilemma, ask the question that connects all six junctions. The yard introduces replay at the end. Hidden on short or very narrow screens. |
 | `one.begin.meta` | under the Begin button: how long it takes, that nothing is scored |
 | `one.begin.yardLabel` | aria-label of the yard on the ending: six junctions, 64 routes |
 | `one.play.junction` | during play, "Junction {n} of 6" (`{n}` = 1–6) |

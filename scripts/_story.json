@@ -60,8 +60,8 @@
     "pageTitle": "Switchyard — inside the moment",
     "pageDescription": "The trolley problem as a switchyard: six junctions, sixty-four routes, and five voices that answer back. Nothing is scored.",
     "begin": {
-      "question": "Five people on one track, one on the other. What would have to change before your answer did?",
-      "sub": "Choose at six junctions. At the end, throw any switch and see where another route leads.",
+      "question": "A trolley is heading for five people. Would you turn it toward one?",
+      "sub": "Six junctions. What would have to change before your answer did?",
       "meta": "About fifteen minutes, best with sound. Nothing is scored.",
       "yardLabel": "The switchyard: six junctions, sixty-four routes",
       "resume": "Continue from junction {n}"

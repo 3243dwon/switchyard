@@ -598,13 +598,15 @@ export const FRONT = `
      which only chapter one sets. — */
 .f-name,.f-ask{font-family:var(--serif);color:var(--ink);font-optical-sizing:auto}
 .f-name{font-size:var(--f-name);line-height:1;letter-spacing:-.035em;margin-left:-.035em}
-.f-ask{font-size:var(--f-ask);line-height:1.28;letter-spacing:-.012em;max-width:25em;margin-top:.55em;text-wrap:balance}
-.f-sub{font:400 max(14px,calc(var(--f-ask)*.6))/1.5 var(--serif);color:var(--ink-2);margin-top:.75em;text-wrap:pretty}
+.f-ask{font-size:var(--f-ask);line-height:1.28;letter-spacing:-.012em;max-width:20em;margin-top:.55em;text-wrap:balance}
+.f-sub{font:400 max(14px,calc(var(--f-ask)*.6))/1.5 var(--serif);color:var(--ink-2);margin-top:.75em;text-wrap:balance}
 /* the cover is the question and nothing else: the place it happens in comes up
    round it as the words leave */
 #scene .env{transition:opacity 900ms var(--e-out)}
 #stage[data-cover] #scene .env{opacity:0}
-#stage{--f-name:128px;--f-ask:30px;--f-under:-118px}
+/* The name and the drawing share the height of a laptop. Leave a clear
+   strip of paper between the question and the roof as the trolley rolls in. */
+#stage{--f-name:clamp(76px,min(14svh,18vw),168px);--f-ask:clamp(23px,3.5svh,38px);--f-under:clamp(-116px,-11svh,-52px)}
 #stage[data-cover] .wordmark,#stage[data-cover] .chapters{visibility:hidden}
 .to-next{display:none}
 #stage[data-cover] .to-next{display:inline}
@@ -617,7 +619,7 @@ export const FRONT = `
 #stage[data-cover] .frame{max-width:none}
 #stage[data-cover] #lede{text-align:left;padding-top:var(--s4);position:relative;z-index:2;pointer-events:none}
 #stage[data-cover] #scene{flex:1 1 0;min-height:180px;aspect-ratio:auto;max-height:none;width:auto;
-  margin:-40px calc(50% - 50vw) var(--f-under);
+  margin:0 calc(50% - 50vw) var(--f-under);
   -webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
 /* back part-way: any of the six drawings, some of them tall, and two buttons.
    The drawing keeps to the space between the words and the way in. */
@@ -634,19 +636,25 @@ export const FRONT = `
 #stage[data-cover] .front .b-go .quiet{width:auto}
 .front .b-go .advance svg{width:16px;height:16px}
 @media (hover:hover){.front .b-go .advance:hover svg{transform:translateX(4px)}}
-.front .b-meta{margin-top:var(--s4)}
+.front .b-meta{margin-top:var(--s4);text-wrap:balance}
 /* Begin: the words leave, then the drawing comes down into the plate */
 #stage[data-leave] #lede,#stage[data-leave] .rail{opacity:0;transition:opacity 200ms var(--e-out)}
 #stage .rail{transition:opacity var(--d-3) var(--e-out)}
 #stage[data-settle] #scene{background:none!important;transform-origin:0 0}
 #stage[data-settle] #scene::before,#stage[data-settle] #scene::after{display:none}
 
-@media (min-width:1700px) and (min-height:900px){#stage{--f-name:168px;--f-ask:38px;--f-under:-128px}}
-@media (max-height:700px) and (min-width:900px){#stage{--f-name:96px;--f-ask:25px;--f-under:-140px}#stage[data-cover] #scene{margin-top:14px}.f-ask{max-width:none}}
-@media (min-width:701px) and (max-width:899px){#stage{--f-name:18vw;--f-ask:32px;--f-under:-40px}}
+@media (min-width:701px) and (max-width:899px){#stage{--f-name:min(18vw,14svh);--f-ask:min(32px,3.5svh);--f-under:-40px}}
+@media (min-width:701px) and (max-height:660px){
+  #stage{--f-name:13svh;--f-ask:22px;--f-under:-32px}
+  #stage[data-cover] #lede{padding-top:var(--s1)}
+  #stage[data-cover] #scene{min-height:120px}
+  #stage[data-cover] .front .b-go .advance:not(.quiet){min-height:48px;padding:0 var(--s7)}
+  .f-ask{max-width:none}
+  .front .b-meta{margin-top:var(--s2)}
+}
 /* a phone: the name is set to the width of the glass */
 @media (max-width:700px){
-  #stage{--f-name:calc((100vw - 2 * var(--side)) / 4.75);--f-ask:21px;--f-under:-8px}
+  #stage{--f-name:calc((100vw - 2 * var(--side)) / 4.75);--f-ask:clamp(21px,5.8vw,25px);--f-under:-8px}
   #stage[data-cover] #scene{min-height:150px;margin-top:0;margin-bottom:var(--f-under)}
   #stage[data-cover] .front .b-go{gap:var(--s2)}
   #stage[data-cover] .front .b-go .advance:not(.quiet){width:100%;justify-content:center;min-height:56px;padding:0 var(--s4);white-space:nowrap}
@@ -656,14 +664,14 @@ export const FRONT = `
 @media (max-width:360px){#stage{--f-ask:18px}.f-sub{display:none}#stage[data-cover] #scene{min-height:130px}#stage[data-cover] .colophon{gap:var(--s3)}}
 /* a phone held sideways: the same poster, cut low */
 @media (max-height:500px) and (min-width:560px){
-  #stage{--f-name:60px;--f-ask:17px;--f-under:-84px}
+  #stage{--f-name:min(60px,15svh);--f-ask:17px;--f-under:-28px}
   .f-sub{display:none}
   .f-ask{max-width:none}
-  #stage[data-cover] #room{display:flex;grid-row:1/4;padding-top:0;padding-bottom:calc(var(--rail-h) - var(--s1))}
-  #stage[data-cover] #lede{padding-top:var(--s1)}
+  #stage[data-cover] #room{display:flex;grid-row:1/4;padding-top:0;padding-bottom:var(--rail-h)}
+  #stage[data-cover] #lede{padding-top:var(--s2)}
   #stage[data-cover] #lede .f-ask{margin-top:var(--s1)}
-  #stage[data-cover] #scene{position:relative;height:auto;min-height:0;margin-top:-16px}
-  #stage[data-cover] .front .b-go .advance:not(.quiet){min-height:46px;padding:0 var(--s6)}
+  #stage[data-cover] #scene{position:relative;height:auto;min-height:0;margin-top:0}
+  #stage[data-cover] .front .b-go .advance:not(.quiet){width:auto;min-height:46px;padding:0 var(--s6)}
   #stage[data-cover="back"] #scene{margin-top:var(--s1);margin-bottom:-6px}
   .front .b-meta{display:none}
 }

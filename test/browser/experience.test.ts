@@ -175,3 +175,24 @@ test("a scene change can be continued without waiting or answering the next ques
     assert.equal(await page.evaluate(() => sessionStorage.getItem("switchyard.one")), saved);
   }
 });
+
+test("the cover keeps the trolley, workers and lever clear of the type and Begin", async t => {
+  const page = await openPage(t);
+  for (const [width, height] of [[390, 844], [568, 320], [667, 375], [900, 520], [1280, 720], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(base + "?cover=" + width);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForSelector("#beginBtn.show");
+    const blocked = await page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const begin = box("#beginBtn");
+      const heading = box("#lede");
+      return ["#sy-few", "#sy-many", ".lev", "#sy-trolley"].filter(s => {
+        const r = box(s);
+        return !r.width || r.top < heading.bottom ||
+          (r.bottom > begin.top && r.left < begin.right && r.right > begin.left);
+      });
+    });
+    assert.deepEqual(blocked, [], width + "×" + height);
+  }
+});
