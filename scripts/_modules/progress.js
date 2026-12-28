@@ -66,8 +66,12 @@ function writeHash(o){
 function bindSound(button, audio){
   var pref = createProgress('switchyard.muted');
   function paint(){
-    button.setAttribute('aria-pressed', audio.muted ? 'false' : 'true');
-    button.querySelector('.slabel').textContent = button.getAttribute(audio.muted ? 'data-off' : 'data-on');
+    var on = audio.enabled;
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    button.disabled = !audio.available;
+    if (button.disabled) button.setAttribute('aria-label', 'Sound unavailable');
+    button.querySelector('.slabel').textContent = button.disabled ? 'Sound unavailable' :
+      button.getAttribute(on ? 'data-on' : 'data-off');
   }
   function restore(){
     var value = pref.load();
@@ -75,9 +79,13 @@ function bindSound(button, audio){
     paint();
   }
   button.onclick = function(){
-    pref.save(audio.toggleMute() ? '1' : '0');
+    // An interrupted context can be silent even though the reader wants
+    // sound. Retry on that first click without changing the preference.
+    if (!audio.muted && !audio.enabled) audio.init();
+    else pref.save(audio.toggleMute() ? '1' : '0');
     paint();
   };
+  audio.onStateChange(paint);
   restore();
   window.addEventListener('pageshow', function(e){ if (e.persisted) restore(); });
 }

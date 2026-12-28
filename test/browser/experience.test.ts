@@ -428,3 +428,87 @@ test("undo leaves footer links and the restored radio reachable", async t => {
     }, undefined, { timeout: 1500 });
   }
 });
+
+test("unmuting a suspended player resumes its audio context", async t => {
+  const page = await openPage(t);
+  await page.addInitScript(() => {
+    window.AudioContext = class extends AudioContext {
+      constructor(options?: AudioContextOptions) {
+        super(options);
+        Object.assign(window, { testContext: this });
+      }
+    };
+  });
+  await page.goto(base);
+  await page.click("#beginBtn");
+  const ctx = await page.evaluateHandle(() => (window as typeof window & { testContext: AudioContext }).testContext);
+  const running = () => page.waitForFunction(c => c.state === "running", ctx, { timeout: 3000 });
+  const sound = page.locator("#sound");
+  await running();
+  await sound.click();
+  await ctx.evaluate(c => c.suspend());
+  assert.equal(await sound.getAttribute("aria-pressed"), "false");
+  await sound.click();
+  await running();
+  await page.waitForSelector('#sound[aria-pressed="true"]', { timeout: 3000 });
+
+  // A subsequent browser interruption must preserve the reader's preference.
+  await ctx.evaluate(c => c.suspend());
+  await page.waitForSelector('#sound[aria-pressed="false"]', { timeout: 3000 });
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("switchyard.muted")), "0");
+  await sound.click();
+  await running();
+});
+
+test("failed audio startup disables sound without blocking the story", async t => {
+  const page = await openPage(t);
+  await page.addInitScript(() => {
+    window.AudioContext = new Proxy(AudioContext, {
+      construct() { throw new DOMException("Audio unavailable", "NotSupportedError"); }
+    });
+  });
+  await page.goto(base);
+  await page.click("#beginBtn");
+  await page.locator(".choice").first().click();
+  await page.waitForSelector("#did");
+  const sound = page.locator("#sound");
+  assert.equal(await sound.isDisabled(), true);
+  assert.equal(await sound.getAttribute("aria-label"), "Sound unavailable");
+  assert.equal(await sound.getAttribute("aria-pressed"), "false");
+});
+
+test("reduced motion waits for the council before sounding the five voices in sequence", async t => {
+  const page = await openPage(t);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install({ time: 0 });
+  await page.goto(base + "veil.html#rules=000&life=fortunate");
+  await page.clock.pauseAt(60_000);
+  const cues = await page.evaluateHandle(() => {
+    type Reveal = (scope: Element, transitions: unknown, voice: (index: number) => void) => void;
+    const w = window as typeof window & { revealCouncil: Reveal };
+    const reveal = w.revealCouncil, log: { index: number, at: number }[] = [];
+    w.revealCouncil = (scope, transitions, voice) => reveal(scope, transitions, index => {
+      log.push({ index, at: performance.now() });
+      voice(index);
+    });
+    return log;
+  });
+  await page.click("#beginBtn");
+  const shot = page.locator("#fiveshot");
+  assert.ok(await shot.evaluate(el => el.getBoundingClientRect().top >= innerHeight));
+  await page.clock.runFor(2000);
+  assert.deepEqual(await cues.jsonValue(), []);
+  // Let the real intersection event arrive before advancing the virtual timers.
+  assert.ok(await shot.evaluate(el => new Promise<boolean>(resolve => {
+    const observer = new IntersectionObserver(([entry]) => {
+      observer.disconnect();
+      resolve(entry.isIntersecting);
+    });
+    observer.observe(el);
+    el.scrollIntoView({ block: "center" });
+  })));
+  await page.clock.runFor(2000);
+  const log = await cues.jsonValue();
+  assert.deepEqual(log.map(c => c.index), [0, 1, 2, 3, 4]);
+  for (let i = 1; i < log.length; i++) assert.ok(log[i].at - log[i - 1].at >= 200);
+});

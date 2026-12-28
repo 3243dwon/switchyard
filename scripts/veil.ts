@@ -322,10 +322,10 @@ const APP = `
       var b=document.createElement('button'); b.className='choice'; b.type='button';
       b.innerHTML='<span class="dot" aria-hidden="true"></span><span class="lbl">'+c.label+'</span>'+
         '<kbd class="key" aria-hidden="true">'+(idx+1)+'</kbd><span class="chev" aria-hidden="true">'+CHEV+'</span>';
-      b.addEventListener('pointerenter',function(){ if(phase==='choose'){A.choiceHover(true,false);tryRule(r,c);}});
-      b.addEventListener('pointerleave',function(){ if(phase==='choose'){A.choiceHover(false,false);paintChamber();}});
-      b.addEventListener('focus',function(){ if(phase==='choose'){A.choiceHover(true,false);tryRule(r,c);}});
-      b.addEventListener('blur',function(){ if(phase==='choose'){A.choiceHover(false,false);paintChamber();}});
+      b.addEventListener('pointerenter',function(){ if(phase==='choose'){A.choiceHover(true);tryRule(r,c);}});
+      b.addEventListener('pointerleave',function(){ if(phase==='choose'){A.choiceHover(false);paintChamber();}});
+      b.addEventListener('focus',function(){ if(phase==='choose'){A.choiceHover(true);tryRule(r,c);}});
+      b.addEventListener('blur',function(){ if(phase==='choose'){A.choiceHover(false);paintChamber();}});
       b.onclick=function(){choose(c,idx,b,r);};
       cw.appendChild(b);
     });
@@ -349,7 +349,7 @@ const APP = `
     if(phase!=='choose')return;
     clearTimers(); setPhase('voices');
     picks.push({round:r.id,title:r.title,label:c.label,lean:c.lean,i:i}); savePicks();
-    A.choiceHover(false,false); A.voice(0,{});
+    A.choiceHover(false); A.voice(0,{});
     paintStrip(); paintChamber();
     var cw=$('choices');
     if(cw){ cw.classList.add('decided');

@@ -39,15 +39,45 @@ function drawCouncil(scope, at){
 }
 
 function revealCouncil(scope, T, voice){
-  var five = scope.querySelector('#five'), cs = five.querySelectorAll('.cvoice'), done = false;
+  var five = scope.querySelector('#five'), cs = five.querySelectorAll('.cvoice');
+  var shot = five.querySelector('#fiveshot'), room = scope.closest('#room');
+  var instant = T.reduced || !('IntersectionObserver' in window);
+  function show(c){
+    var g = five.querySelector('.cv5[data-k="' + c.getAttribute('data-k') + '"]');
+    c.classList.add('show'); if (g) g.classList.add('in');
+  }
+  function inView(){
+    if (document.hidden || !shot.isConnected) return false;
+    var s = shot.getBoundingClientRect(), r = room.getBoundingClientRect();
+    return Math.min(s.bottom, r.bottom) - Math.max(s.top, r.top) > s.height * 0.15;
+  }
+  // One timer at a time, so a busy or backgrounded tab cannot bunch up
+  // the entrances. A reader who has scrolled on has left the voices behind.
+  function next(i){
+    if (i >= cs.length) return;
+    setTimeout(function(){
+      if (!instant) show(cs[i]);
+      if (voice && inView()) voice(i);
+      next(i + 1);
+    }, 260);
+  }
+  function listen(){
+    if (!inView()) return;
+    room.removeEventListener('scroll', listen);
+    window.removeEventListener('resize', listen);
+    document.removeEventListener('visibilitychange', listen);
+    next(0);
+  }
   T.revealOnView(five.querySelectorAll('.five-lead,.shot,.last'), function(el){
-    if (done || !el.classList.contains('shot')) return; done = true;
+    if (el !== shot) return;
     five.setAttribute('data-in', '');
-    Array.prototype.forEach.call(cs, function(c, i){
-      setTimeout(function(){
-        var g = five.querySelector('.cv5[data-k="' + c.getAttribute('data-k') + '"]');
-        c.classList.add('show'); if (g) g.classList.add('in'); if (voice) voice(i);
-      }, T.reduced ? 0 : 260 + i * 260);
-    });
+    if (!instant){ next(0); return; }
+    // Reduced motion reveals the whole ending immediately. Keep the
+    // individual musical entrances for when the drawing is reached.
+    Array.prototype.forEach.call(cs, show);
+    room.addEventListener('scroll', listen, { passive: true });
+    window.addEventListener('resize', listen);
+    document.addEventListener('visibilitychange', listen);
+    listen();
   });
 }

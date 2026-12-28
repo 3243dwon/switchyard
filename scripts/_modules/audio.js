@@ -35,8 +35,8 @@ function createAudio(opts){
                                   = an appoggiatura that sighs into the chord.
                                   The first ending:true voice starts the ending.
        whoosh()                   page turn: a soft chord rolled high in the harmony
-       choiceHover(on, lingers)   the music leans in; on a lingering choice it
-                                  also holds its breath (rubato)
+       choiceHover(on)            the same lift for every choice. The weight
+                                  of a decision belongs to its aftermath.
        toggleMute()               fades the master over ~1 s, never cuts
        muted                      getter
      Optional, for the integrator to wire:
@@ -527,11 +527,10 @@ function createAudio(opts){
     }
 
     // ---- the conductor ---------------------------------------------------------
-    var C = { t: 0, cool: 0, coolT: 0, lean: 1, leanT: 1, rub: 1, rubT: 1, endReq: false, after: false };
+    var C = { t: 0, cool: 0, coolT: 0, lean: 1, leanT: 1, endReq: false, after: false };
     function glide(dt){
       C.cool += (C.coolT - C.cool)*(1 - Math.exp(-dt/1.6));
       C.lean += (C.leanT - C.lean)*(1 - Math.exp(-dt/0.35));
-      C.rub  += (C.rubT  - C.rub )*(1 - Math.exp(-dt/0.6));
     }
 
     // ---- chapter one: Bach -----------------------------------------------------
@@ -565,7 +564,7 @@ function createAudio(opts){
       self.step = function(t){
         cur = bar;
         var cool = C.cool, aft = C.after;
-        var s16 = 60/(lerp(66, 57, cool)*C.rub*(aft ? 0.9 : 1)*4);
+        var s16 = 60/(lerp(66, 57, cool)*(aft ? 0.9 : 1)*4);
         var br = lerp(1, 0.62, cool)*(aft ? 0.85 : 1);
         var dyn = BACH_DYN[bar]*lerp(1, 0.8, cool)*C.lean*(aft ? 0.72 : 1);
         var j = (rnd() - 0.5)*0.008, hv = 0.96 + 0.08*rnd(), m, v, hold, k;
@@ -642,7 +641,7 @@ function createAudio(opts){
       self.colour = function(cool, t, snap){ for (var k in P) P[k].colour(cool, t, snap); };
       self.step = function(t){
         var cool = C.cool, aft = C.after;
-        var s16 = 60/(lerp(56, 50, cool)*C.rub*(aft ? 0.92 : 1)*4);
+        var s16 = 60/(lerp(56, 50, cool)*(aft ? 0.92 : 1)*4);
         if (C.endReq && pos >= 16) s16 *= 1 + 0.4*(pos - 16)/16;   // ritardando into the cadence
         var vs = lerp(1, 0.78, cool)*C.lean*(aft ? 0.75 : 1);
         if (pos === 0){
@@ -729,7 +728,11 @@ function createAudio(opts){
       piece.colour(C.cool, t0, true);
     };
     E.pump = function(until, now){
-      prune(now == null ? ctx.currentTime : now);
+      if (now == null) now = ctx.currentTime;
+      prune(now);
+      // A throttled tab can miss several bars while the audio clock keeps
+      // running. Continue at the next note instead of striking the backlog.
+      if (o.live && C.t < now) C.t = now + 0.02;
       var guard = 0;
       while (C.t < until && guard++ < 400){
         if (pending && C.t >= pending.t){
@@ -751,10 +754,15 @@ function createAudio(opts){
       tone.gain.setTargetAtTime(C.coolT ? -2 : 0, t, snap ? 0.01 : 1.0);
       if (piece) piece.colour(C.coolT, t, snap);
     };
-    E.hover = function(on, lingers){ C.leanT = on ? 1.07 : 1; C.rubT = on && lingers ? 0.93 : 1; };
-    E.impact = function(lingers, t){ if (piece) piece.impact(lingers, t); };
+    // Let the score continue under the fade. A missed gesture must never
+    // ring out later, when the reader or the audio clock comes back.
+    function canCue(){
+      return !E.muted && (!o.live || (ctx.state === 'running' && !document.hidden));
+    }
+    E.hover = function(on){ C.leanT = on && canCue() ? 1.07 : 1; };
+    E.impact = function(lingers, t){ if (piece && canCue()) piece.impact(lingers, t); };
     E.voice = function(i, op, t){
-      if (!piece) return;
+      if (!piece || !canCue()) return;
       var tones = piece.voiceTones(), idx = clamp(i | 0, 0, 4), m = tones[idx];
       var vel = (op.ending ? 0.3 : 0.42)*(C.after ? 0.9 : 1), br = lerp(0.95, 0.75, C.cool);
       if (op.means && (idx === 1 || idx === 2) && !op.ending){
@@ -767,7 +775,7 @@ function createAudio(opts){
       if (op.ending && !C.after) C.endReq = true;
     };
     E.whoosh = function(t){
-      if (!piece) return;
+      if (!piece || !canCue()) return;
       piece.glintTones().forEach(function(m, i){
         piano(t + i*0.075, m, 0.2*(C.after ? 0.8 : 1), 2.2, { bus: 'far', bright: 0.8, gesture: true });
       });
@@ -785,17 +793,58 @@ function createAudio(opts){
   // THE PUBLIC FACE — the same API the pages already call.
   // ===========================================================================
   var ctx = null, E = null, started = false, muted = false, mood = 'warm', timer = null;
-  var requested = false, atEnding = false;
+  var requested = false, atEnding = false, notify = function(){};
   var TARGET = 1.0;              // master level, un-muted
   var chap = opts.chapter || ((W.location && /veil/i.test(W.location.pathname)) ? 'veil' : 'moment');
 
-  function fadeMute(e, on, t){ e.fadeTo(on ? 0.0001 : TARGET, t, on ? 0.2 : 0.3); }   // ~1 s out, ~1.4 s back
+  function fadeMute(e, on, t){
+    e.muted = on;
+    if (on) e.hover(false);
+    e.fadeTo(on ? 0.0001 : TARGET, t, on ? 0.2 : 0.3);   // ~1 s out, ~1.4 s back
+  }
+
+  function unavailable(){
+    AUDIO = false;
+    warmQ = [];
+    clearInterval(timer);
+    if (E) E.unpin();
+    E = null;
+    if (ctx){
+      ctx.onstatechange = null;
+      if (ctx.state !== 'closed'){
+        try { ctx.close().catch(function(){}); } catch(e){}
+      }
+      ctx = fallbackCtx = null;
+    }
+    notify();
+  }
 
   function tick(){
-    if (!E) return;
+    if (!E || ctx.state !== 'running') return;
     var ahead = (typeof document !== 'undefined' && document.hidden) ? 1.6 : 0.2;   // hidden tabs tick slowly
     try { E.pump(ctx.currentTime + ahead); }
-    catch(e){ clearInterval(timer); timer = null; if (W.console) console.warn('switchyard audio stopped:', e); }
+    catch(e){ unavailable(); if (W.console) console.warn('switchyard audio stopped:', e); }
+  }
+
+  function syncSound(){
+    if (!ctx) return;
+    if (ctx.state === 'closed'){ unavailable(); return; }
+    if (ctx.state !== 'running'){
+      if (E) E.hover(false);
+    } else if (!started && !muted){
+      try {
+        started = true;
+        fallbackCtx = ctx;
+        E = makeEngine(ctx, chap, { level: 0.0001, live: true });
+        var now = ctx.currentTime;
+        E.fadeTo(TARGET, now, 0.08);
+        E.start(now + 0.3, mood);
+        if (atEnding) E.ending();
+        timer = setInterval(tick, 40);
+        tick();
+      } catch(e){ unavailable(); return; }
+    }
+    notify();
   }
 
   function init(){
@@ -803,20 +852,18 @@ function createAudio(opts){
     // and ending ready in case the reader brings the music in later.
     requested = true;
     if (!AUDIO || muted) return;
-    if (!ctx){
-      try { ctx = new AC(); } catch(e){ AUDIO = false; return; }
-    }
-    if (ctx.state === 'suspended'){ try { ctx.resume(); } catch(e){} }
-    if (started) return;
-    started = true;
-    fallbackCtx = ctx;
-    E = makeEngine(ctx, chap, { level: 0.0001 });
-    var now = ctx.currentTime;
-    E.fadeTo(TARGET, now, 0.08);
-    E.start(now + 0.3, mood);
-    if (atEnding) E.ending();
-    tick();
-    timer = setInterval(tick, 40);
+    try {
+      if (!ctx){
+        ctx = new AC();
+        ctx.onstatechange = syncSound;
+      }
+      // Resume inside the gesture, including after an OS interruption.
+      if (ctx.state === 'suspended' || ctx.state === 'interrupted'){
+        var resumed = ctx.resume();
+        if (resumed) resumed.then(syncSound, unavailable);
+      }
+      syncSound();
+    } catch(e){ unavailable(); }
   }
 
   function setMood(m){
@@ -829,7 +876,7 @@ function createAudio(opts){
   function impact(lingers){ if (E) E.impact(!!lingers, ctx.currentTime + 0.005); }
   function voice(i, o){ if (E) E.voice(i, o || {}, ctx.currentTime + 0.005); }
   function whoosh(){ if (E) E.whoosh(ctx.currentTime + 0.005); }
-  function choiceHover(on, lingers){ if (E) E.hover(!!on, !!lingers); }
+  function choiceHover(on){ if (E) E.hover(!!on); }
   function heartbeat(){}
   function ending(){ atEnding = true; if (E) E.ending(); }
 
@@ -843,8 +890,8 @@ function createAudio(opts){
   function toggleMute(){
     muted = !muted;
     if (E) fadeMute(E, muted, ctx.currentTime);
-    else if (!muted && requested) init();
     else if (muted) warmQ = [];
+    if (!muted && requested) init();
     return muted;
   }
 
@@ -868,7 +915,7 @@ function createAudio(opts){
         else if (x.type === 'impact') e.impact(!!x.lingers, x.t);
         else if (x.type === 'voice') e.voice(x.i, x, x.t);
         else if (x.type === 'whoosh') e.whoosh(x.t);
-        else if (x.type === 'hover') e.hover(!!x.on, !!x.lingers);
+        else if (x.type === 'hover') e.hover(!!x.on);
         else if (x.type === 'ending') e.ending();
         else if (x.type === 'mute') fadeMute(e, !!x.on, x.t);
       }
@@ -880,7 +927,7 @@ function createAudio(opts){
   }
 
   // the first bars' notes are built while the reader is still on the Begin page
-  if (AUDIO) setTimeout(function(){ if (!started && !muted) prewarm(wantAround(chap, 0)); }, 900);
+  if (AUDIO) setTimeout(function(){ if (AUDIO && !started && !muted) prewarm(wantAround(chap, 0)); }, 900);
 
   function stats(){ return E ? E.stats() : null; }
 
@@ -897,6 +944,9 @@ function createAudio(opts){
     ending: ending,
     renderOffline: renderOffline,
     stats: stats,
+    onStateChange: function(fn){ notify = fn; },
+    get available(){ return AUDIO; },
+    get enabled(){ return AUDIO && !muted && (!ctx || ctx.state === 'running'); },
     get muted(){ return muted; }
   };
 }

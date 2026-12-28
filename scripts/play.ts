@@ -459,8 +459,8 @@ const APP = `
       b.innerHTML='<span class="dot" aria-hidden="true"></span><span class="lbl">'+c.label+'</span>'+
         '<kbd class="key" aria-hidden="true">'+(n+1)+'</kbd><span class="chev" aria-hidden="true">'+CHEV+'</span>'+
         '<span class="confirm" aria-hidden="true">'+P.tapAgain+'</span>';
-      function on(){ if(phase!=='choose')return; A.choiceHover(true,c.lingers); aim(c); }
-      function off(){ if(phase!=='choose')return; A.choiceHover(false,c.lingers); aim(null); }
+      function on(){ if(phase!=='choose')return; A.choiceHover(true); aim(c); }
+      function off(){ if(phase!=='choose')return; A.choiceHover(false); aim(null); }
       b.addEventListener('pointerenter',on); b.addEventListener('pointerleave',off);
       b.addEventListener('focus',on); b.addEventListener('blur',off);
       b.onclick=function(){choose(c,b);};
@@ -487,7 +487,7 @@ const APP = `
     var cs=textEl.querySelectorAll('.choice'), d=DATA[i];
     if(n===lit) return; lit=n;
     for(var k=0;k<cs.length;k++) cs[k].classList.toggle('lit',k===n);
-    A.choiceHover(n!=null,n!=null&&d.choices[n].lingers); aim(n==null?null:d.choices[n]);
+    A.choiceHover(n!=null); aim(n==null?null:d.choices[n]);
   }
   function tag(b,s){
     if(!b){ if(tagEl) tagEl.classList.remove('on'); return; }
@@ -578,7 +578,7 @@ const APP = `
     // doctrine (you acted, and the act needed the body), derived, never stored.
     if(RET){ A.init(); hintEl.innerHTML=''; writeHash({'return':1,now:c.diesMany?0:1}); }
     else { log.push(entry(d,c)); PROG.save(code(log.map(function(e){return !e.diesMany;}))); }
-    A.choiceHover(false,c.lingers);
+    A.choiceHover(false);
 
     // the hand: the row you chose holds, the other leaves the sheet
     var cw=$('choices');
