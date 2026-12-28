@@ -57,6 +57,53 @@ function createTransitions(stageEl){
     });
   });
 
+  /* The answers come in last. Until they can be read, neither a tap on
+     the drawing nor a keyboard shortcut should be able to choose one. */
+  function waitForChoices(group){
+    group.setAttribute('inert','');
+    function check(){
+      if (!group.isConnected || !group.hasAttribute('inert')) return;
+      if (parseFloat(getComputedStyle(group).opacity) >= .85) group.removeAttribute('inert');
+      else requestAnimationFrame(check);
+    }
+    requestAnimationFrame(check);
+  }
+  function showQuestion(){
+    var pending = text.querySelector('#choices[inert]');
+    if (!pending) return false;
+    text.querySelectorAll('.line').forEach(function(el){
+      el.style.transition = 'none';
+      el.classList.add('show');
+    });
+    pending.removeAttribute('inert');
+    return true;
+  }
+  var began = null;
+  room.addEventListener('click', function(e){
+    if (e.target.closest('#beginBtn') && e.detail){
+      began = {time:e.timeStamp, x:e.clientX, y:e.clientY};
+      return;
+    }
+    if (stageEl.dataset.phase !== 'choose') return;
+    // Reduced motion can put an answer in the exact spot Begin occupied.
+    var repeat = began && e.detail && e.timeStamp - began.time < 500 &&
+      Math.hypot(e.clientX - began.x, e.clientY - began.y) < 16;
+    began = null;
+    if (showQuestion() || repeat){
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+  doc.addEventListener('keydown', function(e){
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || stageEl.dataset.phase !== 'choose') return;
+    var shortcut = /^[123]$/.test(e.key);
+    if (!shortcut && (e.key !== 'Tab' || !room.contains(e.target))) return;
+    if ((shortcut && e.repeat) || showQuestion()){
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
   /* ---- bring lines onto the sheet -----------------------------------
      One class, one stagger. The elements already carry their own transition
      from the stylesheet; this only decides when each one is allowed to land. */
@@ -72,6 +119,7 @@ function createTransitions(stageEl){
       return;
     }
     Array.prototype.forEach.call(els, function(el, k){
+      if (el.id === 'choices') waitForChoices(el);
       el.style.transitionDelay = (start + k*stagger) + 'ms';
       // two frames: the first commits the initial state, the second animates
       requestAnimationFrame(function(){

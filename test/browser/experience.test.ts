@@ -249,6 +249,49 @@ test("the first tap previews the drawing, and only a second tap on the handle ac
   assert.equal(await page.evaluate(() => sessionStorage.getItem("switchyard.one")), "1");
 });
 
+test("another tap at Begin never supplies an answer, even with motion reduced", async t => {
+  for (const reduced of [false, true]) {
+    const page = await openPage(t, reduced, true);
+    for (const [width, height] of [[320, 568], [375, 667]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto(base + "?width=" + width);
+      const begin = page.locator("#beginBtn");
+      await begin.tap({ trial: true });
+      const r = (await begin.boundingBox())!;
+      const tap = () => page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+      await tap();
+      await page.waitForSelector("#choices");
+      await tap();
+      assert.equal(await page.evaluate(() => sessionStorage.getItem("switchyard.one")), null);
+      await page.tap("#choices:not([inert]) .choice:last-child");
+      assert.equal(await page.evaluate(() => sessionStorage.getItem("switchyard.one")), "1");
+      await page.evaluate(() => sessionStorage.clear());
+    }
+  }
+});
+
+test("a key during the entrance reveals the question without committing", async t => {
+  const page = await openPage(t, false);
+  for (const path of ["", "veil.html"]) {
+    await page.goto(base + path);
+    if (path) {
+      await page.evaluate(() => sessionStorage.setItem("switchyard.two", "0"));
+      await page.reload();
+    }
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("#choices[inert]");
+    if (path) await page.keyboard.press("2");
+    else {
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Enter");
+    }
+    assert.equal(await page.locator("#stage").getAttribute("data-phase"), "choose");
+    assert.equal(await page.locator("#choices").evaluate(el => getComputedStyle(el).opacity), "1");
+    await page.keyboard.press("2");
+    assert.equal(await page.locator("#stage").getAttribute("data-phase"), "voices");
+  }
+});
+
 test("an early skip during the choice transition still reveals the voices", async t => {
   const page = await openPage(t, false);
   for (const chapter of ["", "veil.html"]) {
@@ -258,7 +301,7 @@ test("an early skip during the choice transition still reveals the voices", asyn
       await page.reload();
     }
     await page.click("#beginBtn");
-    await page.waitForSelector(".choice");
+    await page.waitForSelector("#choices:not([inert]) .choice");
     await page.keyboard.press("1");
     await page.keyboard.press("Escape");
     await page.waitForSelector("#next.show", { timeout: 1400 });
