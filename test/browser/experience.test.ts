@@ -102,3 +102,52 @@ test("resuming pairs each scene with its own title and stakes, then restores the
   assert.equal(await page.locator("#scene").getAttribute("data-id"), "switch");
   assert.equal(await page.evaluate(() => sessionStorage.getItem("switchyard.one")), null);
 });
+
+test("every decision leaves its facts readable and choices tappable on short screens", async t => {
+  const page = await openPage(t);
+  const failures: string[] = [];
+  const sizes = [
+    [320, 568], [375, 667], [390, 844], [568, 320], [667, 375], [844, 390],
+    [640, 360], [800, 600], [768, 1024], [1024, 768], [1280, 720], [1440, 900],
+  ];
+  for (const chapter of ["one", "two"]) {
+    await page.goto(base + (chapter === "one" ? "" : "veil.html"));
+    for (let n = 0; n < (chapter === "one" ? 6 : 3); n++) {
+      await page.evaluate(({ chapter, n }) => {
+        sessionStorage.setItem("switchyard." + chapter, "0".repeat(n));
+      }, { chapter, n });
+      await page.reload();
+      await page.click("#beginBtn");
+      if (chapter === "two" && !n) await page.click("#next.show");
+      await page.waitForSelector(".choice");
+      await page.evaluate(() => document.fonts.ready);
+      for (const [width, height] of sizes) {
+        await page.setViewportSize({ width, height });
+        // Let the viewport units and the scene resize handler settle before hit testing.
+        await page.evaluate(() => new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+        const problems = await page.evaluate(() => {
+          const room = document.querySelector("#room")!.getBoundingClientRect();
+          const errors: string[] = [];
+          const check = (el: Element, r: DOMRect) => {
+            const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+            if (r.top < room.top - 1 || r.bottom > room.bottom + 1 || !el.contains(hit))
+              errors.push(el.className + " clipped or covered");
+          };
+          document.querySelectorAll(".ch .title, .change, .sit, .stakes").forEach(el => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            Array.from(range.getClientRects()).forEach(rect => check(el, rect));
+          });
+          document.querySelectorAll(".choice").forEach(button => {
+            const rect = button.getBoundingClientRect();
+            if (rect.height < 44) errors.push("small target");
+            check(button, rect);
+          });
+          return errors;
+        });
+        if (problems.length) failures.push(`${chapter} decision ${n + 1} at ${width}×${height} ${problems.join(", ")}`);
+      }
+    }
+  }
+  assert.deepEqual(failures, []);
+});

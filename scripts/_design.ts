@@ -286,10 +286,9 @@ button{font:inherit;color:inherit}
   .cc{align-self:start}
   .cb{margin-top:var(--s6)}
   .cb:empty{display:none}
-  /* the choice is never below the fold: when the words run longer than the
-     room, they scroll behind it */
-  .cb.low{position:sticky;bottom:calc(-1 * var(--s5));z-index:1;padding:var(--s4) 0 var(--s3);
-    background:linear-gradient(rgba(251,251,253,0),var(--paper-2) var(--s4))}
+  /* A pinned choice would cover the facts in the same column. Keep them
+     together so a reader with larger type can scroll through both. */
+  .cb.low{margin-top:var(--s4)}
 }
 
 /* — type roles — */
@@ -466,23 +465,31 @@ export const STAGE = `
   #stage:not([data-cover]):not([data-phase="end"]) #scene{aspect-ratio:2.25}
   .ch{padding-bottom:0;margin-bottom:var(--s3);border-bottom:0;gap:2px var(--s3)}
   .ch .change{line-height:1.35}
-  #stage[data-phase="choose"] .sit{font-size:var(--t-sub);margin-bottom:var(--s2)}
-  #stage[data-phase="choose"] .sit.lede{font-size:var(--t-lead);line-height:1.28}
-  #stage[data-phase="choose"] .choice{min-height:54px;padding-top:var(--s3);padding-bottom:var(--s3)}
+  #text:has(#choices) .sit{font-size:var(--t-sub);margin-bottom:var(--s2)}
+  #text:has(#choices) .sit.lede{font-size:var(--t-lead);line-height:1.28}
+  #text:has(#choices) .choice{min-height:54px;padding-top:var(--s3);padding-bottom:var(--s3)}
 }
 /* a shorter phone: nothing the reader needs may start out below the fold */
 @media (max-width:559px) and (max-height:740px){
   #stage:not([data-cover]):not([data-phase="end"]) #scene{aspect-ratio:2.6}
   #stage:not([data-cover]):not([data-phase="end"]) #room{gap:var(--s2)}
+  #stage #room:has(#choices){padding-bottom:var(--s1)}
+  .cb.low{margin-top:var(--s2)}
   .ch{margin-bottom:var(--s2)}
   .ch .change{font-size:13px;line-height:1.32}
-  #stage[data-phase="choose"] .sit{font-size:14.5px;line-height:1.38;margin-bottom:6px}
-  #stage[data-phase="choose"] .sit.lede{font-size:18.5px;line-height:1.25;margin-bottom:var(--s2)}
-  #stage[data-phase="choose"] .choice{min-height:46px;padding-top:var(--s2);padding-bottom:var(--s2)}
+  #text:has(#choices) .sit{font-size:14.5px;line-height:1.38;margin-bottom:6px}
+  #text:has(#choices) .sit.lede{font-size:18.5px;line-height:1.25;margin-bottom:var(--s2)}
+  #text:has(#choices) .choice{min-height:46px;padding-top:var(--s2);padding-bottom:var(--s2)}
 }
-@media (max-height:500px) and (min-width:560px){.ch .change{font-size:13px;line-height:1.35}.ch{padding-bottom:0;margin-bottom:var(--s2);border:0}#stage[data-phase="choose"] .sit{font-size:14px;line-height:1.4}#stage[data-phase="choose"] .sit.lede{font-size:17px}#stage[data-phase="choose"] .choice{min-height:42px;font-size:18px}}
+@media (max-width:559px) and (max-height:610px){
+  #stage{--rail-h:46px;--side:16px}
+  #stage:not([data-cover]):not([data-phase="end"]) #scene{aspect-ratio:3;max-height:19svh}
+  .ch,.stakes{margin-bottom:var(--s1)}
+  #text:has(#choices) .choice{min-height:44px}
+}
 #text:has(.ch){grid-template-areas:"h h" "a b" "c b";grid-template-rows:auto auto 1fr}
 .sit.lede{text-wrap:pretty}
+#text:has(#choices) .sit:last-child{margin-bottom:0}
 @media (max-width:899px){#text:has(.ch){grid-template-areas:"h" "a" "b" "c";grid-template-rows:none}}
 @media (min-width:560px) and (min-height:501px),(max-width:559px){
   #stage:not([data-cover]):not([data-phase="end"]) #room{margin:0 calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}
@@ -495,15 +502,62 @@ export const STAGE = `
   #stage{--band:308px}
   #stage:not([data-cover]):not([data-phase="end"]):not([data-phase="begin"]) #room{grid-row:1/3;padding-top:0;gap:var(--s4)}
   #stage:not([data-cover]):not([data-phase="end"]):not([data-phase="begin"]) .rail.top{position:relative;z-index:3}
-  #stage:not([data-cover]):not([data-phase="end"]):not([data-phase="begin"]) #scene{aspect-ratio:auto;max-height:none;height:max(260px,calc(100svh - var(--rail-h) - var(--band)));padding-top:26px}
+  #stage:not([data-cover]):not([data-phase="end"]):not([data-phase="begin"]) #scene{aspect-ratio:auto;max-height:none;height:max(160px,calc(100svh - var(--rail-h) - var(--band)));padding-top:26px}
   #stage[data-phase="choose"] #scene::before,#stage[data-phase="voices"] #scene::before{display:none}
   #stage[data-phase="voices"] #text:has(.voices2){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:var(--s8)}
-  #stage[data-phase="choose"] #text,#stage[data-return] #text{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:var(--s9)}
-  #stage[data-phase="choose"] .sit{font-size:var(--t-sub);line-height:1.5;margin-bottom:var(--s2);max-width:38em}
-  #stage[data-phase="choose"] .sit.lede{font-size:26px;line-height:1.3;margin-bottom:var(--s3);max-width:26em}
-  #stage[data-phase="choose"] .choice{min-height:58px;padding-top:var(--s3);padding-bottom:var(--s3)}
+  #text:has(#choices),#stage[data-return] #text{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:var(--s9)}
+  #text:has(#choices) .sit{font-size:var(--t-sub);line-height:1.5;margin-bottom:var(--s2);max-width:38em}
+  #text:has(#choices) .sit.lede{font-size:26px;line-height:1.3;margin-bottom:var(--s3);max-width:26em}
+  #text:has(#choices) .choice{min-height:58px;padding-top:var(--s3);padding-bottom:var(--s3)}
 }
-@media (min-width:1700px) and (min-height:900px){#stage{--band:370px}#stage[data-phase="choose"] .sit.lede{font-size:32px}}
+@media (min-width:1700px) and (min-height:900px){#stage{--band:370px}#text:has(#choices) .sit.lede{font-size:32px}}
+
+/* A short tablet still has room for the reading and the choices side by side.
+   Keep the drawing above both, at the same height through the answer. */
+@media (min-width:560px) and (max-width:899px) and (min-height:501px){
+  #stage:not([data-phase="begin"]):not([data-phase="end"]) #scene{max-height:clamp(116px,100svh - 426px,44svh)}
+  #text:has(#choices){grid-template-areas:"h h" "a b";grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+    grid-template-rows:auto 1fr;column-gap:var(--s5)}
+  .cb.low{margin-top:0}
+  #text:has(#choices) .choice{min-height:50px;font-size:19px;padding:var(--s2)}
+  #text:has(#choices) .sit{font-size:16px;line-height:1.4;margin-bottom:var(--s2)}
+  #text:has(#choices) .sit.lede{font-size:20px;line-height:1.28}
+}
+@media (min-width:560px) and (max-width:899px) and (min-height:501px) and (max-height:700px){
+  #stage:not([data-phase="begin"]):not([data-phase="end"]) #room{gap:var(--s3);padding-top:0}
+  .ch{border:0;margin-bottom:var(--s2);padding-bottom:0}
+  .ch .change{font-size:15px;line-height:1.32}
+}
+
+/* In landscape the title sits above the drawing. The right column belongs
+   to the question and its answers. The text layer lets taps reach the lever. */
+@media (max-height:500px) and (min-width:560px){
+  #stage:not([data-phase="begin"]):not([data-phase="end"]) #room{
+    grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:var(--s4);padding-top:var(--room-top)}
+  #stage:not([data-phase="begin"]):not([data-phase="end"]) #scene{
+    --head:96px;top:var(--head);margin-top:var(--head);
+    height:calc(100svh - 2 * var(--rail-h) - var(--room-top) - var(--head) - env(safe-area-inset-bottom,0px))}
+  #stage:not([data-phase="end"]) #text:has(.ch){display:grid;grid-column:1/-1;grid-row:1/-1;
+    grid-template-columns:subgrid;column-gap:normal;grid-template-rows:auto 1fr;grid-template-areas:"h a" "h b";pointer-events:none}
+  #text:has(.ch) .ch{display:block;align-self:start;border:0;margin:0;padding:0;pointer-events:auto}
+  #text:has(.ch) .change{font-size:14px;line-height:1.3;margin-top:var(--s1)}
+  #text:has(.ch) .ca{pointer-events:auto}
+  #stage #text:has(.ch) .cb.low{align-self:end;margin-top:var(--s2);pointer-events:auto}
+  #text:has(#choices) .sit{font-size:15px;line-height:1.28;margin-bottom:var(--s1)}
+  #text:has(#choices) .sit.lede{font-size:18px;line-height:1.24}
+  #text:has(#choices) .choice{min-height:44px;font-size:17px;line-height:1.18;padding:var(--s1) var(--s2);gap:var(--s2)}
+  .stakes{margin-bottom:var(--s1)}
+}
+@media (max-height:355px) and (min-width:560px), (max-height:390px) and (min-width:560px) and (max-width:639px){
+  #stage{--rail-h:46px;--side:14px;--room-top:6px}
+  #stage:not([data-phase="begin"]):not([data-phase="end"]) .frame{grid-template-rows:var(--rail-h) minmax(0,1fr) var(--s6)}
+  #stage #text:has(.ch) .cb.low{margin-top:var(--s1)}
+  #stage:not([data-phase="begin"]):not([data-phase="end"]) #room{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+  #text:has(#choices) .sit{font-size:14px}
+  #text:has(#choices) .sit.lede{font-size:16px}
+  #text:has(#choices) .choice{font-size:16px}
+  #text:has(.ch) .change{font-size:13px}
+}
 
 /* the drawing answers the hand. .tag names what the thing under the pointer
    does; .ring is drawn once, at the first junction, round the thing that can
@@ -1290,7 +1344,7 @@ export const EXPLORE = `
   #stage:not([data-phase="end"]) #scene{width:auto;margin:0 calc(-1 * var(--side))}
 }
 /* — a phone, held sideways: the drawing on the left for the whole height, the
-     words beside it, and the choice (or the way on) pinned under them. — */
+     words beside it, and the way on pinned under them. — */
 @media (max-height:500px) and (min-width:560px){
   :root{--rail-h:48px;--room-top:var(--s2);--side:20px;
     --t-display:30px;--t-title:26px;--t-lead:20px;--t-body:16px;--t-sub:15px}
@@ -1304,7 +1358,7 @@ export const EXPLORE = `
   #stage:not([data-phase="end"]) #text{grid-column:2;grid-row:2;min-width:0}
   #stage:not([data-phase="end"]) #text:not(.solo){display:flex;flex-direction:column;align-items:stretch}
   #stage:not([data-phase="end"]) #text .cb{margin-top:var(--s4)}
-  #stage:not([data-phase="end"]) #text .cb.low,#stage:not([data-phase="end"]) #text .cc{position:sticky;bottom:0;z-index:1;margin-top:auto;align-self:stretch;
+  #stage:not([data-phase="end"]) #text .cc{position:sticky;bottom:0;z-index:1;margin-top:auto;align-self:stretch;
     padding:var(--s4) 0 var(--s1);background:linear-gradient(rgba(251,251,253,0),var(--paper-2) var(--s4))}
   .choice{min-height:48px;padding:var(--s2)}
   .stakes{margin-bottom:var(--s2)}

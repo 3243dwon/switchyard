@@ -273,6 +273,7 @@ const APP = `
     reach(false); wander(0); started=true; sceneEl.onclick=null;
     A.init(); A.setMood('cool');
     T.stepIn(ledeEl);
+    textEl.className='';  // a resumed rule skips the introduction, too
     if(RES){            // back into a saved run, or a linked ending
       RES.forEach(function(x,k){ var r=DATA.rounds[k], c=r.choices[x];
         picks.push({round:r.id,title:r.title,label:c.label,lean:c.lean,i:x}); });
@@ -289,7 +290,7 @@ const APP = `
   }
 
   function intro(){
-    clearTimers(); setPhase('intro'); textEl.className='';
+    clearTimers(); setPhase('intro');
     var L=DATA.intro;
     var h='<div class="ca"><h2 class="title line" id="mtitle" tabindex="-1">'+W.introTitle+'</h2>'+
       '<p class="line sit lede">'+L[0]+'</p></div><div class="cb">';
