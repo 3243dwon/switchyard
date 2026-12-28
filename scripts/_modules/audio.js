@@ -25,7 +25,7 @@ function createAudio(opts){
      nothing drones, and there is no heartbeat.
 
      API, exactly as the pages call it:
-       init()                     first user gesture: builds the graph, starts the piece
+       init()                     first user gesture, or first unmute after it: start the piece
        setMood('warm'|'cool')     re-colours the piece (glides over ~3 s)
        heartbeat()                no-op, kept for compatibility
        impact(lingers)            a fermata: the figure stops on a held chord of
@@ -785,6 +785,7 @@ function createAudio(opts){
   // THE PUBLIC FACE — the same API the pages already call.
   // ===========================================================================
   var ctx = null, E = null, started = false, muted = false, mood = 'warm', timer = null;
+  var requested = false, atEnding = false;
   var TARGET = 1.0;              // master level, un-muted
   var chap = opts.chapter || ((W.location && /veil/i.test(W.location.pathname)) ? 'veil' : 'moment');
 
@@ -798,7 +799,10 @@ function createAudio(opts){
   }
 
   function init(){
-    if (!AUDIO) return;
+    // A silent read should not build a synthesizer. Keep the chapter, mood
+    // and ending ready in case the reader brings the music in later.
+    requested = true;
+    if (!AUDIO || muted) return;
     if (!ctx){
       try { ctx = new AC(); } catch(e){ AUDIO = false; return; }
     }
@@ -808,8 +812,9 @@ function createAudio(opts){
     fallbackCtx = ctx;
     E = makeEngine(ctx, chap, { level: 0.0001 });
     var now = ctx.currentTime;
-    E.fadeTo(muted ? 0.0001 : TARGET, now, 0.08);
+    E.fadeTo(TARGET, now, 0.08);
     E.start(now + 0.3, mood);
+    if (atEnding) E.ending();
     tick();
     timer = setInterval(tick, 40);
   }
@@ -826,7 +831,7 @@ function createAudio(opts){
   function whoosh(){ if (E) E.whoosh(ctx.currentTime + 0.005); }
   function choiceHover(on, lingers){ if (E) E.hover(!!on, !!lingers); }
   function heartbeat(){}
-  function ending(){ if (E) E.ending(); }
+  function ending(){ atEnding = true; if (E) E.ending(); }
 
   function chapter(name){
     name = name === 'veil' ? 'veil' : 'moment';
@@ -838,6 +843,8 @@ function createAudio(opts){
   function toggleMute(){
     muted = !muted;
     if (E) fadeMute(E, muted, ctx.currentTime);
+    else if (!muted && requested) init();
+    else if (muted) warmQ = [];
     return muted;
   }
 
@@ -873,7 +880,7 @@ function createAudio(opts){
   }
 
   // the first bars' notes are built while the reader is still on the Begin page
-  if (AUDIO) setTimeout(function(){ if (!started) prewarm(wantAround(chap, 0)); }, 900);
+  if (AUDIO) setTimeout(function(){ if (!started && !muted) prewarm(wantAround(chap, 0)); }, 900);
 
   function stats(){ return E ? E.stats() : null; }
 

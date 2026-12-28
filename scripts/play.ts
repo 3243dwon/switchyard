@@ -941,11 +941,7 @@ const APP = `
   }
 
   /* ---- chrome ----------------------------------------------------------- */
-  soundEl.onclick=function(){
-    A.toggleMute();
-    soundEl.setAttribute('aria-pressed',A.muted?'false':'true');
-    soundEl.querySelector('.slabel').textContent=A.muted?soundEl.getAttribute('data-off'):soundEl.getAttribute('data-on');
-  };
+  bindSound(soundEl,A);
 
   /* ---- keyboard. Enter and Space are left alone whenever a control has
      focus, so the chapter links and the sound toggle still do what they say. */

@@ -549,9 +549,7 @@ const APP = `
     T.revealOnView(textEl.querySelectorAll('.onward .endline,.onward .shot'));
   }
 
-  soundEl.onclick=function(){A.toggleMute();
-    soundEl.setAttribute('aria-pressed',A.muted?'false':'true');
-    soundEl.querySelector('.slabel').textContent=A.muted?soundEl.getAttribute('data-off'):soundEl.getAttribute('data-on');};
+  bindSound(soundEl,A);
 
   /* Enter and Space are left alone whenever a control has focus, so the
      chapter links, the sound toggle and the rule switches still do what they say. */

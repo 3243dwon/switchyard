@@ -196,3 +196,31 @@ test("the cover keeps the trolley, workers and lever clear of the type and Begin
     assert.deepEqual(blocked, [], width + "×" + height);
   }
 });
+
+test("muting lasts across chapters and a silent reader never starts the synth", async t => {
+  const page = await openPage(t);
+  await page.addInitScript(() => {
+    window.AudioContext = class extends AudioContext {
+      constructor(options?: AudioContextOptions) {
+        super(options);
+        document.documentElement.dataset.audioStarted = "true";
+      }
+    };
+  });
+  const sound = page.getByRole("button", { name: "Sound", exact: true });
+  await page.goto(base);
+  await sound.click();
+  await page.click("#beginBtn");
+  await page.waitForSelector(".choice");
+  assert.equal(await page.locator("html").getAttribute("data-audio-started"), null);
+  await page.click('.chapters a[href="veil.html"]');
+  assert.equal(await sound.getAttribute("aria-pressed"), "false");
+  await page.click("#beginBtn");
+  await page.waitForSelector("#next.show");
+  assert.equal(await page.locator("html").getAttribute("data-audio-started"), null);
+  await page.keyboard.press("m");
+  assert.equal(await sound.getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator("html").getAttribute("data-audio-started"), "true");
+  await page.reload();
+  assert.equal(await sound.getAttribute("aria-pressed"), "true");
+});

@@ -61,3 +61,23 @@ function writeHash(o){
   if (h === (location.hash || '')) return;
   try { history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) {}
 }
+
+/* Sound belongs to the reading, across both pages, but never to a shared link. */
+function bindSound(button, audio){
+  var pref = createProgress('switchyard.muted');
+  function paint(){
+    button.setAttribute('aria-pressed', audio.muted ? 'false' : 'true');
+    button.querySelector('.slabel').textContent = button.getAttribute(audio.muted ? 'data-off' : 'data-on');
+  }
+  function restore(){
+    var value = pref.load();
+    if (value != null && (value === '1') !== audio.muted) audio.toggleMute();
+    paint();
+  }
+  button.onclick = function(){
+    pref.save(audio.toggleMute() ? '1' : '0');
+    paint();
+  };
+  restore();
+  window.addEventListener('pageshow', function(e){ if (e.persisted) restore(); });
+}
