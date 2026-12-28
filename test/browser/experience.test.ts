@@ -262,3 +262,26 @@ test("an early skip during the choice transition still reveals the voices", asyn
     assert.equal(await page.locator("#stage").getAttribute("data-phase"), "voices");
   }
 });
+
+test("touch readers can revisit each scene without throwing a switch", async t => {
+  const page = await openPage(t, true, true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const url = base + "#route=010111";
+  await page.goto(url);
+  await page.tap("#beginBtn");
+  for (let k = 0; k < 6; k++) {
+    await page.tap("#nextScene");
+    assert.equal(await page.locator(".yb").nth(k).evaluate(b => b.classList.contains("sel")), true);
+    assert.ok((await page.locator("#live").textContent())!.startsWith((await page.locator("#nrc").textContent())!));
+  }
+  await page.tap("#previousScene");
+  assert.equal(page.url(), url);
+  assert.equal(await page.locator("#routes").textContent(), "1 of 64 routes driven");
+  const first = page.locator(".yb").first();
+  const before = await first.boundingBox();
+  await first.tap();
+  assert.equal(page.url(), url + "&try=110111");
+  assert.equal((await first.boundingBox())?.y, before?.y);
+  await page.tap("#back");
+  assert.equal(page.url(), url);
+});

@@ -167,14 +167,16 @@
       "councilLead": "Five voices came along the whole way. Here is what each one cared about.",
       "last": "None of them has the last word, and they have been arguing for a long time.",
       "bridge": [
-        "At every junction, one voice was asking the same question in different words. It was the one who asks what we’d agree to: if you did not know where you would be standing, what would you want? Inside the moment there was no time to answer it. At the last junction, the one who would die was you.",
-        "Chapter two gives you the time. You write the rules first, and only then find out who you are."
+        "At the last junction, you knew where you stood. You were the driver.",
+        "One voice kept asking what you’d agree to if you didn’t know where you’d stand. This time you write the rules before you find out."
       ],
       "next": "Begin chapter two",
       "again": "Start over",
-      "explore": "This is the route you drove. Throw any switch to send the trolley another way, and watch the ending rewrite itself.",
+      "explore": "Throw a switch to see where a different choice would have taken you.",
+      "previousScene": "View the previous junction",
+      "nextScene": "View the next junction",
       "turnLabel": "Throw the switch: {title}",
-      "walking": "Another route · {n} of 6 switches thrown",
+      "walking": "Changed {n} of 6",
       "back": "Back to your route",
       "routes": "{n} of 64 routes driven"
     }

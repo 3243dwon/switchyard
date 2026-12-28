@@ -30,7 +30,11 @@ function drawCouncil(scope, at){
   if (five.hasAttribute('data-in')) five.querySelectorAll('.cv5').forEach(function(g){ g.classList.add('in'); });
   function on(k){ if (k) five.setAttribute('data-on', k); else five.removeAttribute('data-on');
     five.querySelectorAll('[data-k]').forEach(function(e){ e.classList.toggle('on', e.getAttribute('data-k') === k); }); }
-  five.onpointerover = function(e){ var g = e.target.closest && e.target.closest('[data-k]'); on(g ? g.getAttribute('data-k') : null); };
+  five.onpointerover = function(e){
+    if (e.pointerType === 'touch') return;
+    var g = e.target.closest && e.target.closest('[data-k]');
+    on(g ? g.getAttribute('data-k') : null);
+  };
   five.onpointerleave = function(){ on(null); };
 }
 

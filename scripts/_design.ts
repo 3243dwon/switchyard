@@ -1153,6 +1153,17 @@ export const EXPLORE = `
 .nlearn{font:400 var(--t-caption)/1.5 var(--sans);color:var(--ink-2);text-wrap:pretty}
 /* while the route is driven once more there is one thing to look at */
 #after[data-replay] .note{opacity:0}
+.lookback button{display:none}
+@media (max-width:899px),(pointer:coarse){
+  .lookback{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center}
+  .lookback button{display:grid;place-items:center;background:none;border:0;min-height:44px;
+    color:var(--ink-2);cursor:pointer;touch-action:manipulation;border-radius:var(--r-pill)}
+  .lookback button svg{width:18px;height:18px}
+  .lookback button:active{background:var(--paper-3);color:var(--ink)}
+  #previousScene svg{transform:rotate(180deg)}
+  #after[data-replay] .note{opacity:1}
+  #after[data-replay] .note :is(.nterm,.nlearn){visibility:hidden}
+}
 
 #after .shot{height:clamp(190px,34svh,440px);margin-top:calc(-1 * var(--s4))}
 .bay{position:relative;z-index:3}
@@ -1207,9 +1218,8 @@ export const EXPLORE = `
 .five .last{max-width:none;margin:var(--s7) 0 0;font:400 var(--t-lead)/1.3 var(--serif);letter-spacing:var(--tr-lead)}
 .cv5{opacity:0;transform:translateY(10px);transition:opacity 420ms var(--e-out),transform 620ms var(--e-enter);cursor:default}
 .cv5.in{opacity:1;transform:none}
-.cvoice>*{transition:opacity var(--d-3) var(--e-out)}
 .five[data-on] .cv5:not(.on){opacity:.22}
-.five[data-on] .cvoice:not(.on)>*{opacity:.35}
+.cvoice.on .clabel{text-decoration:underline;text-underline-offset:.25em}
 
 .onward .shot{height:clamp(200px,42svh,460px)}
 .onward .end-grid{margin-top:var(--s5);column-gap:var(--s8)}
@@ -1238,10 +1248,16 @@ export const EXPLORE = `
   .aft-head,.lives.two .lives-head{grid-template-columns:minmax(0,1fr);row-gap:var(--s4)}
   .lives.two .walk{grid-column:1}
   .aft-head{display:contents}
+  /* The status and undo button trade places without moving the switches. */
+  .aft-head .ystat{display:grid;grid-template-columns:minmax(0,1fr)}
+  .ystat .routes,.ystat .walk{grid-area:1/1;justify-self:start}
+  .ystat:has(.walk.on) .routes{visibility:hidden}
+  .ystat .walk{max-width:100%;gap:var(--s2);padding-left:var(--s3)}
+  .ystat .back{padding:0 var(--s3)}
   .play-end{display:flex;flex-direction:column}
   .aft-head>div:first-child{order:0}.play-end>.shot{order:1}.play-end>.bay{order:2}.aft-head .note{order:3}.play-end>.r-paras{order:5}
   #after .shot{margin-top:var(--s3);height:clamp(150px,27svh,300px)}
-  .note{min-height:0;padding:var(--s3) 0 0}
+  .note{min-height:0;padding:var(--s1) 0 0}
   .yb{align-items:center;padding-left:0;padding-right:0;min-height:72px}
   .yb .jt>span,.yb .jc{display:none}
   .yb.sel .jt i{color:var(--ink)}.yb.off .jt i{color:var(--signal-ink)}

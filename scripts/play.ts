@@ -840,6 +840,12 @@ const APP = `
     Array.prototype.forEach.call(textEl.querySelectorAll('.yb'),function(b,j){ b.classList.toggle('sel',j===k); });
     Array.prototype.forEach.call(ySvg.querySelectorAll('.yseg'),function(g,j){ g.classList.toggle('sel',j===k); });
   }
+  // A phone has no hover. Looking back never throws a switch or changes the link.
+  function browse(step){
+    endReplay();
+    select((SEL+step+DATA.length)%DATA.length);
+    say($('nrc').textContent+' '+$('nterm').textContent+'. '+$('nlearn').textContent);
+  }
   function recomposeParas(){
     composeEnding(routeLog(ROUTE),E).forEach(function(p,k){ T.recompose($('ep'+k),p); });
   }
@@ -892,7 +898,10 @@ const APP = `
       '<p class="endline explore">'+E.explore+'</p>'+
       '<div class="ystat rise"><p class="routes" id="routes"></p><div class="walk" id="walk"><span class="wtext" id="wtext"></span>'+
       '<button class="back" type="button" id="back">'+BACK+'<span>'+E.back+'</span></button></div></div>'+'</div>'+
-      '<div class="note rise" id="note"><p class="nrc" id="nrc"></p><p class="nterm" id="nterm"></p><p class="nlearn" id="nlearn"></p></div></div>'+
+      '<div class="note rise" id="note"><div class="lookback"><p class="nrc" id="nrc"></p>'+
+      '<button type="button" id="previousScene" aria-label="'+esc(E.previousScene)+'">'+CHEV+'</button>'+
+      '<button type="button" id="nextScene" aria-label="'+esc(E.nextScene)+'">'+CHEV+'</button></div>'+
+      '<p class="nterm" id="nterm"></p><p class="nlearn" id="nlearn"></p></div></div>'+
       '<div class="shot rise" id="shot" aria-hidden="true"></div>'+
       '<div class="bay rise"><div class="ybox">'+YARD_END+'<div class="yj" role="group" aria-label="'+esc(COPY.yardLabel)+'">'+btns+'</div></div></div>'+
       '<div class="r-paras three" id="paras" aria-live="polite">';
@@ -921,6 +930,8 @@ const APP = `
       b.addEventListener('pointerleave',function(){ hl(false)(); cancelPreview(); });
       b.addEventListener('focus',function(){ hl(true)(); if(b.matches(':focus-visible')){ endReplay(); select(k); } }); b.addEventListener('blur',hl(false));
     });
+    $('previousScene').onclick=function(){ browse(-1); };
+    $('nextScene').onclick=function(){ browse(1); };
     $('back').onclick=goBack;
     $('again').onclick=function(){ PROG.clear(); writeHash({}); location.reload(); };
     var on2=$('on2'), ow=$('onward');
