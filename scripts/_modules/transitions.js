@@ -34,6 +34,13 @@ function createTransitions(stageEl){
 
   function safe(fn){ try { fn && fn(); } catch (e) { if (window.console) console.error(e); } }
 
+  // The fragment carries the reader's route and any comparison. Keep the
+  // ordinary anchor as a fallback, but skip by focus when the story is live.
+  stageEl.querySelector('.skip').addEventListener('click',function(e){
+    e.preventDefault();
+    room.focus({preventScroll:true});
+  });
+
   /* ---- keep what has focus in sight ---------------------------------
      During a moment the drawing is pinned to the top of the room, on the
      ending the yard is, and on a wide screen the way on is pinned to the
@@ -42,9 +49,10 @@ function createTransitions(stageEl){
      the room just enough to clear them. */
   if (room) room.addEventListener('focusin', function(e){
     var el = e.target;
-    if (!el || !el.getBoundingClientRect || !text || !text.contains(el)) return;
+    if (!text.contains(el) || el.closest('.lives-head .walk')) return;
     var later = window.requestAnimationFrame ? function(f){ window.requestAnimationFrame(f); } : function(f){ setTimeout(f, 16); };
-    later(function(){
+    function adjust(recheck){
+      if (doc.activeElement !== el) return;
       var r = room.getBoundingClientRect(), top = r.top, bottom = r.bottom, pad = 12;
       // beside the words (a phone held sideways) the drawing covers nothing
       var over = function(p){ var a = p.getBoundingClientRect(), b = el.getBoundingClientRect(); return a.left < b.right && b.left < a.right; };
@@ -54,8 +62,21 @@ function createTransitions(stageEl){
       var b = el.getBoundingClientRect();
       if (b.top < top + pad) room.scrollTop -= top + pad - b.top;
       else if (b.bottom > bottom - pad) room.scrollTop += b.bottom - (bottom - pad);
-    });
+      else return;
+      // Undo at the foot can bring a previously offscreen sticky plate
+      // back over the selected rule. Measure it once after the scroll.
+      if (recheck) later(function(){ adjust(false); });
+    }
+    later(function(){ adjust(true); });
   });
+
+  // A reader tabbing through the pause is asking for the next control.
+  function tabToReply(e, skip){
+    if (e.key !== 'Tab' || e.shiftKey || !skip || text.querySelector('#next.show') ||
+        (e.target !== doc.body && !room.contains(e.target))) return;
+    e.preventDefault();
+    skip(true);
+  }
 
   /* The answers come in last. Until they can be read, neither a tap on
      the drawing nor a keyboard shortcut should be able to choose one. */
@@ -418,6 +439,7 @@ function createTransitions(stageEl){
   }
 
   return {
+    tabToReply: tabToReply,
     revealLines: revealLines,
     swap: swap,
     turn: turn,

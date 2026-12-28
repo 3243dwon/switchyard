@@ -641,13 +641,16 @@ const APP = `
     });
 
     // Impatience, for the keyboard as well as the mouse, and in one press.
-    skip=function(){
+    var tabbing=false;
+    skip=function(toReply){
+      if(toReply) tabbing=true;
       if(troAnim){try{troAnim.finish();}catch(e){}}
       if(trailAnim){try{trailAnim.finish();}catch(e){}}
       arrived=true;
       if(!rendered){ hurried=true; return; }   // honour a press while the words change
       land(); clearTimers(); speak();
       Array.prototype.forEach.call(textEl.querySelectorAll('.rise'),function(p){p.classList.add('show');});
+      if(tabbing && !RET){ tabbing=false; focusQuiet($('ask')); }
     };
     room.onclick=function(e){ if(e.target.closest&&e.target.closest('button,a'))return; if(skip)skip(); };
   }
@@ -986,6 +989,7 @@ const APP = `
       if(n>=1&&n<=cs.length){e.preventDefault();cs[n-1].click();}
     } else if(phase==='voices'){
       var w=$('next');
+      if(!RET) T.tabToReply(e,skip);
       if(k==='Escape'){ e.preventDefault(); if(skip)skip(); }
       else if(k==='ArrowRight'){ e.preventDefault(); if(w&&w.classList.contains('show'))advance(); else if(skip)skip(); }
     } else if(phase==='end'&&k==='Escape'){ goBack(); }

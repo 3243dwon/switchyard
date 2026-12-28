@@ -1364,15 +1364,23 @@ export const EXPLORE = `
   .lcol+.lcol{margin-top:var(--s7);padding-top:var(--s6);border-top:var(--hair) solid var(--rule)}
   .nlead{display:none}
   .nlead-m{display:block;font:500 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-bottom:var(--s2)}
-  /* One column: the third rule sits a long scroll below the header, so the way
-     back floats at the foot of the screen while it is showing. It is fixed
-     whether or not it shows, so it never takes or gives back room in the
-     column and the option under the finger never moves. */
-  .lives-head .walk{position:fixed;z-index:5;left:0;right:0;bottom:calc(var(--s4) + env(safe-area-inset-bottom,0px));
-    width:max-content;max-width:calc(100% - 2 * var(--s4));margin:0 auto;
-    box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.12)}
+  /* Keep undo reachable beside the footer links, or in its own row above
+     them on narrow screens. The top of the rule editor never moves. */
+  .lives-head .walk{position:fixed;z-index:5;right:max(var(--side),env(safe-area-inset-right));
+    bottom:calc((var(--rail-h) - 44px)/2 + env(safe-area-inset-bottom,0px));
+    width:max-content;max-width:calc(100% - 2 * var(--s4))}
   .lives-head .walk .back{padding:0 var(--s3)}
-  #text.ending{padding-bottom:calc(var(--s9) + env(safe-area-inset-bottom,0px))}
+}
+@media (min-width:560px) and (max-width:700px){
+  .lives-head .walk .wtext{display:none}
+  .lives-head .walk{padding:var(--s1)}
+}
+@media (max-width:559px){
+  #stage #room:has(.lives-head .walk.on){margin-bottom:52px}
+  .lives-head .walk{left:0;right:0;margin:0 auto;bottom:calc(var(--rail-h) + env(safe-area-inset-bottom,0px))}
+  .lives-head .walk .wtext{font-size:12px}
+  .lives-head .walk .back{padding:0 var(--s2)}
+  .rail.bot:has(.colophon) .colophon a{min-height:44px;display:inline-flex;align-items:center}
 }
 @media (max-width:700px){
   .lives-head{flex-direction:column;align-items:stretch}

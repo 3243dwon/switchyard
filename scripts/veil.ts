@@ -375,8 +375,13 @@ const APP = `
         say(r.title+'. '+c.label);
       });
     });
-    skip=function(){ if(!rendered){ hurried=true; return; } clearTimers(); speak();
-      Array.prototype.forEach.call(textEl.querySelectorAll('.rise'),function(p){p.classList.add('show');}); };
+    var tabbing=false;
+    skip=function(toReply){
+      if(toReply) tabbing=true;
+      if(!rendered){ hurried=true; return; } clearTimers(); speak();
+      Array.prototype.forEach.call(textEl.querySelectorAll('.rise'),function(p){p.classList.add('show');});
+      if(tabbing){ tabbing=false; focusQuiet($('ask')); }
+    };
     room.onclick=function(e){if(e.target.closest&&e.target.closest('button,a'))return;if(skip)skip();};
   }
 
@@ -586,6 +591,7 @@ const APP = `
       if(n>=1&&n<=cs.length){e.preventDefault();cs[n-1].click();}
     } else if(phase==='voices'||phase==='intro'){
       var w=$('next');
+      T.tabToReply(e,skip);
       if(k==='Escape'){ e.preventDefault(); if(skip)skip(); }
       else if(k==='ArrowRight'){ e.preventDefault(); if(w&&w.classList.contains('show'))w.click(); else if(skip)skip(); }
     } else if(phase==='end'&&k==='Escape'){ goBack(); }

@@ -372,3 +372,59 @@ test("the door changes membership without adding grain to any harvest", async t 
     assert.equal(await scene.getAttribute("data-door"), ["open", "ajar", "bed"][+digits[2]!], digits);
   }
 });
+
+test("Skip to the story keeps a shared ending intact through reload", async t => {
+  const page = await openPage(t);
+  for (const path of ["#route=010111&try=110111", "veil.html#rules=012&life=fortunate&try=212"]) {
+    await page.goto(base + path);
+    for (const fromCover of [true, false]) {
+      if (!fromCover) await page.click("#beginBtn");
+      await page.locator(".skip").press("Enter");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "room");
+      assert.equal(page.url(), base + path);
+      await page.reload();
+      assert.match(await page.locator("#beginBtn").innerText(), /Go to the ending/);
+    }
+  }
+});
+
+test("Tab through the pause goes to the explanation in both chapters", async t => {
+  const page = await openPage(t, false);
+  for (const path of ["", "veil.html"]) {
+    await page.goto(base + path);
+    if (path) {
+      await page.evaluate(() => sessionStorage.setItem("switchyard.two", "0"));
+      await page.reload();
+    }
+    await page.click("#beginBtn");
+    await page.click("#choices:not([inert]) .choice");
+    await page.keyboard.press("Tab");
+    await page.waitForSelector("#ask:focus", { timeout: 2000 });
+    await page.keyboard.press("Tab");
+    assert.equal(await page.locator(".tok:focus").count(), 1);
+  }
+});
+
+test("undo leaves footer links and the restored radio reachable", async t => {
+  const page = await openPage(t, true, true);
+  for (const [width, height] of [[320,568], [375,667], [390,844], [568,320], [844,390]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(base + "veil.html?w=" + width + "#rules=012&life=fortunate&try=212");
+    await page.tap("#beginBtn");
+    await page.waitForSelector("#walk.on");
+    await page.evaluate(() => document.fonts.ready);
+    const links = await page.locator(".colophon a").evaluateAll(els => els.filter(el => {
+      const r = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2));
+    }).length);
+    assert.equal(links, 2, String(width));
+    await page.locator(".onward a.advance").scrollIntoViewIfNeeded();
+    await page.tap("#back");
+    await page.waitForFunction(() => {
+      const el = document.activeElement!;
+      if (!el.matches('input[name="rule0"]:checked')) return false;
+      const r = el.getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width/2, r.y + r.height/2) === el;
+    }, undefined, { timeout: 1500 });
+  }
+});
