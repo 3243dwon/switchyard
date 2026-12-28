@@ -212,7 +212,7 @@
       "governs": "This one decided the life you drew.",
       "councilLead": "The same five voices wrote it with you, blind.",
       "final": [
-        "In chapter one you were inside the moment, with your own hands and one life at a time. Here you had as long as you liked, no idea who you were, and everyone at once.",
+        "At the lever, you can see the people on both tracks. When you wrote the rules, you couldn’t tell which life would be yours.",
         "Almost no one ever stands at a lever. Rules get written every day, by school councils, companies and parliaments, and nobody writing them can see every life they will reach."
       ],
       "home": "Back to the beginning",
@@ -222,7 +222,9 @@
       "livesHint": "Change any rule and watch whose life changes with it.",
       "drawn": "the life you drew",
       "namesLead": "Philosophers have names for these rules",
-      "walking": "Trying rules you did not write",
+      "asWritten": "Your original rule",
+      "asTried": "The rule you’re trying",
+      "walking": "Trying other rules",
       "back": "Back to your rules",
       "wrote": "what you wrote"
     },

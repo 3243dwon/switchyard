@@ -123,8 +123,12 @@ test("every decision leaves its facts readable and choices tappable on short scr
       await page.evaluate(() => document.fonts.ready);
       for (const [width, height] of sizes) {
         await page.setViewportSize({ width, height });
-        // Let the viewport units and the scene resize handler settle before hit testing.
-        await page.evaluate(() => new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+        // The browser can acknowledge a resize before svh units catch up.
+        await page.waitForFunction(({ width, height }) => {
+          const stage = document.querySelector("#stage")!.getBoundingClientRect();
+          return stage.width === width && stage.height === height &&
+            innerWidth === width && innerHeight === height;
+        }, { width, height }, { timeout: 3000 });
         const problems = await page.evaluate(() => {
           const room = document.querySelector("#room")!.getBoundingClientRect();
           const errors: string[] = [];
@@ -284,4 +288,26 @@ test("touch readers can revisit each scene without throwing a switch", async t =
   assert.equal((await first.boundingBox())?.y, before?.y);
   await page.tap("#back");
   assert.equal(page.url(), url);
+});
+
+test("only changes to the drawn life’s rule compare the original with an alternative", async t => {
+  const page = await openPage(t, true, true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const url = base + "veil.html#rules=000&life=fortunate";
+  await page.goto(url);
+  await page.tap("#beginBtn");
+  const para = page.locator("#dpara");
+  const original = await para.textContent();
+  await page.locator('input[name="rule1"]').nth(1).check();
+  assert.equal(await para.textContent(), original);
+  // These two rules share an ending paragraph but give the strong worker different shares.
+  await page.locator('input[name="rule0"]').nth(1).check();
+  assert.deepEqual(await para.locator(".wording").allTextContents(),
+    ["Split it evenly.", "The most to those with least."]);
+  assert.match((await para.locator(".reading").last().textContent())!, /a good part of what you make/);
+  await para.evaluate(el => el.scrollIntoView({ block: "center" }));
+  await page.tap("#back");
+  assert.equal(await para.textContent(), original);
+  assert.equal(page.url(), url);
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "dpara");
 });

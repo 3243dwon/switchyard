@@ -444,6 +444,20 @@ const APP = `
   /* ---- the ending: the three rules are switches again. Each column is one
      rule: its three choices, the lives it decides, and the name for the
      choice now set. Switching rewrites only what that rule decides. ------- */
+  // The personal paragraph speaks in the past tense. Keep it for the rule
+  // the reader wrote. An experiment compares the same life under both rules,
+  // even when the two choices happen to share an ending paragraph.
+  function readingOfLife(pk){
+    var id=drawn.round, pos=drawn.pos, trial=lifeUnder(pk,pos,DATA);
+    if(SEL[id]===WROTE[id]) return trial.ending;
+    var rule=DATA.rounds.find(function(r){return r.id===id;});
+    function reading(heading,index,life){
+      return '<span class="reading"><span class="source">'+esc(heading)+'</span> '+
+        '<span class="wording">'+esc(rule.choices[index].label)+'</span> '+esc(life.fate)+'</span>';
+    }
+    return reading(E.asWritten,WROTE[id],lifeUnder(picksOf(WROTE),pos,DATA))+' '+
+      reading(E.asTried,SEL[id],trial);
+  }
   function paintLives(){
     var pk=picksOf(SEL), n=0;
     DATA.rounds.forEach(function(r,k){
@@ -455,8 +469,8 @@ const APP = `
     });
     DATA.positions.forEach(function(p){ T.recompose($('lf-'+p.id),lifeUnder(pk,p,DATA).fate); });
     paintChamber(leansOf(SEL));
-    T.recompose($('dpara'),lifeUnder(pk,drawn.pos,DATA).ending);
-    // while the rules are not the ones written, say so: the paragraph still says "You wrote"
+    T.recompose($('dpara'),readingOfLife(pk),{wash:false});
+    // The drawing and the controls always reflect the rules on screen.
     $('walk').classList.toggle('on',n>0);
     $('wtext').textContent=fmt(E.walking,{n:n});
     // the address holds this ending: the rules written, the life drawn, and the rules on screen now
@@ -475,9 +489,14 @@ const APP = `
     var first=-1;
     DATA.rounds.forEach(function(r,k){ if(first<0&&SEL[r.id]!==WROTE[r.id]) first=k; });
     if(first<0)return;
+    // A reader comparing outcomes should see their own paragraph return
+    // without jumping several screens up to the rule editor.
+    var para=$('dpara'), b=para.getBoundingClientRect(), r=room.getBoundingClientRect();
+    var comparing=para.querySelector('.reading')&&b.top<r.bottom&&b.bottom>r.top;
     for(var id in WROTE) SEL[id]=WROTE[id];
     paintLives(); A.whoosh();
-    var inp=textEl.querySelector('input[name="rule'+first+'"]:checked'); if(inp) inp.focus({preventScroll:true});
+    var target=comparing?para:textEl.querySelector('input[name="rule'+first+'"]:checked');
+    if(target) target.focus({preventScroll:true});
   }
 
   function ending(){
@@ -512,7 +531,7 @@ const APP = `
     });
     h+='<p class="nlead">'+E.namesLead+'</p></div><p class="vh" id="wrote">'+E.wrote+'</p></section>'+
       '<div class="end-grid rise"><div class="ca"><p class="did show">'+fmt(W.born,{label:drawn.pos.label})+'</p></div>'+
-      '<div class="cb r-paras" aria-live="polite"><p class="endline" id="dpara"></p><p class="endline quiet">'+DATA.ending.close+'</p></div></div>'+
+      '<div class="cb r-paras" aria-live="polite"><p class="endline" id="dpara" tabindex="-1"></p><p class="endline quiet">'+DATA.ending.close+'</p></div></div>'+
       councilHTML(E.councilLead,V,'')+
       '<section class="onward"><div class="shot" id="onward" aria-hidden="true"></div>'+
       '<div class="end-grid"><div class="ca"><p class="endline big">'+E.final[0]+'</p></div>'+

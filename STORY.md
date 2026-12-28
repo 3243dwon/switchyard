@@ -208,6 +208,7 @@ When it opens, the route is driven once more and the picture follows it, junctio
 | `two.ending.walking`, `back` | status while the reader tries rules they did not write, and the way back. `walking` may contain `{n}` (rules switched); the UI fills it if present. |
 | `two.ending.wrote` | screen-reader suffix after the option the reader originally wrote, which keeps a ring on its dot after they switch: "what you wrote", lower case, no verdict |
 | `_veil.json ending.close` | after that paragraph |
+| `two.ending.asWritten` + `asTried` | Only when the reader changes the rule governing the life they drew, show each rule beside its own consequence. Other experiments leave the personal paragraph alone. |
 | `two.ending.councilLead` + `voices.close.two` | council |
 | `two.ending.final[0], [1]` | after the council: the close of the whole piece, two `.endline` paragraphs, the second as `.endline.last` |
 | `two.ending.toReturn` | nav, primary → `./#return=1`, when this tab holds an answer to the first junction |
