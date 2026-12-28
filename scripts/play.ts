@@ -165,7 +165,11 @@ const APP = `
     var h=UI.hints[p]; hintEl.innerHTML=h?fmt(h,{n:n||2}):'';
   }
   function vname(k){ return V.label[k]+'<span class="vs">\\u00a0· '+V.school[k]+'</span>'; }
-  function focusQuiet(el){ if(el&&(!document.activeElement||document.activeElement===document.body||!document.contains(document.activeElement)||textEl.contains(document.activeElement))) el.focus({preventScroll:true}); }
+  function focusQuiet(el){
+    var active=document.activeElement;
+    if(el&&(!active||active===document.body||active===$('cardNext')||!document.contains(active)||textEl.contains(active)))
+      el.focus({preventScroll:true});
+  }
 
   /* ---- the yard. One geometry everywhere; a route is one boolean per
      junction (true: the loop, the act). ---------------------------------- */
@@ -730,7 +734,8 @@ const APP = `
       turning=T.turn({ swap:function(){ i=n; ending(); }, done:function(){ turning=null; revealEnding(); } });
     }
   }
-  // the turn can always be hurried: a click anywhere that is not a control
+  // The title card offers the same shortcut as pressing the sheet or →.
+  $('cardNext').onclick=function(){ if(phase==='turn'&&turning)turning.hurry(); };
   stage.addEventListener('click',function(e){
     if(phase!=='turn'||!turning)return;
     if(e.target.closest&&e.target.closest('a,button'))return;
@@ -992,7 +997,10 @@ const BODY = `
       <div id="scene"></div>
       <div id="text"></div>
     </main>
-    <div id="card" aria-hidden="true"><p class="card-n"></p><p class="card-t"></p><p class="card-b"></p></div>
+    <div id="card">
+      <p class="card-n"></p><p class="card-t"></p><p class="card-b"></p>
+      <button class="advance quiet" id="cardNext" type="button">${SITE.ui.next} ${icon("chevron")}</button>
+    </div>
     ${railBottom(ONE.progressLabel, `<span class="ystrip">${yard()}</span><span id="snote" aria-hidden="true"></span>`, NEXT)}
   </div>
   <p class="vh" id="live" aria-live="polite" role="status"></p>

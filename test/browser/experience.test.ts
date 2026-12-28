@@ -151,3 +151,27 @@ test("every decision leaves its facts readable and choices tappable on short scr
   }
   assert.deepEqual(failures, []);
 });
+
+test("a scene change can be continued without waiting or answering the next question", async t => {
+  const page = await openPage(t);
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.goto(base);
+  await page.evaluate(() => sessionStorage.setItem("switchyard.one", "01"));
+  await page.reload();
+  await page.click("#beginBtn");
+  const next = page.locator("#cardNext");
+  for (const action of ["click", "Enter", "ArrowRight"]) {
+    await page.locator(".choice").first().click();
+    await page.click("#next.show");
+    await next.waitFor({ state: "visible" });
+    const title = await page.locator(".card-t").textContent();
+    const saved = await page.evaluate(() => sessionStorage.getItem("switchyard.one"));
+    if (action === "click") await next.click();
+    else await next.press(action);
+    await page.waitForSelector('[data-phase="choose"] #choices', { timeout: 2000 });
+    assert.equal(await page.locator("#mtitle").textContent(), title);
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "mtitle");
+    assert.equal(await next.isVisible(), false);
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("switchyard.one")), saved);
+  }
+});

@@ -760,14 +760,20 @@ export const CHROME = `
      place and only then does anything move. Driven by data-turn on #stage. — */
 #card{grid-row:2;grid-column:1;align-self:center;justify-self:center;z-index:2;
   display:flex;flex-direction:column;align-items:center;gap:var(--s3);text-align:center;
-  pointer-events:none;opacity:0;transform:translateY(8px);
-  transition:opacity 280ms var(--e-out),transform 280ms var(--e-out)}
+  max-height:100%;overflow:auto;visibility:hidden;pointer-events:none;opacity:0;transform:translateY(8px);
+  transition:opacity 280ms var(--e-out),transform 280ms var(--e-out),visibility 0s 280ms}
 #card .card-n{font:500 var(--t-caption)/1 var(--sans);color:var(--ink-2);font-variant-numeric:tabular-nums}
 #card .card-t{font:400 var(--t-display)/1.04 var(--serif);letter-spacing:var(--tr-display);color:var(--ink);text-wrap:balance}
 #card .card-b{font:400 clamp(17px,1.5vw,22px)/1.5 var(--serif);color:var(--ink-2);max-width:31em;margin-top:var(--s2);padding:0 var(--s5);text-wrap:balance}
 #card .card-b:empty{display:none}
-#stage[data-card] #card{opacity:1;transform:none;
+#stage[data-card] #card{visibility:visible;pointer-events:auto;opacity:1;transform:none;
   transition:opacity 480ms var(--e-enter),transform 640ms var(--e-enter)}
+#stage[data-card] #card .advance{visibility:visible;opacity:1}
+#card .advance:focus-visible{outline-offset:-2px}
+@media (max-height:400px){
+  #card{gap:var(--s1)}
+  #card .card-b{font-size:16px;line-height:1.35;padding:0 var(--s2)}
+}
 
 #stage[data-turn] #text,#stage[data-turn]:not([data-keep]) #scene{opacity:0}
 #stage[data-turn="out"] #text{transform:translateY(-6px);
