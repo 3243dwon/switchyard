@@ -191,14 +191,16 @@ const APP = `
     if(take){ w.focus({preventScroll:true}); follow(w); }
   }
 
-  /* the reveal's voices: all five, one breath apart, lingering */
+  /* the reveal's voices: all five, one breath apart, lingering. The page does
+     not follow them: on a phone that would carry off the line that says who
+     you are. The way on is pinned, and the rest is there to scroll to. */
   function voicesInto(vbox,lines,t,opts){
     ORDER.forEach(function(k,idx){
       if(!lines[k])return;
       var p=document.createElement('div'); p.className='voice'+(opts.linger?' linger':'');
       p.innerHTML='<span class="vn">'+V.label[k]+'</span><span class="vl">'+lines[k]+'</span>';
       vbox.appendChild(p);
-      later(t,function(){p.classList.add('show');A.voice(idx,opts.linger?{means:true}:{});follow(p);});
+      later(t,function(){p.classList.add('show');A.voice(idx,opts.linger?{means:true}:{});});
       t+=${MOTION.voice};
     });
     return t;
@@ -621,15 +623,20 @@ const PAGE_CSS = `
 
 /* behind the glass they are people waiting, not shadows: a light grey, and
    enough of an outline to see how each one stands */
-#sy-scene:has(~#veil:not(.open)) .fig .fo path,#sy-scene:has(~#veil:not(.open)) .fig .fi path:not(.fd){fill:#9C9CA8;stroke:#9C9CA8}
+#sy-scene:has(~#veil:not(.open)) .friend path,#sy-scene:has(~#veil:not(.open)) .friend circle{fill:#9C9CA8;stroke:#9C9CA8}
+#sy-scene:has(~#veil:not(.open)) .friend .fn,#sy-scene:has(~#veil:not(.open)) .friend .fs2{fill:none}
 /* the bracket only closes around the life you actually drew */
 #sy-scene .brk path{stroke:${C.signal};stroke-width:1.75}
 #sy-scene .brk{opacity:0;transition:opacity var(--d-3) var(--e-out) 300ms}
 #sy-scene .life.lit .brk{opacity:1}
 
-/* the same grammar chapter one uses for a struck party: present, empty */
-#sy-scene .life.gone .fig .fo path{fill:${C.ink2};stroke:${C.ink2};stroke-width:2.4}
-#sy-scene .life.gone .fig .fi path{fill:${C.paper}}
+/* The life you drew is in its own clothes. The other three are the same people
+   on plain paper: still somebody, and not you. */
+#sy-scene .life .friend path{transition:fill 700ms var(--e-out),stroke 700ms var(--e-out)}
+#sy-scene .life.gone .friend path:not(.fn):not(.fs2){fill:${C.paper}}
+#sy-scene .life.gone .friend .fk{fill:#D3D3DA;stroke:#8E8E99}
+#sy-scene .life.gone .friend path,#sy-scene .life.gone .friend circle:not(.fe){stroke:#8E8E99}
+#sy-scene .life.gone .friend .fe{fill:#6E6E78}
 
 /* the veil: real frosted glass, and the only backdrop-filter in the project.
    It sits on the plate like a pane on a drawing — a radius, a hairline edge,

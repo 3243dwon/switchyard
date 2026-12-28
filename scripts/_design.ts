@@ -1143,7 +1143,8 @@ export const EXPLORE = `
 .onward .navrow{flex-direction:row;align-items:center;gap:var(--s5);margin-top:var(--s5)}
 /* what waits behind the glass: four lives, not yet anyone's. It clears a
    little when you reach for the way in. */
-.veiled #sy-scene .fig .fo path,.veiled #sy-scene .fig .fi path{fill:#A6A6B0;stroke:#A6A6B0}
+.veiled #sy-scene .friend path,.veiled #sy-scene .friend circle{fill:#A6A6B0;stroke:#A6A6B0}
+.veiled #sy-scene .friend .fn,.veiled #sy-scene .friend .fs2{fill:none}
 .veiled svg{filter:blur(5px);transition:filter 700ms var(--e-out)}
 .veiled.clear svg{filter:blur(2px)}
 .veiled .sack,.veiled .brk,.veiled .fl:not(.fl-worstoff),.veiled .dr:not(.dr-shut){display:none}

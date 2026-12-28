@@ -760,6 +760,8 @@ function buildScene(id, mood, counts, aspect){
     '#sy-scene .friend path,#sy-scene .friend circle{stroke:' + K.ink2 + ';stroke-width:1.1;stroke-linejoin:round;stroke-linecap:round}' +
     '#sy-scene .friend .fw{fill:#FFFFFF}#sy-scene .friend .fa{fill:#F1F1F4}#sy-scene .friend .fb{fill:#D9D9DF}#sy-scene .friend .fc{fill:#B9B9C2}#sy-scene .friend .fd{fill:#85858F}' +
     '#sy-scene .friend .fk{fill:#4A4A52;stroke:#4A4A52}#sy-scene .friend .fn{fill:none;stroke-width:.9}#sy-scene .friend .fe{fill:' + K.ink + ';stroke:none}#sy-scene .friend .fs2{fill:none;stroke:' + K.ink + ';stroke-width:1.1}' +
+    // on a phone the people are drawn at half the size: a finer pen, or a small smile fills in as an open mouth
+    '@media(max-width:760px){#sy-scene .friend path,#sy-scene .friend circle{stroke-width:.65}#sy-scene .friend .fn{stroke-width:.5}#sy-scene .friend .fs2{stroke-width:.6}}' +
     '#sy-scene .lead{fill:none;stroke:' + K.ink4 + ';stroke-width:.75;stroke-dasharray:1 4;stroke-linecap:round}' +
     '#sy-scene.nobody #sy-many,#sy-scene.nobody #sy-few,#sy-scene.nobody .until-act,#sy-scene.nobody .you-a,#sy-scene.nobody .you-b,#sy-scene.nobody #sy-trolley,#sy-scene.nobody .trail{display:none}' +
     '#sy-scene .leafy{fill:#A9A9B4;stroke:none}' +
@@ -1401,24 +1403,49 @@ function buildScene(id, mood, counts, aspect){
     // who you become: a book, with a finger keeping the place
     virtue: { top: 'a', leg: 'c', hair: 'grey', coat: true, tilt: 3,
       L: [[-11, -75], [-15.4, -60], [-13, -46]], R: [[11, -75], [16, -61], [6, -56]],
-      hold: '<path class="fc" d="M-3.4 -66.6L7 -68L9 -52.6L-1.4 -51.2Z"/><path class="fn" d="M-1 -66.4L1 -51.8"/>' }
+      hold: '<path class="fc" d="M-3.4 -66.6L7 -68L9 -52.6L-1.4 -51.2Z"/><path class="fn" d="M-1 -66.4L1 -51.8"/>' },
+
+    /* chapter two's four, the lives you might be given. The same hand drew
+       them: whoever you turn out to be is somebody. */
+    // too sick to work: in a chair, a blanket over the knees, a cup in both hands
+    weakest: { sit: true, top: 'a', leg: 'c', hair: 'bob', scarf: true, tilt: 5,
+      L: [[-11, -75], [-14.6, -62], [-3.4, -57.6]], R: [[11, -75], [14.6, -62], [6.4, -57.8]],
+      hold: '<path class="fw" d="M-3 -64L4.6 -64L4 -54.6L-2.4 -54.6Z"/>' },
+    // the stranger: a travelling coat, and both hands open, with nothing in them
+    stranger: { top: 'c', leg: 'd', hair: 'swept', coat: true, scarf: true, tilt: -3,
+      L: [[-11, -75], [-15.6, -61], [-20, -49]], R: [[11, -75], [15.6, -61], [20, -49]] },
+    // the wide middle: an apron, a broom, a day like most days
+    average: { top: 'b', leg: 'd', hair: 'crop', apron: true, tilt: 3,
+      L: [[-11, -75], [-15.4, -60], [-13, -46]], R: [[11, -75], [17, -64], [17.6, -55]],
+      hold: '<path class="fw" d="M17.4 -84L19.6 -84L20.4 -13L18.2 -13Z"/><path class="fc" d="M14.6 -13L24 -13L26 -0.6L12.6 -0.6Z"/><path class="fn" d="M17 -9L16.4 -1M21.4 -9L22 -1"/>' },
+    // strong and able: a full basket, carried easily
+    fortunate: { top: 'd', leg: 'b', hair: 'bun', tilt: -3,
+      L: [[-11, -75], [-17.4, -62], [-11, -54]], R: [[11, -75], [17.4, -62], [11, -54]],
+      hold: '<path class="fw" d="M-7.4 -60C-7.4 -65.4 -1.4 -65.4 -1.4 -60ZM-2.6 -60.4C-2.6 -67 4 -67 4 -60.4ZM2.6 -60C2.6 -65 8.4 -65 8.4 -60Z"/><path class="fb" d="M-11.6 -60.4L11.6 -60.4L9 -47L-9 -47Z"/><path class="fn" d="M-10.8 -56L10.8 -56M-9.8 -51.6L9.8 -51.6"/>' }
   };
   function friend(k, f){
     var o = FRIENDS[k], s = '';
     function p(c, d){ return '<path class="' + c + '" d="' + d + '"/>'; }
     var top = 'f' + o.top, leg = 'f' + o.leg;
+    if (o.sit){
+      s += p('fk', 'M-8.6 0.6C-9 -3 -4 -4 -1.6 -3.4L-1 0.6Z') + p('fk', 'M8.6 0.6C9 -3 4 -4 1.6 -3.4L1 0.6Z');
+      s += p(leg, 'M-8 -20L-6.8 -2.8L-1.6 -2.8L-1 -20ZM8 -20L6.8 -2.8L1.6 -2.8L1 -20Z') + '<g transform="translate(0 27)">';
+    } else {
     // shoes, legs
     s += p('fk', 'M-10.6 -0.4C-10.8 -4 -6 -5 -3 -4.4L-2.2 -0.4Z') + p('fk', 'M10.6 -0.4C10.8 -4 6 -5 3 -4.4L2.2 -0.4Z');
     if (o.skirt){
       s += p('fw', 'M-6.4 -30L-6 -4L-2.6 -4L-2 -30Z') + p('fw', 'M6.4 -30L6 -4L2.6 -4L2 -30Z');
       s += p(leg, 'M-8.4 -52L-13.4 -23C-6 -20.6 6 -20.6 13.4 -23L8.4 -52Z') + p('fn', 'M-4 -42L-6 -23.4M4 -42L6 -23.4');
     } else s += p(leg, 'M-9.4 -52L-8.4 -3.6L-2 -3.6L0 -40L2 -3.6L8.4 -3.6L9.4 -52Z');
+    }
     // body
     s += p(top, o.coat ? 'M-4 -82C-9 -80.6 -12.6 -79.4 -13 -74L-13.6 -27C-5 -25 5 -25 13.6 -27L13 -74C12.6 -79.4 9 -80.6 4 -82Z'
                        : 'M-4 -82C-9 -80.6 -12.4 -79.4 -12.8 -74L-10.6 -47.6C-4 -45.8 4 -45.8 10.6 -47.6L12.8 -74C12.4 -79.4 9 -80.6 4 -82Z');
     if (o.coat) s += p('fn', 'M0 -73L0.4 -26M-4 -82L0 -73L4 -82M-9.4 -45L-4.4 -45M4.4 -45L9.4 -45');
     else if (o.apron) s += p('fw', 'M-6 -73L6 -73L7.6 -61L9.4 -34C3 -32.4 -3 -32.4 -9.4 -34L-7.6 -61Z') + p('fn', 'M-6 -73L-5 -81M6 -73L5 -81');
     else s += p('fn', 'M-3.8 -82C-2.4 -78.4 2.4 -78.4 3.8 -82');
+    // the blanket, over the lap and down to the shins
+    if (o.sit) s += p('fb', 'M-11.6 -55C-13.4 -50 -13.6 -40 -12.4 -34.4C-5 -32.6 5 -32.6 12.4 -34.4C13.6 -40 13.4 -50 11.6 -55C5 -57 -5 -57 -11.6 -55Z') + p('fn', 'M-12.8 -38.6C-5 -36.8 5 -36.8 12.8 -38.6M-5 -54L-5.6 -37.4M5 -54L5.6 -37.4');
     // arms: a sleeve, then a hand
     [o.L, o.R].forEach(function(a, i){
       var far = Math.atan2(a[2][1] - a[1][1], a[2][0] - a[1][0]);
@@ -1437,10 +1464,11 @@ function buildScene(id, mood, counts, aspect){
     h += p('fw', 'M-7 -94C-7 -101.6 7 -101.6 7 -94C7 -88.4 4 -84.4 0 -84.4C-4 -84.4 -7 -88.4 -7 -94Z');
     if (o.hair === 'crop') h += p('fk', 'M-7.4 -93.6C-8.6 -103.6 8.6 -103.6 7.4 -93.6C6.6 -96.6 4 -97.8 0 -97.8C-4 -97.8 -6.6 -96.6 -7.4 -93.6Z');
     if (o.hair === 'bun' || o.hair === 'bob' || o.hair === 'curl') h += p('fk', 'M-7.4 -93C-8 -103 8 -103 7.4 -93C6.4 -96.4 3 -98.4 -1.6 -98.2C-4.4 -97.6 -6.6 -96 -7.4 -93Z');
+    if (o.hair === 'swept') h += p('fk', 'M-7.6 -90.6C-9.6 -103.6 6.6 -106.4 8.4 -96.4C8.6 -94 8.2 -92 7.6 -90.6C7.4 -93.6 6.6 -95.6 5 -97C1 -95 -4 -95 -6.4 -96C-7.2 -94.4 -7.4 -92.6 -7.6 -90.6Z');
     if (o.hair === 'grey') h += p('fc', 'M-7.4 -92.6C-9.4 -104 9 -105 7.4 -92.6C7 -96 5 -98 2 -97.4C-1 -99 -6.4 -97.4 -7.4 -92.6Z');
     h += '<circle class="fe" cx="-2.7" cy="-92.4" r=".95"/><circle class="fe" cx="2.7" cy="-92.4" r=".95"/>' + p('fs2', 'M-1.7 -88.5C-0.8 -87.9 0.8 -87.9 1.7 -88.5');
     if (o.specs) h += '<circle class="fn" cx="-2.8" cy="-92.4" r="2.3"/><circle class="fn" cx="2.8" cy="-92.4" r="2.3"/>';
-    s += '<g transform="rotate(' + (o.tilt || 0) + ' 0 -84)">' + h + '</g>';
+    s += '<g transform="rotate(' + (o.tilt || 0) + ' 0 -84)">' + h + '</g>' + (o.sit ? '</g>' : '');
     var z = FS * 1.14;
     return '<g class="friend" transform="translate(' + q(f[0]) + ' ' + q(f[1]) + ') scale(' + q3(z) + ')">' + s + '</g>';
   }
@@ -1508,8 +1536,8 @@ function buildScene(id, mood, counts, aspect){
     s += '<g id="sy-fall">' + life('weakest',
       ringOn(X.weakest, 0, 0, 0.5, 0.28, 'shd') +
       box(X.weakest - 0.36, -0.5, 0.42, X.weakest + 0.36, -0.42, 1.12, 'bx') + box(X.weakest - 0.36, -0.42, 0, X.weakest + 0.36, 0.02, 0.44, 'bx') +
-      sprite(frontParts({ sit: true }), w[0], w[1] + 4, FS, FS, ''),
-      [w[0] - 17 * FS, w[1] - 70 * FS, w[0] + 17 * FS, w[1] + 6]) +
+      friend('weakest', [w[0], w[1] + 5]),
+      [w[0] - 18 * FS, w[1] - 88 * FS, w[0] + 18 * FS, w[1] + 8]) +
       sacks('weakest', X.weakest + 0.95, 0.1, 4, 2) + '</g>';
 
     // the stranger: a wall with one door in it
@@ -1528,17 +1556,16 @@ function buildScene(id, mood, counts, aspect){
       box(dx + 0.68, -0.28, 0.42, dx + 0.92, 0.22, 0.54, 'bx') + '</g>';
     var g = P(dx, -0.1, 0);
     s += '<g id="sy-guest">' + life('stranger', ringOn(dx, -0.1, 0, 0.36, 0.22, 'shd') +
-      sprite(frontParts({ arms: 'down', bow: 3, bag: true }), g[0], g[1], FS, FS, ''), figBox(dx, -0.1, 0, 1, 17)) + '</g>';
+      friend('stranger', g), figBox(dx, -0.1, 0, 1.19, 18)) + '</g>';
     s += sacks('stranger', dx + 0.9, 0.1, 3, 2);
 
     // an ordinary life, at work
-    var ao = { lean: 4, head: 8, legs: [[-5, -2], [6, 2]], arms: [[-6, 6], [34, 96]], tool: 'bar', hat: 'cap' };
-    s += life('average', person(X.average, 0, 0, profileParts(profile(ao), ao)), figBox(X.average, 0, 0, 1, 17));
+    s += life('average', ringOn(X.average, 0, 0, 0.36, 0.22, 'shd') + friend('average', P(X.average, 0, 0)), figBox(X.average, 0, 0, 1.19, 19));
     s += sacks('average', X.average + 0.85, 0.1, 3, 2);
 
     // strong, and born higher off the ground
     s += box(X.fortunate - 0.95, -0.75, 0, X.fortunate + 0.75, 0.6, 0.2, 'bx') + box(X.fortunate - 0.75, -0.55, 0.2, X.fortunate + 0.55, 0.4, 0.4, 'bx');
-    s += life('fortunate', person(X.fortunate, 0, 0.4, frontParts({ arms: 'down', bow: 0 })), figBox(X.fortunate, 0, 0.4, 1, 17));
+    s += life('fortunate', ringOn(X.fortunate, 0, 0.4, 0.36, 0.22, 'shd') + friend('fortunate', P(X.fortunate, 0, 0.4)), figBox(X.fortunate, 0, 0.4, 1.19, 17));
     s += sacks('fortunate', X.fortunate + 1.1, 0.1, 6, 2);
 
     // the year's whole work, before anyone has divided it
