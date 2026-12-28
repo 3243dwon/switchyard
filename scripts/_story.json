@@ -125,6 +125,8 @@
 
     "ending": {
       "title": "After",
+      "cover": "Six junctions, sixty-four routes.",
+      "coverHint": "Follow this route, then throw any switch to try another.",
       "numberWords": ["no times", "once", "twice", "three times", "four times", "five times", "six times"],
       "tally": {
         "none": "Six times you could change who died. Each time you let it stand.",

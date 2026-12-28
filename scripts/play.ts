@@ -4,10 +4,8 @@
  *
  * A switchyard is a set of junctions, and so is this chapter: six moments, two
  * ways through each, sixty-four routes. The cover is the first junction drawn
- * large, the trolley idling far back on its run-up, with the yard as a route map
- * under it. Holding the pointer on Begin or on the drawing lets the trolley
- * creep; pressing either steps into the picture: the title leaves, the drawing
- * stays, and the first moment starts from where the trolley stopped.
+ * large, or the next scene in a saved run. Holding the pointer on Begin or
+ * on the drawing lets the trolley creep. Press either to enter the picture.
  *
  * Each moment is one junction. The strip on the bottom rail is the route so far,
  * and choosing throws that junction there as the trolley takes the line on the
@@ -274,9 +272,20 @@ const APP = `
   }
 
   /* ---- the cover ------------------------------------------------------- */
+  function coverMoment(){
+    return DATA[RES&&RES.length<DATA.length?RES.length:0];
+  }
+  function coverWords(){
+    ledeEl.innerHTML=LEDE;
+    if(RES){
+      var d=coverMoment(), complete=RES.length===DATA.length;
+      ledeEl.querySelector('.f-ask').textContent=complete?E.cover:d.title;
+      ledeEl.querySelector('.f-sub').textContent=complete?E.coverHint:d.stakes;
+    }
+  }
   function cover(){
     setPhase('begin'); stage.setAttribute('data-cover',RES?'back':'');
-    ledeEl.hidden=false; ledeEl.innerHTML=LEDE;
+    ledeEl.hidden=false; coverWords();
     textEl.className='solo'; textEl.innerHTML=BEGIN;
     var b=$('beginBtn');
     if(RES){
@@ -284,7 +293,8 @@ const APP = `
       var fr=document.createElement('button'); fr.type='button'; fr.id='freshBtn'; fr.className='advance quiet show';
       fr.textContent=${JSON.stringify(SITE.ui.fresh)}; b.parentNode.appendChild(fr);
       fr.onclick=function(){ RES=TRY=null; PROG.clear(); writeHash({}); stage.setAttribute('data-cover',''); fr.parentNode.removeChild(fr);
-        b.innerHTML=${JSON.stringify(SITE.ui.begin)}+' '+CHEV; drawCover(); b.focus({preventScroll:true}); };
+        b.innerHTML=${JSON.stringify(SITE.ui.begin)}+' '+CHEV;
+        coverWords(); T.revealLines(ledeEl); drawCover(); b.focus({preventScroll:true}); };
     }
     drawCover();
     T.revealLines(room,{selector:'.line',stagger:${MOTION.stagger},start:120});
@@ -315,7 +325,7 @@ const APP = `
      for a new window, so it stands where it had got to. */
   function drawCover(at){
     creep=null;
-    renderScene(DATA[RES&&RES.length<DATA.length?RES.length:0]);
+    renderScene(coverMoment());
     var s=sc(), g=geo(s), tro=s&&s.querySelector('#sy-trolley'), tr=s&&s.querySelector('#sy-trail');
     if(!tro||!g.ap) return;
     var move=!g.still&&OFFSET_OK, f=at||(move?inView(tro,g):0);

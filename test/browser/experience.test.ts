@@ -79,3 +79,26 @@ test("linked rules announce the selected life and Back restores the original rul
   assert.equal(page.url(), url);
   assert.notEqual(await paragraph.textContent(), alternative);
 });
+
+test("resuming pairs each scene with its own title and stakes, then restores the opening", async t => {
+  const page = await openPage(t);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(base);
+  const opening = await page.locator("#lede").textContent();
+  for (let n = 1; n <= 5; n++) {
+    await page.evaluate(count => sessionStorage.setItem("switchyard.one", "0".repeat(count)), n);
+    await page.reload();
+    const title = await page.locator(".f-ask").textContent();
+    const stakes = await page.locator(".f-sub").textContent();
+    const scene = await page.locator("#scene").getAttribute("data-id");
+    await page.click("#beginBtn");
+    assert.equal(await page.locator("#mtitle").textContent(), title);
+    assert.equal(await page.locator(".stakes").textContent(), stakes);
+    assert.equal(await page.locator("#scene").getAttribute("data-id"), scene);
+  }
+  await page.reload();
+  await page.click("#freshBtn");
+  assert.equal(await page.locator("#lede").textContent(), opening);
+  assert.equal(await page.locator("#scene").getAttribute("data-id"), "switch");
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("switchyard.one")), null);
+});

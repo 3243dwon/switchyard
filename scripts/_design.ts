@@ -569,6 +569,7 @@ export const FRONT = `
    The drawing keeps to the space between the words and the way in. */
 #stage[data-cover="back"] #scene{margin-top:var(--s2);margin-bottom:-24px;
   -webkit-mask-image:linear-gradient(transparent,#000 12%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 86%,transparent)}
+#stage[data-cover="back"] .b-meta{display:none}
 /* it runs off the window, so its own edges do not fade */
 #stage[data-cover] #sy-world{mask:none}
 #stage[data-cover] #text{position:relative;z-index:2;pointer-events:none}
