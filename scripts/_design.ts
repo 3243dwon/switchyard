@@ -395,6 +395,11 @@ export const CONTROLS = `
   .choice:hover .lbl{transform:translateX(16px)}
 }
 
+/* A touch preview belongs beside the action. Leave every figure in view. */
+.choice .confirm{display:none;font:500 var(--t-caption)/1.25 var(--sans);color:var(--ink-2);white-space:nowrap}
+.choices:not(.decided) .armed .confirm{display:block}
+.choices:not(.decided) .armed :is(.key,.chev){display:none}
+
 /* Pressed: the row gives under the finger. The rules do not move; the fill,
    the dot and the words do. */
 .choice:active::before{opacity:1;transform:none;background:var(--rule-soft)}

@@ -457,7 +457,8 @@ const APP = `
       var b=document.createElement('button');
       b.className='choice'; b.type='button';
       b.innerHTML='<span class="dot" aria-hidden="true"></span><span class="lbl">'+c.label+'</span>'+
-        '<kbd class="key" aria-hidden="true">'+(n+1)+'</kbd><span class="chev" aria-hidden="true">'+CHEV+'</span>';
+        '<kbd class="key" aria-hidden="true">'+(n+1)+'</kbd><span class="chev" aria-hidden="true">'+CHEV+'</span>'+
+        '<span class="confirm" aria-hidden="true">'+P.tapAgain+'</span>';
       function on(){ if(phase!=='choose')return; A.choiceHover(true,c.lingers); aim(c); }
       function off(){ if(phase!=='choose')return; A.choiceHover(false,c.lingers); aim(null); }
       b.addEventListener('pointerenter',on); b.addEventListener('pointerleave',off);
@@ -489,8 +490,8 @@ const APP = `
     A.choiceHover(n!=null,n!=null&&d.choices[n].lingers); aim(n==null?null:d.choices[n]);
   }
   function tag(b,s){
+    if(!b){ if(tagEl) tagEl.classList.remove('on'); return; }
     if(!tagEl||!sceneEl.contains(tagEl)){ tagEl=document.createElement('div'); tagEl.className='tag'; tagEl.setAttribute('aria-hidden','true'); sceneEl.appendChild(tagEl); }
-    if(!b){ tagEl.classList.remove('on'); return; }
     var r=sceneEl.getBoundingClientRect(); tagEl.textContent=s;
     var w=tagEl.offsetWidth, head=b.t-r.top-tagEl.offsetHeight-4<34, x=Math.max(8,Math.min(r.width-w-8,(b.l+b.r)/2-r.left-w/2)), y=Math.max(8,b.t-r.top-tagEl.offsetHeight-4);
     if(head&&b.r-r.left+w+8<r.width){ x=b.r-r.left+2; y=(b.t+b.b)/2-r.top-tagEl.offsetHeight/2; }   // no room above it: beside
@@ -498,22 +499,36 @@ const APP = `
   }
   function hands(d){
     var q=HANDLE[d.id]||'.lev', act=d.choices.length-1; lit=null; tagEl=null;
+    var action=textEl.querySelectorAll('.choice')[act], finger=false;
     function find(e){
       var h=boxOf(q,18); if(within(h,e)) return {n:act,h:h};
       var o=over(e); return o?{n:o.diesMany?0:act}:null;
     }
-    function leave(){ sceneEl.classList.remove('can'); tag(null); light(null); }
+    function leave(){ action.classList.remove('armed'); sceneEl.classList.remove('can'); tag(null); light(null); }
+    room.onclick=function(e){ if(!sceneEl.contains(e.target)) leave(); };
+    // Remember the pointer in case the browser delivers a plain MouseEvent
+    // for the following click. A tap on a person is never confirmation.
+    sceneEl.onpointerdown=function(e){ finger=e.pointerType==='touch'; };
     sceneEl.onpointermove=function(e){
       if(phase!=='choose'||e.pointerType==='touch') return;
       var f=find(e); sceneEl.classList.toggle('can',!!(f&&f.h));
-      tag(f&&f.h,d.choices[act].label); light(f?f.n:null);
+      action.classList.remove('armed');
+      tag(f&&f.h&&sceneEl.clientWidth>=600?f.h:null,d.choices[act].label); light(f?f.n:null);
     };
     sceneEl.onpointerleave=function(e){ if(phase==='choose'&&e.pointerType!=='touch') leave(); };
     sceneEl.onclick=function(e){
       if(phase!=='choose') return;
-      var f=find(e), touch=e.pointerType==='touch'; if(!f){ leave(); return; }
-      if(f.h&&(!touch||(lit===act&&tagEl&&tagEl.classList.contains('on')))){ sceneEl.classList.remove('can'); tag(null); textEl.querySelectorAll('.choice')[act].click(); return; }
-      if(touch){ tag(f.h,d.choices[act].label); light(f.n); }
+      var f=find(e), touch=finger||e.pointerType==='touch'; finger=false;
+      if(!f){ leave(); return; }
+      if(f.h&&(!touch||action.classList.contains('armed'))){
+        e.stopPropagation();  // this press chose the action, it did not skip the consequence
+        action.click(); return;
+      }
+      if(touch){
+        tag(null);
+        action.classList.toggle('armed',!!f.h);
+        light(f.n);
+      }
     };
     // once, where it is first possible: a ring drawn round the thing you can use
     if(i===0&&!RET&&!T.reduced&&sceneEl.animate) later(2400,function(){
@@ -591,7 +606,7 @@ const APP = `
       if(tr2&&!trailAnim) tr2.style.strokeDashoffset='0';
     }
 
-    var arrived=false, rendered=false, landed=false, spoken=false;
+    var arrived=false, rendered=false, landed=false, spoken=false, hurried=false;
     function land(){
       if(landed||!arrived||!rendered)return; landed=true;
       A.impact(c.lingers); T.flashImpact();
@@ -621,7 +636,7 @@ const APP = `
         if(!RET){ T.recompose($('speech'),''); T.disclose($('ask'),follow); }
         T.revealLines(textEl,{selector:'.line',stagger:0,start:0});
         focusQuiet($('did'));
-        rendered=true; land();
+        rendered=true; land(); if(hurried) skip();
       });
     });
 
@@ -630,7 +645,7 @@ const APP = `
       if(troAnim){try{troAnim.finish();}catch(e){}}
       if(trailAnim){try{trailAnim.finish();}catch(e){}}
       arrived=true;
-      if(!rendered) return;     // the words are still changing; the next press lands
+      if(!rendered){ hurried=true; return; }   // honour a press while the words change
       land(); clearTimers(); speak();
       Array.prototype.forEach.call(textEl.querySelectorAll('.rise'),function(p){p.classList.add('show');});
     };
@@ -956,6 +971,7 @@ const APP = `
     }
     if(phase==='choose'){
       var cs=document.querySelectorAll('.choice'), n=parseInt(k,10);
+      if(k==='Escape'){ cs[cs.length-1].classList.remove('armed'); tag(null); light(null); }
       if(n>=1&&n<=cs.length){e.preventDefault();cs[n-1].click();}
     } else if(phase==='voices'){
       var w=$('next');

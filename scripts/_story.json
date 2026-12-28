@@ -70,6 +70,7 @@
     "play": {
       "voicesPrompt": "Five ways of seeing it. Tap any to hear one.",
       "learnLead": "This question has a name",
+      "tapAgain": "Tap again",
       "junction": "Junction {n} of 6"
     },
 

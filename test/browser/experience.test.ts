@@ -17,8 +17,8 @@ before(async () => {
 });
 after(async () => { await browser?.close(); });
 
-async function openPage(t: TestContext, reduced = true) {
-  const page = await browser.newPage({ reducedMotion: reduced ? "reduce" : "no-preference" });
+async function openPage(t: TestContext, reduced = true, hasTouch = false) {
+  const page = await browser.newPage({ hasTouch, reducedMotion: reduced ? "reduce" : "no-preference" });
   const errors: string[] = [];
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
@@ -223,4 +223,42 @@ test("muting lasts across chapters and a silent reader never starts the synth", 
   assert.equal(await page.locator("html").getAttribute("data-audio-started"), "true");
   await page.reload();
   assert.equal(await sound.getAttribute("aria-pressed"), "true");
+});
+
+test("the first tap previews the drawing, and only a second tap on the handle acts", async t => {
+  const page = await openPage(t, true, true);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(base);
+  await page.tap("#beginBtn");
+  await page.waitForSelector(".choice");
+  const lever = await page.locator("#scene .lev").first().boundingBox();
+  assert.ok(lever);
+  const tapLever = () => page.touchscreen.tap(lever.x + lever.width / 2, lever.y + lever.height / 2);
+  await tapLever();
+  assert.equal(await page.locator(".armed .confirm").isVisible(), true);
+  assert.equal(await page.locator(".tag.on").count(), 0);
+  await page.tap("#mtitle");
+  assert.equal(await page.locator(".armed").count(), 0);
+  await tapLever();
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("switchyard.one")), null);
+  await tapLever();
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("switchyard.one")), "1");
+});
+
+test("an early skip during the choice transition still reveals the voices", async t => {
+  const page = await openPage(t, false);
+  for (const chapter of ["", "veil.html"]) {
+    await page.goto(base + chapter);
+    if (chapter) {
+      await page.evaluate(() => sessionStorage.setItem("switchyard.two", "0"));
+      await page.reload();
+    }
+    await page.click("#beginBtn");
+    await page.waitForSelector(".choice");
+    await page.keyboard.press("1");
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#next.show", { timeout: 1400 });
+    assert.equal(await page.locator(".tok").count(), 5);
+    assert.equal(await page.locator("#stage").getAttribute("data-phase"), "voices");
+  }
 });
