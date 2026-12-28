@@ -67,23 +67,6 @@ function createTransitions(stageEl){
         start   = o.start    != null ? o.start   : 0,
         els     = scope.querySelectorAll(sel);
 
-    // a card that carries a sentence is read, not glimpsed: with motion reduced
-    // it still stands, it just does not move
-    if (reduce && o.card && o.card.b && card){
-      card.querySelector('.card-n').textContent = o.card.n || '';
-      card.querySelector('.card-t').textContent = o.card.t || '';
-      card.querySelector('.card-b').textContent = o.card.b;
-      doSwap();
-      stageEl.setAttribute('data-turn', 'pre'); stageEl.setAttribute('data-card', '');
-      var go = function(){
-        if (finished) return; finished = true; clear();
-        stageEl.removeAttribute('data-turn'); stageEl.removeAttribute('data-card');
-        safe(o.done);
-      };
-      at(o.hold || 760, go);
-      return { hurry: go };
-    }
-
     if (reduce){
       for (var i = 0; i < els.length; i++) els[i].classList.add('show');
       return;
@@ -142,6 +125,22 @@ function createTransitions(stageEl){
       });
     }
 
+    // a card that carries a sentence is read, not glimpsed: with motion reduced
+    // it still stands, it just does not move
+    if (reduce && o.card && o.card.b && card){
+      card.querySelector('.card-n').textContent = o.card.n || '';
+      card.querySelector('.card-t').textContent = o.card.t || '';
+      card.querySelector('.card-b').textContent = o.card.b;
+      doSwap();
+      stageEl.setAttribute('data-turn', 'pre'); stageEl.setAttribute('data-card', '');
+      var go = function(){
+        if (finished) return; finished = true; clear();
+        stageEl.removeAttribute('data-turn'); stageEl.removeAttribute('data-card');
+        safe(o.done);
+      };
+      at(o.hold || 760, go);
+      return { hurry: go };
+    }
     if (reduce){
       doSwap(); finished = true;
       stageEl.removeAttribute('data-turn'); stageEl.removeAttribute('data-card');

@@ -173,7 +173,9 @@ Timings use the `MOTION` tokens in `_design.ts` as they stand now (`stagger 90`,
 
 Every `tally / how / ward / beloved / self` string is reread each time a switch is thrown, so each must read as a discovery on all 64 routes (Tone test 4). On a route the reader did not drive, the record's "You {past}." and the paragraphs describe that route as a what-if, so `walking` must stay visible the whole time it is shown.
 
-The order of the ch1 ending screen: title → the yard (six junctions) → tally / how / who paragraphs → councilLead → council → last → bridge ×2 → [Begin chapter two] [Start over] → colophon.
+The order of the ch1 ending screen: title, `explore` and the note on the junction shown (what you did, `term`, `learn`) → that junction, drawn across the window → the yard (six junctions, each with its title and "You {past}.") → tally / how / who, in three columns → councilLead, the five drawn beside the trolley, each over its own words → last → the four lives behind glass → bridge ×2 → [Begin chapter two] [Start over] → colophon.
+
+When it opens, the route is driven once more and the picture follows it, junction by junction. Resting on a junction shows it; clicking throws its switch. Chapter two's ending uses the same three pictures: the four lives over the rules, the five at the table where the rules were written, and the first junction with nobody at the lever, over `two.ending.final`.
 
 ### 4.3 Chapter two
 

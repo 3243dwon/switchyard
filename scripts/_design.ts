@@ -767,11 +767,6 @@ export const CHROME = `
 .endline.quiet{color:var(--ink-2)}
 .endline.last{color:var(--ink-2);margin-top:var(--s6);margin-bottom:0;font-size:var(--t-sub)}
 .clead{font:500 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-bottom:var(--s3)}
-.council{display:flex;flex-direction:column}
-.cvoice{padding:var(--s4) 0;border-top:var(--hair) solid var(--rule)}
-.cvoice:last-child{border-bottom:var(--hair) solid var(--rule)}
-.clabel{font:600 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-bottom:2px}
-.cline{font:400 var(--t-sub)/1.5 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink);text-wrap:pretty}
 .navrow{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2)}
 .end-colophon{margin-top:var(--s9);padding-top:var(--s5);border-top:var(--hair) solid var(--rule);
   display:flex;flex-direction:column;gap:var(--s2);
@@ -953,7 +948,7 @@ export const EXPLORE = `
 #stage[data-phase="begin"] #scene{cursor:pointer}
 /* on a phone each drawing is limited by its width; 2:1 keeps it from standing
    over a band of empty paper above and below (both chapters) */
-@media (max-width:700px){#scene,.jcard .plate{aspect-ratio:2/1}}
+@media (max-width:700px){#scene{aspect-ratio:2/1}}
 .cover{display:flex;flex-direction:column;align-items:center;text-align:center}
 .nw{white-space:nowrap}
 .b-hook{font:400 var(--t-body)/1.45 var(--serif);letter-spacing:var(--tr-body);color:var(--ink);
@@ -1056,21 +1051,59 @@ export const EXPLORE = `
   #stage:not([data-phase="end"]) #text .cc .advance{width:100%;justify-content:center}
 }
 
-/* — the ending: the whole yard, with a switch at every junction — */
-.end .explore{max-width:36rem;margin-bottom:var(--s5)}
-.bay{position:sticky;top:0;z-index:3;background:var(--paper-2);padding:var(--s2) 0 var(--s3);margin-bottom:var(--s6)}
-.bay::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(--s5);pointer-events:none;
-  background:linear-gradient(var(--paper-2),rgba(251,251,253,0))}
-.ybox{position:relative;max-width:55rem;margin:0 auto}
-.yj{position:absolute;inset:0;display:grid;grid-template-columns:${YARD.E}fr repeat(${YARD.n},${YARD.S}fr) ${YARD.W - YARD.E - YARD.n * YARD.S}fr}
-.yb{grid-row:1;min-width:0;border:0;border-radius:var(--r-s);background:none;cursor:pointer;
-  -webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color var(--d-1) var(--e-out)}
-@media (hover:hover) and (pointer:fine){.yb:hover{background:rgba(0,0,0,.03)}}
-.yb:active{background:rgba(0,0,0,.06)}
+/* — the ending. Three pictures the width of the window, one under another: the
+     junction as you left it over the line you drove, the five who rode along,
+     and what comes next. Words sit under each, in columns. — */
+@media (min-width:560px) and (min-height:501px),(max-width:559px){
+  #stage[data-phase="end"] #room{margin:0 calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}
+  #stage[data-phase="end"] .shot,#stage[data-phase="end"] .chamber{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
+}
+.shot{position:relative;overflow:hidden;height:clamp(200px,40svh,460px);
+  -webkit-mask-image:linear-gradient(transparent,#000 9%,#000 96%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 96%,transparent)}
+.shot svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.shot .lay{position:absolute;inset:0}
+.shot .lay.out{opacity:0;transition:opacity 320ms var(--e-out)}
+.shot:not(.rise){opacity:0;transition:opacity 700ms var(--e-enter)}
+.shot.show{opacity:1}
+
+.aft-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,25rem);column-gap:var(--s8);align-items:start}
+.aft-head .ystat{flex-wrap:nowrap}
+@media (min-width:900px){.walk .wtext{white-space:nowrap}}
+@media (max-width:899px){.aft-head .ystat{flex-wrap:wrap}}
+.aft-head .end-title{margin-top:0;margin-bottom:var(--s2)}
+.end .explore{max-width:27em;margin-bottom:0;font-size:var(--t-sub);line-height:1.5;color:var(--ink-2)}
+.note{padding-top:var(--s2);min-height:9.4rem;transition:opacity 420ms var(--e-out),visibility 0s,transform 680ms var(--e-enter)}
+.nrc{font:400 var(--t-body)/1.4 var(--serif);letter-spacing:var(--tr-body);color:var(--ink)}
+.nrc b{font-weight:500}
+.nterm{font:italic 400 var(--t-sub)/1.4 var(--serif);color:var(--ink-2);margin:2px 0 var(--s2)}
+.nlearn{font:400 var(--t-caption)/1.5 var(--sans);color:var(--ink-2);text-wrap:pretty}
+/* while the route is driven once more there is one thing to look at */
+#after[data-replay] .note{opacity:0}
+
+#after .shot{height:clamp(190px,34svh,440px);margin-top:calc(-1 * var(--s4))}
+.bay{position:relative;z-index:3}
+.ybox{position:relative}
+/* six junctions of the drawing are six columns of the page: the yard is set so
+   that its loops fill the measure, and the line runs on past both edges */
+.ybox .yard{position:absolute;top:0;left:${-(YARD.E / (YARD.n * YARD.S)) * 100}%;width:${(YARD.W / (YARD.n * YARD.S)) * 100}%;height:auto;pointer-events:none;z-index:1}
+.yj{display:grid;grid-template-columns:repeat(${YARD.n},minmax(0,1fr))}
+.yb{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;border:0;background:none;cursor:pointer;text-align:left;
+  padding:calc(${(88 / (YARD.n * YARD.S)) * YARD.n * 100}% + var(--s1)) var(--s2) var(--s2) var(--s3);border-radius:var(--r-m);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color var(--d-2) var(--e-out)}
+.yb .jt{display:flex;gap:6px;font:600 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);transition:color var(--d-2) var(--e-out)}
+.yb .jt i{font-style:normal;font-variant-numeric:tabular-nums;color:var(--ink-3)}
+.yb .jc{font:400 var(--t-sub)/1.35 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink-2);transition:color var(--d-2) var(--e-out);text-wrap:balance}
+.yb.sel .jt,.yb.sel .jt i,.yb.sel .jc{color:var(--ink)}
+.yb.sel{background:var(--paper-3)}
+#after[data-replay] .yb.sel{background:none}
+.yb.off .jt i,.yb.off .jc{color:var(--signal-ink)}
+@media (hover:hover) and (pointer:fine){.yb:hover .jt,.yb:hover .jc{color:var(--ink)}.yb.off:hover .jc{color:var(--signal-ink)}}
+.yb:active{background:var(--rule-soft)}
 .yb:focus-visible{outline-offset:-2px}
-.ystat{display:flex;align-items:center;justify-content:space-between;gap:var(--s3) var(--s5);flex-wrap:wrap;
-  max-width:55rem;min-height:44px;margin:var(--s3) auto 0}
-.routes{font:500 var(--t-caption)/1.3 var(--sans);color:var(--ink-2);font-variant-numeric:tabular-nums;margin-left:auto}
+#after[data-replay] .yb:not(.seen) .jc{opacity:0}
+.yb .jc{transition:opacity 420ms var(--e-out),color var(--d-2) var(--e-out)}
+.ystat{display:flex;align-items:center;justify-content:space-between;gap:var(--s2) var(--s4);min-height:44px;justify-content:flex-start;margin-top:2px}
+.routes{white-space:nowrap;font:500 var(--t-caption)/1.3 var(--sans);color:var(--ink-2);font-variant-numeric:tabular-nums}
 .walk{display:flex;align-items:center;gap:var(--s3);padding:var(--s1) var(--s1) var(--s1) var(--s4);
   border-radius:var(--r-pill);background:var(--paper-3);opacity:0;visibility:hidden;transform:translateY(4px);
   transition:opacity var(--d-2) var(--e-out),transform var(--d-3) var(--e-out),visibility 0s linear var(--d-2)}
@@ -1082,32 +1115,70 @@ export const EXPLORE = `
 .back::before{content:"";position:absolute;inset:-4px 0}
 @media (hover:hover){.back:hover{background:#000}}
 .back:active{transform:scale(.97)}
-.jbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,22rem);column-gap:var(--s8);align-items:start}
-.jcard{margin:0}
-.jcard .face{position:relative;background:var(--paper);border-radius:var(--r-m);overflow:hidden;
-  box-shadow:0 0 0 var(--hair) var(--rule);transform-origin:50% 50%}
-.jcard .face::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  border:1px dashed var(--ink-3);opacity:0;transition:opacity var(--d-2) var(--e-out)}
-.jcard.off .face{box-shadow:none}
-.jcard.off .face::after{opacity:1}
-.jcard .plate{aspect-ratio:1280/400;border-bottom:var(--hair) solid var(--rule-soft);overflow:hidden}
-.jcard .plate svg{width:100%;height:100%;display:block}
-.jcard .cap{display:flex;flex-direction:column;gap:2px;padding:var(--s4) var(--s5)}
-.jcard .rt{font:600 var(--t-caption)/1.4 var(--sans);color:var(--ink-2)}
-.jcard .rc{font:400 var(--t-sub)/1.4 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink)}
-.jcard .rterm{font:italic 400 var(--t-caption)/1.4 var(--sans);color:var(--ink-2)}
-.jcard .learn{display:none;margin:var(--s4) 0 0 var(--s5);padding-left:var(--s4);border-left:1.5px solid var(--ink);
-  font:400 var(--t-sub)/1.5 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink-2);text-wrap:pretty}
-.jcard.learned .learn{display:block}
 .r-paras .endline{font-size:var(--t-sub);line-height:1.55;margin-bottom:var(--s4)}
 .r-paras .endline:last-child{margin-bottom:0}
-.play-end{margin-bottom:var(--s9)}
+.r-paras.three{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,4fr);column-gap:var(--s7);padding:0 var(--s3);margin-top:var(--s4)}
+.r-paras.three .endline{font-size:17px;margin:0}
+.r-paras.three .endline:first-child{font:400 var(--t-lead)/1.25 var(--serif);letter-spacing:var(--tr-lead);text-wrap:balance}
+
+.five,.onward{margin-top:clamp(72px,13svh,150px)}
+.five-lead{font:400 var(--t-title)/1.18 var(--serif);letter-spacing:var(--tr-title);max-width:20em;margin:0;text-wrap:balance}
+.five .shot{height:clamp(220px,46svh,520px);margin-top:calc(-1 * var(--s5))}
+.five-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto 1fr;column-gap:var(--s5);margin-top:calc(-1 * var(--s3))}
+.cvoice{padding:0;grid-row:1/span 3;display:grid;grid-template-rows:subgrid}
+.cvoice.show{transition:opacity 520ms var(--e-enter),transform 680ms var(--e-enter)}
+.clabel{font:600 var(--t-caption)/1.4 var(--sans);color:var(--ink)}
+.cschool{font:italic 400 var(--t-sub)/1.4 var(--serif);color:var(--ink-2);margin-bottom:var(--s2)}
+.cline{font:400 var(--t-sub)/1.45 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink);text-wrap:pretty}
+.five .last{max-width:none;margin:var(--s7) 0 0;font:400 var(--t-lead)/1.3 var(--serif);letter-spacing:var(--tr-lead)}
+.cv5{opacity:0;transform:translateY(10px);transition:opacity 420ms var(--e-out),transform 620ms var(--e-enter);cursor:default}
+.cv5.in{opacity:1;transform:none}
+.cvoice>*{transition:opacity var(--d-3) var(--e-out)}
+.five[data-on] .cv5:not(.on){opacity:.22}
+.five[data-on] .cvoice:not(.on)>*{opacity:.35}
+
+.onward .shot{height:clamp(200px,42svh,460px)}
+.onward .end-grid{margin-top:var(--s5);column-gap:var(--s8)}
+.endline.big{font:400 var(--t-lead)/1.38 var(--serif);letter-spacing:var(--tr-lead);text-wrap:pretty}
+.onward .navrow{flex-direction:row;align-items:center;gap:var(--s5);margin-top:var(--s5)}
+/* what waits behind the glass: four lives, not yet anyone's. It clears a
+   little when you reach for the way in. */
+.veiled svg{filter:blur(9px);transition:filter 700ms var(--e-out)}
+.veiled.clear svg{filter:blur(3.5px)}
+.veiled .sack,.veiled .brk,.veiled .fl:not(.fl-worstoff),.veiled .dr:not(.dr-shut){display:none}
+.onward+.end-colophon{margin-top:var(--s8)}
+
+.lives.two{margin:0;padding:0;border:0}
+.lives.two .lives-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,25rem);column-gap:var(--s8);align-items:start;margin-bottom:0}
+.lives.two .end-title{margin:0}
+.lives.two .walk{grid-column:2;justify-self:start}
+@media (min-width:900px){.lives.two .chamber{position:relative;height:clamp(150px,38svh,440px);margin-bottom:var(--s4)}.lives.two .chamber::after{display:none}
+  .lives.two .chamber{-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+  /* a page that scrolls says so: its words fade at the foot, never cut through */
+  #stage[data-phase="end"] #room{-webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 34px),transparent)}}
+
+@media (max-width:1099px){.r-paras.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r-paras.three .endline:first-child{grid-column:1/-1;margin-bottom:var(--s4)}}
 @media (max-width:899px){
-  .jbench{grid-template-columns:minmax(0,1fr);row-gap:var(--s6)}
-  .jcard .cap{padding:var(--s3) var(--s4)}
-  .jcard .learn{margin:var(--s3) 0 0 var(--s4);padding-left:var(--s3)}
+  .aft-head,.lives.two .lives-head{grid-template-columns:minmax(0,1fr);row-gap:var(--s4)}
+  .lives.two .walk{grid-column:1}
+  .aft-head{display:contents}
+  .play-end{display:flex;flex-direction:column}
+  .aft-head>div:first-child{order:0}.play-end>.shot{order:1}.play-end>.bay{order:2}.aft-head .note{order:3}.play-end>.r-paras{order:5}
+  #after .shot{margin-top:var(--s3);height:clamp(150px,27svh,300px)}
+  .note{min-height:0;padding:var(--s3) 0 0}
+  .yb{align-items:center;padding-left:0;padding-right:0;min-height:72px}
+  .yb .jt>span,.yb .jc{display:none}
+  .yb.sel .jt i{color:var(--ink)}.yb.off .jt i{color:var(--signal-ink)}
+  .r-paras.three{padding:0}
+  .r-paras.three{display:block}
+  .r-paras.three .endline{margin-bottom:var(--s4)}
+  .five .shot{margin-top:0;height:clamp(170px,28svh,320px)}
+  .five-cols{display:block;margin-top:0}
+  .cvoice{display:block;padding:var(--s3) 0;border-top:var(--hair) solid var(--rule)}
+  .cv5 .lead{display:none}
+  .onward .shot{height:clamp(170px,28svh,320px)}
+  .onward .navrow{flex-wrap:wrap}
 }
-@media (max-width:700px){.jcard .plate{aspect-ratio:16/10}}
 
 /* the wash: a changed sentence is set on a grey band that fades back into the
    sheet, with a hairline in the margin where the eye starts reading */
@@ -1187,7 +1258,6 @@ export const EXPLORE = `
 }
 /* first under the title, the rules need no rule above them; the life you
    drew follows as its own section, as the yard's card does in chapter one */
-.end-title+.lives{margin-top:var(--s6);padding-top:0;border-top:0}
 .lives+.end-grid{margin-top:var(--s9);padding-top:var(--s7);border-top:var(--hair) solid var(--rule)}
 
 /* — one column: the rule columns stack, each one cause, effect and name in
@@ -1404,6 +1474,7 @@ export const MOTION = {
   hush: 2200,     /* after the strike: the picture and one line, nothing else to do */
   settle: 1400,   /* after a rule: the lives behind the glass finish changing before anyone speaks */
   hold: 260,      /* the chosen row holding before the words change */
+  replay: 6400,   /* the ending drives your route once more: about a second a junction */
   bridge: 9000,   /* a card that explains the change of place: time to read it twice; any key or tap goes on */
   card: 760,      /* the title card holding the white between moments */
 } as const;

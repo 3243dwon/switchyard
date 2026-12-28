@@ -400,6 +400,8 @@ function buildScene(id, mood, counts, aspect){
     if (o.pack) add('M-9.4 -79L-12.6 -76L-12.6 -58L-9 -56Z'), add('M9.4 -79L12.6 -76L12.6 -58L9 -56Z'), seam('M-6 -80L-6.4 -60M6 -80L6.4 -60');
     var armL = o.arms === 'phone' ? [[-10.6, -76], [-12.8, -61], [-3.8, -63.5]] : [[-10.6, -76], [-12.6, -61], [-13, -46]];
     var armR = o.arms === 'phone' ? [[10.6, -76], [12.8, -61], [3.8, -63.8]] : [[10.6, -76], [12.6, -61], [12.8, -46.5]];
+    if (o.armL) armL = o.armL;
+    if (o.armR) armR = o.armR;
     [armL, armR].forEach(function(a){
       add(cap(a[0], a[1], 3.4, 2.9)); add(cap(a[1], a[2], 2.9, 2.1)); add(circ(a[2], 2.5));
       seam(limb(a[0], a[1], a[2], 2.9, 2.5, 1.8));
@@ -755,6 +757,8 @@ function buildScene(id, mood, counts, aspect){
     '#sy-scene .hz .seat{fill:#F3C9B8;stroke:none}#sy-scene .hz .spoke{fill:none;stroke:' + K.ink3 + ';stroke-width:1.4}' +
     '#sy-scene.dead-many .hz .grab,#sy-scene.dead-few .hz .grab,#sy-scene.dead-many .hz .pole,#sy-scene.dead-few .hz .pole{stroke:' + K.ink4 + '}' +
     '#sy-scene.dead-many .hz .seat,#sy-scene.dead-few .hz .seat{fill:#E9E9ED}' +
+    '#sy-scene .lead{fill:none;stroke:' + K.ink4 + ';stroke-width:.75;stroke-dasharray:1 4;stroke-linecap:round}' +
+    '#sy-scene.nobody #sy-many,#sy-scene.nobody #sy-few,#sy-scene.nobody .until-act,#sy-scene.nobody .you-a,#sy-scene.nobody .you-b,#sy-scene.nobody #sy-trolley,#sy-scene.nobody .trail{display:none}' +
     '#sy-scene .leafy{fill:#A9A9B4;stroke:none}' +
     '#sy-scene .ln{fill:none;stroke:' + K.ink4 + ';stroke-width:.75;stroke-linecap:round}' +
     '#sy-scene .lnf{fill:none;stroke:' + K.rule + ';stroke-width:.6;stroke-linecap:round}' +
@@ -1372,6 +1376,49 @@ function buildScene(id, mood, counts, aspect){
        .heap[data-for]   sacks beside a life, or the year's one pile
        .fl-*, #sy-fall   what is under the weakest, and how far down they are
        .dr-*, #sy-guest  the door, and where the stranger stands to it       */
+  /* The five who rode along, off the trolley now and standing by it; in chapter
+     two, at the table where the rules were written. counts.from and
+     counts.pitch say where their columns of words are set, as shares of the
+     window, so each one stands over what they say. */
+  function scene_council(){
+    var TABLE = counts.at === 'table', order = ['count', 'line', 'tend', 'agree', 'virtue'];
+    if (TABLE) frameAt(0, 0.1, 17, 5.4); else frameAt(0, -0.55, 18, 6.5);
+    var sp = spanX(0), s = '', w = VB[2] / U, pitch = (counts.pitch || 0.145) * w, y = 1.75;
+    var left = VB[0] / U + (counts.from || 0.2) * w, last = (VB[1] + VB[3]);
+    if (TABLE){
+      s += box(sp[0] - 4, -2.6, -0.3, sp[1] + 4, 3.0, 0, 'lt');
+      [-5.2, 0, 5.2].forEach(function(x){ s += box(x - 0.1, -0.75, 0, x + 0.1, -0.6, 0.8, 'dk') + box(x - 0.1, 0.3, 0, x + 0.1, 0.45, 0.8, 'dk'); });
+      s += box(-6.2, -0.9, 0.8, 6.2, 0.6, 0.92, 'bx');
+      // the three rules, on three sheets, and the pen put down
+      [-3.6, 0.1, 3.8].forEach(function(x){
+        s += poly([P(x - 0.42, -0.5, 0.925), P(x + 0.42, -0.5, 0.925), P(x + 0.42, 0.22, 0.925), P(x - 0.42, 0.22, 0.925)], 'screen');
+        [-0.32, -0.16, 0, 0.12].forEach(function(l, k){ s += wline([[x - 0.3, l, 0.93], [x + (k === 3 ? 0.02 : 0.3), l, 0.93]], 'ln'); });
+      });
+      s += wline([[4.5, 0.2, 0.94], [4.95, -0.12, 0.94]], 'ecg');
+    } else {
+      s += env(fence(-5.2, sp[0], sp[1]) + tufts([[-7.4, -4.1], [-3.2, -3.7], [0.4, -4.3], [9.8, -3.6], [-6, 3.5], [1.6, 3.6], [6.6, 3.4]]));
+      var line = frames(fnPts(function(){ return -1.5; }, sp[0], sp[1], 0.2));
+      s += bedOf(line) + tiesOf(line) + railsOf(line);
+      var o = P(5.6, -1.5, RZ);
+      s += '<g transform="translate(' + q(o[0]) + ' ' + q(o[1]) + ')">' + tram() + '</g>';
+    }
+    var who = {
+      count: function(){ return frontParts({ armL: [[-10.6, -76], [-13.6, -62], [-3.4, -65]], armR: [[10.6, -76], [14, -63], [3.6, -70]], bow: 3, hat: true }); },
+      line: function(){ return frontParts({ armL: [[-10.6, -76], [-13, -62], [5.4, -63.6]], armR: [[10.6, -76], [13, -62], [-5.4, -60.4]] }); },
+      tend: function(){ var o = { lean: 26, head: 20, kneel: true, legs: [[-2, -88, -160], [86, 4]], arms: [[30, 20], [46, 30]], hat: 'hair' }; return profileParts(profile(o), o); },
+      agree: function(){ return frontParts({ skirt: true, hair: true, armL: [[-10.6, -76], [-15.6, -62], [-25, -69]], armR: [[10.6, -76], [15.6, -62], [25, -69]] }); },
+      virtue: function(){ var o = { lean: -2, head: 4, legs: [[-7, -2], [7, 3]], arms: [[-16, 20], [42, 158]], coat: true }; return profileParts(profile(o), o); }
+    };
+    order.forEach(function(k, i){
+      var x = (left + i * pitch + y * SA) / CA, f = P(x, y, 0);
+      s += '<g class="cv5" data-k="' + k + '">' +
+        '<path class="lead" d="M' + q(f[0]) + ' ' + q(f[1] + 15) + 'V' + q(last) + '"/>' +
+        (k === 'tend' ? box(x + 0.62, y - 0.18, 0, x + 1.06, y + 0.16, 0.26, 'bx') + wline([[x + 0.84, y + 0.16, 0.06], [x + 0.84, y + 0.16, 0.2]], 'ecg') + wline([[x + 0.77, y + 0.16, 0.13], [x + 0.91, y + 0.16, 0.13]], 'ecg') : '') +
+        person(x, y, 0, who[k](), { face: k === 'virtue' ? -1 : 1 }) + '</g>';
+    });
+    return s;
+  }
+
   function scene_lives(){
     var X = { weakest: -5.3, stranger: -1.9, average: 1.7, fortunate: 5.3 }, EDGE = -3.7, DEEP = -1.5;
     frameAt(0.35, -0.35, 14.6, 4.5);
@@ -1446,6 +1493,7 @@ function buildScene(id, mood, counts, aspect){
     case 'beloved':    body = railScene('beloved'); break;
     case 'ward':       body = scene_ward(); break;
     case 'passenger':  body = scene_passenger(); break;
+    case 'council':    body = scene_council(); break;
     case 'lives':      body = scene_lives(); break;
     case 'switch':
     default:           body = railScene('switch'); break;

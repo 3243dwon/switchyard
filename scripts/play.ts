@@ -750,21 +750,27 @@ const APP = `
   }
   /* Send the trolley down the current route: from the entry, or lifted onto
      junction k (a quick fade, so the jump reads as a placing, not a glitch). */
-  function runRoute(k,fromEntry){
-    if(!ySvg) return;
-    var L=lens(), before=fromEntry?0:L.entry, total, j, t=ySvg.querySelector('.ytro');
-    for(j=0;j<k;j++) before+=ROUTE[j]?L.act:L.stay;
-    total=before; for(j=k;j<ROUTE.length;j++) total+=ROUTE[j]?L.act:L.stay; total+=L.exit;
-    roll(ySvg,routeD(ROUTE),(before/total*100)+'%','100%',Math.round(Math.min(1600,Math.max(560,(total-before)*1.5))),ROLL);
-    if(!fromEntry&&t&&t.animate&&!T.reduced) t.animate([{opacity:0},{opacity:1}],{duration:${MOTION.fast},easing:'${EASE.out}'});
+  function runRoute(k,ms){
+    if(!ySvg) return [];
+    var L=lens(), at=[], run=L.entry, before, total, j, t=ySvg.querySelector('.ytro');
+    for(j=0;j<ROUTE.length;j++){ at.push(run); run+=ROUTE[j]?L.act:L.stay; }
+    total=run+L.exit; before=ms?0:at[k];
+    roll(ySvg,routeD(ROUTE),(before/total*100)+'%','100%',ms||Math.round(Math.min(1600,Math.max(560,(total-before)*1.5))),ms?'linear':ROLL);
+    if(!ms&&t&&t.animate&&!T.reduced) t.animate([{opacity:0},{opacity:1}],{duration:${MOTION.fast},easing:'${EASE.out}'});
+    return at.map(function(x){ return x/total; });
   }
+  function past(k){ var d=DATA[k]; return fmt(COPY.you,{label:COPY.moments[d.id].past[ROUTE[k]?1:0]}); }
   function paintYard(){
     setSegs(ySvg,ROUTE,ROUTE.length);
     var g=ySvg.querySelectorAll('.yseg'), bs=textEl.querySelectorAll('.yb'), n=0;
     for(var k=0;k<g.length;k++){
       var off=ROUTE[k]!==ORIG[k]; if(off) n++;
       g[k].classList.toggle('thrown',off); g[k].classList.toggle('sel',k===SEL);
-      if(bs[k]) bs[k].setAttribute('aria-pressed',off?'true':'false');
+      if(bs[k]){
+        bs[k].setAttribute('aria-pressed',off?'true':'false'); bs[k].classList.toggle('off',off); bs[k].classList.toggle('sel',k===SEL);
+        bs[k].setAttribute('aria-label',(k+1)+'. '+DATA[k].title+'. '+past(k)+' '+fmt(E.turnLabel,{title:DATA[k].title}));
+        T.recompose(bs[k].querySelector('.jc'),past(k),{wash:false});
+      }
     }
     // while the route is not the one driven, say so: the paragraphs still say "You"
     $('walk').classList.toggle('on',n>0);
@@ -773,41 +779,69 @@ const APP = `
     // the address holds this ending: the route driven, and the one on the yard now
     writeHash({route:code(ORIG),'try':n?code(ROUTE):null});
   }
-  /* the plate for junction k, at rest as the current route leaves it */
-  function paintCard(k){
-    var d=DATA[k], act=ROUTE[k], m=COPY.moments[d.id], card=$('jcard'), plate=card.querySelector('.plate');
-    var w=plate.clientWidth, h=plate.clientHeight;
-    plate.innerHTML=buildScene(d.id,d.mood,d.counts,w&&h?w/h:3.2);
-    var s=plate.querySelector('#sy-scene');
-    if(s){
-      var g=geo(s), outp=act?g.act:g.stay, tr=s.querySelector('#sy-trail');
-      if(act) s.setAttribute('data-thrown','1');
-      park(s.querySelector('#sy-trolley'),outp,true,g.ts[1]);
-      if(tr){ tr.setAttribute('d',(g.ap||'')+' '+(outp||'')); tr.style.strokeDashoffset='0'; }
-      s.classList.add(act?'dead-few':'dead-many');
-    }
-    card.querySelector('.cap').innerHTML='<span class="rt">'+fmt(P.junction,{n:k+1})+' · '+d.title+'</span>'+
-      '<span class="rc">'+fmt(COPY.you,{label:m.past[act?1:0]})+'</span><span class="rterm">'+m.term+'</span>';
-    card.classList.toggle('off',act!==ORIG[k]);
-    $('jlearn').innerHTML=m.learn;
+  /* The picture over the yard: junction k as the route now leaves it, across
+     the whole window. Thrown (run), the trolley takes the new line in it. */
+  var shotT=[], shotA=[];
+  function paintShot(k,run){
+    var box=$('shot'), d=DATA[k], act=ROUTE[k], w=box.clientWidth, h=box.clientHeight;
+    shotT.forEach(clearTimeout); shotT=[]; shotA.forEach(function(a){ if(a) try{a.finish();}catch(e){} }); shotA=[];
+    var old=Array.prototype.slice.call(box.children), lay=document.createElement('div');
+    lay.className='lay'; lay.innerHTML=buildScene(d.id,d.mood,d.counts,w&&h?w/h:3.2); box.appendChild(lay);
+    old.forEach(function(o){ o.classList.add('out'); setTimeout(function(){ if(o.parentNode) o.parentNode.removeChild(o); },T.reduced?0:360); });
+    if(old.length&&!T.reduced&&lay.animate) lay.animate([{opacity:0},{opacity:1}],{duration:320,easing:'${EASE.out}'});
+    var s=lay.querySelector('#sy-scene'), g=geo(s), outp=act?g.act:g.stay, tr=s.querySelector('#sy-trail'), tro=s.querySelector('#sy-trolley');
+    function end(){ s.classList.add(act?'dead-few':'dead-many'); }
+    if(act) s.setAttribute('data-thrown','1');
+    if(tr){ tr.setAttribute('d',(g.ap||'')+' '+(outp||'')); tr.style.strokeDashoffset='0'; }
+    if(run&&!T.reduced&&OFFSET_OK&&outp&&!g.still&&tr){
+      tr.setAttribute('d',g.ap||''); var t2=tr.cloneNode(false); t2.removeAttribute('id'); t2.setAttribute('d',outp); t2.style.strokeDashoffset='1';
+      tr.parentNode.insertBefore(t2,tr.nextSibling); park(tro,g.ap,true,g.ts[1]);
+      shotT.push(setTimeout(function(){
+        shotA=[drive(tro,outp,700,COMMIT,g.ts[1],g.ts[1]),drawTrail(t2,700,COMMIT)];
+        shotT.push(setTimeout(end,700));
+      },260));
+    } else { park(tro,outp,true,g.ts[1]); if(run&&!T.reduced) shotT.push(setTimeout(end,360)); else end(); }
+  }
+  function paintNote(k){
+    var m=COPY.moments[DATA[k].id];
+    $('nrc').innerHTML='<b>'+DATA[k].title+'.</b> '+past(k);
+    $('nterm').innerHTML=m.term; $('nlearn').innerHTML=m.learn;
+  }
+  function select(k,run){
+    if(k===SEL&&!run) return;
+    SEL=k; paintShot(k,run); paintNote(k);
+    Array.prototype.forEach.call(textEl.querySelectorAll('.yb'),function(b,j){ b.classList.toggle('sel',j===k); });
+    Array.prototype.forEach.call(ySvg.querySelectorAll('.yseg'),function(g,j){ g.classList.toggle('sel',j===k); });
   }
   function recomposeParas(){
     composeEnding(routeLog(ROUTE),E).forEach(function(p,k){ T.recompose($('ep'+k),p); });
   }
+  /* The route is driven once more when the page opens, and the picture goes
+     with it, junction by junction. Touch anything and it is over at once. */
+  var replay=null;
+  function endReplay(){
+    if(!replay) return; replay.forEach(clearTimeout); replay=null;
+    $('after').removeAttribute('data-replay');
+    Array.prototype.forEach.call(textEl.querySelectorAll('.yb'),function(b){ b.classList.add('seen'); });
+    var t=ySvg.querySelector('.ytro'); if(t&&t._a){ try{t._a.cancel();}catch(e){} t._a=null; }
+  }
+  function playBack(){
+    var ms=${MOTION.replay}, bs=textEl.querySelectorAll('.yb'), at=runRoute(0,ms);
+    replay=at.map(function(f,k){ return setTimeout(function(){ bs[k].classList.add('seen'); select(k); },Math.round(f*ms)); });
+    replay.push(setTimeout(endReplay,ms));
+  }
   function throwJ(k){
     if(phase!=='end')return;
-    ROUTE[k]=!ROUTE[k]; SEEN[rkey(ROUTE)]=1; SEL=k;
-    paintYard(); runRoute(k); A.whoosh();
-    var card=$('jcard');
-    T.flip(card.querySelector('.face'),function(){ paintCard(SEL); card.classList.add('learned'); });
+    endReplay();
+    ROUTE[k]=!ROUTE[k]; SEEN[rkey(ROUTE)]=1;
+    select(k,true); paintYard(); runRoute(k); A.whoosh();
     recomposeParas();
   }
   function goBack(){
     if(phase!=='end')return;
     var first=-1; for(var k=0;k<ROUTE.length;k++) if(first<0&&ROUTE[k]!==ORIG[k]) first=k;
     if(first<0) return;
-    ROUTE=ORIG.slice(); paintYard(); runRoute(first); A.whoosh();
-    T.flip($('jcard').querySelector('.face'),function(){ paintCard(SEL); });
+    ROUTE=ORIG.slice(); select(first,true); paintYard(); runRoute(first); A.whoosh();
     recomposeParas();
     var b=textEl.querySelectorAll('.yb')[SEL]; if(b) b.focus({preventScroll:true});
   }
@@ -817,56 +851,72 @@ const APP = `
     sceneEl.innerHTML=''; sceneEl.removeAttribute('data-id');
     textEl.className='ending';
     A.setMood('warm');
-    ORIG=log.map(function(e){return !e.diesMany;}); ROUTE=ORIG.slice(); SEEN={}; SEEN[rkey(ROUTE)]=1; SEL=0; LEN=null;
+    ORIG=log.map(function(e){return !e.diesMany;}); ROUTE=ORIG.slice(); SEEN={}; SEEN[rkey(ROUTE)]=1; SEL=DATA.length-1; LEN=null;
     var paras=composeEnding(log,E), btns='';
     DATA.forEach(function(d,k){
-      btns+='<button type="button" class="yb" style="grid-column:'+(k+2)+'" aria-pressed="false" aria-label="'+esc(fmt(E.turnLabel,{title:d.title}))+'"></button>';
+      btns+='<button type="button" class="yb" aria-pressed="false"><span class="jt"><i>'+(k+1)+'</i> <span>'+d.title+'</span></span><span class="jc"></span></button>';
     });
-    var h='<div class="end"><section class="play-end" aria-labelledby="etitle">'+
-      '<h2 class="end-title" id="etitle" tabindex="-1">'+E.title+'</h2>'+
+    var h='<div class="end"><section class="play-end" id="after" aria-labelledby="etitle">'+
+      '<div class="aft-head"><div><h2 class="end-title" id="etitle" tabindex="-1">'+E.title+'</h2>'+
       '<p class="endline explore">'+E.explore+'</p>'+
-      '<div class="bay rise"><div class="ybox">'+YARD_END+'<div class="yj" role="group" aria-label="'+esc(COPY.yardLabel)+'">'+btns+'</div></div>'+
-      '<div class="ystat"><div class="walk" id="walk"><span class="wtext" id="wtext"></span>'+
-      '<button class="back" type="button" id="back">'+BACK+'<span>'+E.back+'</span></button></div>'+
-      '<p class="routes" id="routes"></p></div></div>'+
-      '<div class="jbench rise"><figure class="jcard" id="jcard"><div class="face"><div class="plate" aria-hidden="true"></div>'+
-      '<figcaption class="cap"></figcaption></div><p class="learn" id="jlearn"></p></figure>'+
-      '<div class="r-paras" id="paras" aria-live="polite">';
+      '<div class="ystat rise"><p class="routes" id="routes"></p><div class="walk" id="walk"><span class="wtext" id="wtext"></span>'+
+      '<button class="back" type="button" id="back">'+BACK+'<span>'+E.back+'</span></button></div></div>'+'</div>'+
+      '<div class="note rise" id="note"><p class="nrc" id="nrc"></p><p class="nterm" id="nterm"></p><p class="nlearn" id="nlearn"></p></div></div>'+
+      '<div class="shot rise" id="shot" aria-hidden="true"></div>'+
+      '<div class="bay rise"><div class="ybox">'+YARD_END+'<div class="yj" role="group" aria-label="'+esc(COPY.yardLabel)+'">'+btns+'</div></div></div>'+
+      '<div class="r-paras three" id="paras" aria-live="polite">';
     paras.forEach(function(s,k){ h+='<p class="endline" id="ep'+k+'"></p>'; });
-    h+='</div></div></section>'+
-      '<div class="end-grid"><div class="ca"><p class="clead">'+E.councilLead+'</p></div><div class="cb"><div class="council">';
-    ORDER.forEach(function(k){h+='<div class="cvoice"><div class="clabel">'+vname(k)+'</div><div class="cline">'+V.close[k]+'</div></div>';});
-    h+='</div><p class="endline last">'+E.last+'</p></div></div>'+
-      '<div class="end-grid"><div class="ca"><p class="endline">'+E.bridge[0]+'</p><p class="endline quiet">'+E.bridge[1]+'</p></div>'+
-      '<div class="cb low"><div class="navrow"><a class="advance show" href="veil.html">'+E.next+' '+CHEV+'</a>'+
-      '<button class="advance quiet show" type="button" id="again">'+E.again+'</button></div></div></div>'+
+    h+='</div></section>'+councilHTML(E.councilLead,V,E.last)+
+      '<section class="onward"><div class="shot veiled" id="onward" aria-hidden="true"></div>'+
+      '<div class="end-grid"><div class="ca"><p class="endline big">'+E.bridge[0]+'</p></div>'+
+      '<div class="cb"><p class="endline big quiet">'+E.bridge[1]+'</p><div class="navrow"><a class="advance show" id="on2" href="veil.html">'+E.next+' '+CHEV+'</a>'+
+      '<button class="advance quiet show" type="button" id="again">'+E.again+'</button></div></div></div></section>'+
       ENDCOLOPHON+'</div>';
     textEl.innerHTML=h;
     ySvg=textEl.querySelector('.bay .yard');
     paras.forEach(function(s,k){ T.recompose($('ep'+k),s); });
+    var wait=0;
     Array.prototype.forEach.call(textEl.querySelectorAll('.yb'),function(b,k){
       var seg=ySvg.querySelectorAll('.yseg')[k], hl=function(on){ return function(){ seg.classList.toggle('hl',on); }; };
-      b.onclick=function(){ throwJ(k); };
-      b.addEventListener('pointerenter',hl(true)); b.addEventListener('pointerleave',hl(false));
-      b.addEventListener('focus',hl(true)); b.addEventListener('blur',hl(false));
+      b.onclick=function(){ clearTimeout(wait); throwJ(k); };
+      // resting on a junction brings its picture up; only a click throws the switch
+      b.addEventListener('pointerenter',function(e){ hl(true)(); if(e.pointerType!=='mouse') return;
+        clearTimeout(wait); wait=setTimeout(function(){ endReplay(); select(k); },110); });
+      b.addEventListener('pointerleave',function(){ hl(false)(); clearTimeout(wait); });
+      b.addEventListener('focus',function(){ hl(true)(); if(b.matches(':focus-visible')){ endReplay(); select(k); } }); b.addEventListener('blur',hl(false));
     });
     $('back').onclick=goBack;
     $('again').onclick=function(){ PROG.clear(); writeHash({}); location.reload(); };
+    var on2=$('on2'), ow=$('onward');
+    ['pointerenter','focus'].forEach(function(v){ on2.addEventListener(v,function(){ ow.classList.add('clear'); }); });
+    ['pointerleave','blur'].forEach(function(v){ on2.addEventListener(v,function(){ ow.classList.remove('clear'); }); });
     // nothing is saved here: a run driven in this tab already is, and a route that
     // came in on a link is someone else's, not this reader's first answer
-    paintYard(); paintCard(SEL);
+    paintYard(); drawEnd();
     roll(ySvg,routeD(ROUTE),'0%','0%',0);     // waiting at the entry for the reveal
     paintStrip();
     say(E.title+'. '+paras.join(' '));
   }
+  function drawEnd(){
+    paintShot(SEL); paintNote(SEL); drawCouncil(textEl);
+    var ow=$('onward'); ow.innerHTML=buildScene('lives','warm',{},ow.clientWidth/Math.max(1,ow.clientHeight));
+  }
+  var fitT=0, fitW=0;
+  window.addEventListener('resize',function(){
+    if(phase!=='end'||window.innerWidth===fitW) return;
+    clearTimeout(fitT); fitT=setTimeout(function(){ if(phase!=='end') return; fitW=window.innerWidth; endReplay(); drawEnd(); },120);
+  });
 
   function revealEnding(){
     if(A.ending) A.ending();
-    T.revealLines(textEl,{selector:'.endline,.rise,.clead,.cvoice',stagger:70,start:T.reduced?0:200});
+    fitW=window.innerWidth;
+    if(!T.reduced) $('after').setAttribute('data-replay','');
+    T.revealLines($('after'),{selector:'.endline,.rise',stagger:70,start:T.reduced?0:120});
     focusQuiet($('etitle'));
-    // the route you drove, driven once more from the entry
-    later(T.reduced?0:520,function(){ runRoute(0,true); });
-    ORDER.forEach(function(k,idx){later(600+idx*${MOTION.voice},function(){A.voice(idx,{ending:true});});});
+    if(T.reduced){ replay=[]; endReplay(); roll(ySvg,routeD(ROUTE),'100%','100%',0); }
+    else { SEL=-1; replay=[]; later(620,playBack); }
+    revealCouncil(textEl,T,function(idx){ A.voice(idx,{ending:true}); });
+    T.revealOnView(textEl.querySelectorAll('.onward .endline,.onward .shot'));
   }
 
   /* ---- chrome ----------------------------------------------------------- */
@@ -961,6 +1011,7 @@ const html = shell({
     AUDIO,
     TRANS,
     SCENE,
+    mod("ending"),
     STORYJS,
     PROGRESSJS,
     `const DATA=${JSON.stringify(DATA)};`,
@@ -970,7 +1021,7 @@ const html = shell({
     `const YARDP=${JSON.stringify(yardPaths())};`,
     `const LEDE=${JSON.stringify(LEDE)};`,
     `const BEGIN=${JSON.stringify(BEGIN)};`,
-    `const YARD_END=${JSON.stringify(yard({ cls: "big all go done", nums: true }))};`,
+    `const YARD_END=${JSON.stringify(yard({ cls: "big all go done" }))};`,
     `const ENDCOLOPHON=${JSON.stringify(endColophon())};`,
     APP,
   ],

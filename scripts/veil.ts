@@ -485,12 +485,11 @@ const APP = `
     // the plate as it was left: your life bracketed, the others empty
     var s=qs('#sy-scene'), plate=s?s.outerHTML:'';
     sceneEl.innerHTML=''; textEl.className='ending';
-    var h='<div class="end"><h2 class="end-title" id="etitle" tabindex="-1">'+E.title+'</h2>'+
-      '<section class="lives rise" aria-labelledby="llead"><div class="lives-head"><div class="lh">'+
+    var h='<div class="end"><section class="lives two" aria-labelledby="etitle"><div class="lives-head"><h2 class="end-title" id="etitle" tabindex="-1">'+E.title+'</h2><div class="lh rise">'+
       '<h3 class="lives-lead" id="llead">'+E.livesLead+'</h3><p class="lives-hint">'+E.livesHint+'</p></div>'+
       '<div class="walk" id="walk"><span class="wtext" id="wtext"></span>'+
       '<button class="back" type="button" id="back">'+BACK+'<span>'+E.back+'</span></button></div></div>'+
-      '<div class="chamber" aria-hidden="true">'+plate+'</div><div class="lgrid">';
+      '<div class="chamber rise" aria-hidden="true">'+plate+'</div><div class="lgrid rise">';
     DATA.rounds.forEach(function(r,k){
       h+='<div class="lcol"><p class="lt">'+r.title+(r.id===drawn.round?'<span class="rg">'+E.governs+'</span>':'')+'</p>'+
         '<fieldset class="opts"><legend class="vh">'+r.title+'</legend>';
@@ -512,12 +511,11 @@ const APP = `
     h+='<p class="nlead">'+E.namesLead+'</p></div><p class="vh" id="wrote">'+E.wrote+'</p></section>'+
       '<div class="end-grid rise"><div class="ca"><p class="did show">'+fmt(W.born,{label:drawn.pos.label})+'</p></div>'+
       '<div class="cb r-paras" aria-live="polite"><p class="endline" id="dpara"></p><p class="endline quiet">'+DATA.ending.close+'</p></div></div>'+
-      '<div class="end-grid"><div class="ca"><p class="clead">'+E.councilLead+'</p></div><div class="cb"><div class="council">';
-    ORDER.forEach(function(k){h+='<div class="cvoice"><div class="clabel">'+vname(k)+'</div><div class="cline">'+V.close[k]+'</div></div>';});
-    h+='</div></div></div>'+
-      '<div class="end-grid"><div class="ca"><p class="endline">'+E.final[0]+'</p><p class="endline quiet">'+E.final[1]+'</p></div>'+
-      '<div class="cb low"><div class="navrow"><a class="advance show" href="'+(BEEN?'./#return=1':'./')+'">'+(BEEN?E.toReturn:E.home)+' '+CHEV+'</a>'+
-      '<button class="advance quiet show" type="button" id="again">'+E.again+'</button></div></div></div>'+
+      councilHTML(E.councilLead,V,'')+
+      '<section class="onward"><div class="shot" id="onward" aria-hidden="true"></div>'+
+      '<div class="end-grid"><div class="ca"><p class="endline big">'+E.final[0]+'</p></div>'+
+      '<div class="cb"><p class="endline big quiet">'+E.final[1]+'</p><div class="navrow"><a class="advance show" href="'+(BEEN?'./#return=1':'./')+'">'+(BEEN?E.toReturn:E.home)+' '+CHEV+'</a>'+
+      '<button class="advance quiet show" type="button" id="again">'+E.again+'</button></div></div></div></section>'+
       ENDCOLOPHON+'</div>';
     textEl.innerHTML=h;
     Array.prototype.forEach.call(textEl.querySelectorAll('.opts input'),function(inp){
@@ -527,15 +525,26 @@ const APP = `
     fitChamber();
     $('back').onclick=goBack;
     $('again').onclick=function(){ PROG.clear(); writeHash({}); location.reload(); };
-    paintLives(); paintStrip();
+    paintLives(); paintStrip(); drawEnd();
     say(E.title+'. '+$('dpara').textContent);
   }
 
+  /* the last picture: the first junction, with nobody at it */
+  function drawEnd(){
+    drawCouncil(textEl,'table');
+    var o=$('onward'); o.innerHTML=buildScene('switch','warm',{many:5},o.clientWidth/Math.max(1,o.clientHeight)); o.firstChild.classList.add('nobody');
+  }
+  var fitT=0, fitW=window.innerWidth;
+  window.addEventListener('resize',function(){
+    if(phase!=='end'||window.innerWidth===fitW) return;
+    clearTimeout(fitT); fitT=setTimeout(function(){ fitW=window.innerWidth; drawEnd(); },120);
+  });
   function revealEnding(){
     if(A.ending) A.ending();
-    T.revealLines(textEl,{selector:'.endline,.rise,.clead,.cvoice',stagger:70,start:T.reduced?0:200});
+    T.revealLines(textEl,{selector:'.lives .rise,.lives+.end-grid,.lives+.end-grid .endline',stagger:70,start:T.reduced?0:200});
     focusQuiet($('etitle'));
-    ORDER.forEach(function(k,idx){later(600+idx*${MOTION.voice},function(){A.voice(idx,{ending:true});});});
+    revealCouncil(textEl,T,function(idx){ A.voice(idx,{ending:true}); });
+    T.revealOnView(textEl.querySelectorAll('.onward .endline,.onward .shot'));
   }
 
   soundEl.onclick=function(){A.toggleMute();
@@ -650,6 +659,33 @@ const PAGE_CSS = `
   #stage:not([data-phase="end"]):not([data-phase="begin"]) #scene{padding-top:0}
 }
 
+/* The cover, on a desktop window, set as chapter one's is: the name on the
+   left edge, the question under it, the way in at the foot, and the four lives
+   behind the glass from one side of the window to the other. */
+@media (min-width:900px) and (min-height:560px){
+  #stage[data-phase="begin"]{--v-name:clamp(72px,8.6vw,136px)}
+  #stage[data-phase="begin"] .frame{max-width:none}
+  #stage[data-phase="begin"] .rail{position:relative;z-index:3}
+  #stage[data-phase="begin"] #room{grid-row:2/4;gap:0;overflow:hidden;margin:0 calc(50% - 50vw);padding:0 calc(50vw - 50%) calc(var(--rail-h) + var(--s2))}
+  #stage[data-phase="begin"] #scene{position:absolute;left:0;right:0;top:calc(var(--v-name) + 96px);bottom:0;width:auto;height:auto;margin:0;padding:0;aspect-ratio:auto;max-height:none}
+  /* the drawing fades, never the pane: a mask round the glass would leave holes in the blur */
+  #stage[data-phase="begin"] #scene>svg{-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 80%,transparent)}
+  #stage[data-phase="begin"] #veil::after{display:none}
+  #stage[data-phase="begin"] #lede{position:relative;z-index:2;text-align:left;padding-top:var(--s3);pointer-events:none}
+  #stage[data-phase="begin"] #lede .b-what{margin:0 0 var(--s4)}
+  #stage[data-phase="begin"] #lede .b-title{font-size:var(--v-name);line-height:1;letter-spacing:-.035em;margin-left:-.03em}
+  #stage[data-phase="begin"] #text{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;pointer-events:none}
+  .cover{flex:1;align-items:flex-start;text-align:left}
+  .cover button{pointer-events:auto}
+  .cover .b-hook{font-size:clamp(22px,2.05vw,32px);line-height:1.28;letter-spacing:-.012em;max-width:27em;margin-top:.7em}
+  .cover .b-more{order:1;display:block;border:0;padding:0;margin:var(--s4) 0 0;max-width:36rem}
+  .cover .b-sub{font:400 clamp(15px,1.2vw,19px)/1.5 var(--serif);color:var(--ink-2)}
+  .cover .b-note{display:none}
+  .cover .b-go{order:2;margin-top:auto;display:flex;align-items:center;gap:var(--s5)}
+  .cover .b-meta{order:3;margin-top:var(--s4)}
+}
+@media (min-width:900px) and (max-height:760px){.cover .b-more{display:none}}
+
 /* Reaching for Begin: the panes part by a finger's width and a bracket moves
    from life to life behind the glass. Which one is yours is still not shown. */
 #stage[data-reach] .vpane:first-child{transform:translateX(-3%)}
@@ -684,6 +720,8 @@ const html = shell({
     `const C=${JSON.stringify(C)};`,
     AUDIO,
     TRANS,
+    mod("scene"),
+    mod("ending"),
     STORYJS,
     PROGRESSJS,
     `const LEARN=${JSON.stringify(learnBox(TWO.play.learnLead))};`,
