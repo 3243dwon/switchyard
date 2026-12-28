@@ -6,8 +6,8 @@
    the test run one copy of the logic. No DOM, no globals beyond the function.
 
    composeEnding: chapter one's three paragraphs for any of the 64 routes.
-   STORY.md §6: each paragraph compares moments that differ by one variable,
-   so a different answer names the variable that moved it.
+   STORY.md §6: the tally covers the whole route. Each comparison describes
+   only the choices at the junctions it considers.
      log  — [{id, diesMany}] in the order the moments were met
      E    — COPY.ending (one.ending in _story.json)
 

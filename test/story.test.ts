@@ -57,6 +57,24 @@ describe("chapter one ending", () => {
     assert.ok(Math.min(...words) >= 40, `shortest ending is ${Math.min(...words)} words`);
   });
 
+  test("the tally covers all six choices and the bridge comparison stays on the tracks", () => {
+    const times = ["", "once", "twice", "three times", "four times", "five times"];
+    for (const log of ROUTES) {
+      const route = log.map((e) => (e.diesMany ? "0" : "1")).join("");
+      const acted = log.filter((e) => !e.diesMany).length;
+      const [tally, how, who] = composeEnding(log, E);
+      if (acted === 0) assert.match(tally, /each time you let it stand/i, route);
+      else if (acted === 6) assert.match(tally, /you changed it every time/i, route);
+      else assert.ok(tally.includes(`changed it ${times[acted]} and let it stand ${times[6 - acted]}`), route);
+
+      // 010111 includes four interventions. Only the first three choices
+      // can be summarised as a single intervention on the bridge.
+      if (route.startsWith("010")) assert.match(how, /of the first three[^.]*bridge/i, route);
+      if (acted > 1) assert.doesNotMatch(how, /your only yes/i, route);
+      assert.equal(who.includes("the only time in six"), route === "000001", route);
+    }
+  });
+
   test("throwing a switch rewrites the paragraph about that junction", () => {
     // The tally ("you changed it twice…") moves on every throw, so it proves
     // nothing. The paragraph that reasons about the junction must move too:

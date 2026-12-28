@@ -61,7 +61,7 @@
     "pageDescription": "The trolley problem as a switchyard: six junctions, sixty-four routes, and five voices that answer back. Nothing is scored.",
     "begin": {
       "question": "Five people on one track, one on the other. What would have to change before your answer did?",
-      "sub": "You will meet six junctions like this one. At each, a single thing changes, so you can find out which things change your answer.",
+      "sub": "Choose at six junctions. At the end, throw any switch and see where another route leads.",
       "meta": "About fifteen minutes, best with sound. Nothing is scored.",
       "yardLabel": "The switchyard: six junctions, sixty-four routes",
       "resume": "Continue from junction {n}"
@@ -77,7 +77,7 @@
     "moments": {
       "switch": {
         "title": "The switch",
-        "change": "The original. Each junction after this one changes one thing.",
+        "change": "The first of six. The numbers stay the same.",
         "term": "doing and allowing",
         "learn": "In Philippa Foot’s 1967 original you were driving the tram, so you would hit someone either way. Judith Jarvis Thomson later put you at a lever beside the track instead, and the choice became one between doing harm and allowing it.",
         "past": ["did nothing", "pulled the lever"]
@@ -132,20 +132,20 @@
         "some": "Six times you could change who died. You changed it {acted} and let it stand {stayed}."
       },
       "how": {
-        "111": "Lever, hands, or a body on a loop: five for one stayed five for one. How it would happen never changed your answer.",
+        "111": "You pulled the first lever, pushed the man off the bridge and pulled again at the loop. Three ways to save the five.",
         "110": "You pulled the first lever and pushed on the bridge, then left the loop alone. The loop kept the bridge’s trade and took away your hands, and that is where you stopped.",
-        "101": "You pulled the lever twice and would not push. On the loop his body was the brake, just as on the bridge, so the one thing that changed your answer was your hands.",
+        "101": "You pulled the first lever and the one at the loop. His body stopped the trolley there. On the bridge, where you would have had to push him, you held back.",
         "100": "You pulled the first lever, then held back on the bridge and at the loop, where his body would be the brake. That is the line double effect draws: a death on the side track, but not a person used to stop it.",
-        "011": "You left the first lever alone, then pushed on the bridge and pulled at the loop: yes only where his body would be the brake. Most people answer the other way round, which makes this a rare route.",
-        "010": "You held back at the switch, pushed on the bridge, then held back at the loop. Your only yes was the one that needed your own hands.",
+        "011": "You left the first lever alone, then pushed on the bridge and pulled at the loop. Both times, his body was the brake.",
+        "010": "Of the first three junctions, you acted only on the bridge, where you had to push the man yourself.",
         "001": "You held back at the switch and on the bridge, then pulled the lever at the loop. Of three ways to trade one for five, that was the only one you took.",
-        "000": "Lever, hands, or a body on a loop: you would not pick out the one. How it would happen never changed your answer."
+        "000": "At the switch, on the bridge and on the loop, you stood back. Each time the trolley reached the five."
       },
       "ward": {
         "11": "In the ward, with nothing yet moving, you made the same trade again.",
         "10": "In the ward, with nothing yet moving, you would not be the one to start it.",
         "01": "In the ward you made the trade, though on the tracks you never used anyone to stop the trolley.",
-        "00": "In the ward, too, you let the sleeping man sleep."
+        "00": "In the ward you let the stranger sleep."
       },
       "beloved": {
         "11": "Someone you love on the side track did not change your answer: you pulled the lever both times.",
@@ -158,7 +158,7 @@
         "1all": "And when the one was you, you turned the wheel, as you had chosen the one every time before.",
         "1": "And when the one was you, you turned the wheel.",
         "0none": "And when the one was you, you kept your lane, as you had kept your hands still all along.",
-        "0all": "And when the one was you, you kept your lane. Of everything that changed, being the one was the only thing that moved your answer.",
+        "0all": "At the first five junctions you acted. When the one was you, you kept your lane.",
         "0": "And when the one was you, you kept your lane."
       },
       "councilLead": "Five voices came along the whole way. Here is what each one cared about.",

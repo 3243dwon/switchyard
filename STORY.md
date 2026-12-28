@@ -20,7 +20,7 @@ Switchyard is for **exploring combinations**, not for judging the person who exp
 1. **No verdicts.** No sentence grades the reader, whether as blame or as praise. Kill second-person judgements such as "You made him one.", "The five paid for that." and "You do not ask who they stood on." Say what a frame sees instead ("Five against one. Waiting costs four more lives." / "He was not used.") or ask a question.
 2. **Five ways of seeing, not five judges.** Each voice says what *its* way of weighing a choice notices, counts or asks. Within one moment, the voices must not line up behind one choice. The count may favour pulling and the line may favour holding back, but care, agreement and virtue stay even. Read both choices' lines side by side: each voice should be equally interesting on both.
 3. **Each voice line stands alone.** Voices are tapped in any order, or not at all. A line may not lean on another voice ("too", "it" meaning another voice). Keep it under about 16 words.
-4. **Endings describe the route, not the person.** Each paragraph is a small discovery about which one change moved the answer. The reader throws switches and rereads it many times, so it must read well on all 64 routes. No closing line that hands over the lesson: "Someone has.", "Nobody broke the rule. It did what you wrote.", "You never did." If a sentence only repeats what the one before it showed, cut it.
+4. **Endings describe the route, not the person.** Each paragraph compares choices and leaves the reader to decide what moved them. The reader throws switches and rereads it many times, so it must read well on all 64 routes. No closing line that hands over the lesson: "Someone has.", "Nobody broke the rule. It did what you wrote.", "You never did." If a sentence only repeats what the one before it showed, cut it.
 5. **No religious words or imagery,** not even soft ones: faith, grace, bows, bread as a sacrament, sacred. Never credit a theologian, for example for double effect.
 6. **Facts are verified, or they are cut.** Every `learn` and `leans` line names who, when and what was found, and §10 records where it was checked. Never "studies show".
 7. **Never confuse.** The reader always knows where they are (which junction, which route) and why the moment exists.
@@ -29,7 +29,7 @@ House voice: plain, concrete, short sentences, specific images. Run the `deslop`
 
 ## 1. The premise, in one paragraph
 
-The project's name is the game. A switchyard is a set of junctions. Chapter one's six moments are six junctions, and the reader drives one route through them. At the end they see the whole yard, and they can throw any switch to send the trolley down another of the 64 routes while the ending rewrites itself. Each junction changes **one thing** from the one before, so the ending can tell you which changes actually changed your answer, and give each one the name philosophers use for it. After every choice the reader gets that name (`term`) and one verified fact (`learn`). Five voices ride along, five ways philosophers weigh a choice, written as characters, and the reader taps any of them, in any order, or none. One of them, the contractualist, keeps asking the same question: *if you didn't know where you'd be standing, what would you want?* Inside the moment you never get time to answer it. Chapter two gives you that time. You write the rules of a society before you know which life in it is yours. The piece ends on why that matters outside a thought experiment: almost no one ever stands at a lever, and nearly everyone helps write rules.
+The project's name is the game. A switchyard is a set of junctions. Chapter one's six moments are six junctions, and the reader drives one route through them. At the end they see the whole yard, and they can throw any switch to send the trolley down another of the 64 routes while the ending rewrites itself. The numbers stay the same. The ending compares what you did as the circumstances changed. After every choice the reader can uncover a philosophical name for the question (`term`) and one verified fact (`learn`). Five voices ride along, five ways philosophers weigh a choice, written as characters, and the reader taps any of them, in any order, or none. One of them, the contractualist, keeps asking the same question: *if you didn't know where you'd be standing, what would you want?* Inside the moment you never get time to answer it. Chapter two gives you that time. You write the rules of a society before you know which life in it is yours. The piece ends on why that matters outside a thought experiment: almost no one ever stands at a lever, and nearly everyone helps write rules.
 
 ## 2. What confused a first-time reader (played end to end, 2026-12-04, live site)
 
@@ -51,7 +51,7 @@ The project's name is the game. A switchyard is a set of junctions. Chapter one'
 
 ## 3. The arc
 
-### Chapter one: six moments, one change at a time
+### Chapter one: six moments, five lives against one
 
 | # | id | title | what changed from the last moment | variable it tests (`term`) | kind | mood |
 |---|---|---|---|---|---|---|
@@ -65,7 +65,7 @@ The project's name is the game. A switchyard is a set of junctions. Chapter one'
 **Why this order.** The first four ask *how* the one dies. The last two ask *who* the one is. (`beloved.signpost` says this to the reader.)
 
 - Switch → footbridge is the famous flinch. It changes two things at once (your hands, and his body as the brake), as in Thomson's original pair.
-- **The loop is the experiment that pulls those two apart.** It keeps the body-as-brake and takes away the hands. Putting it third, right after the flinch, lets the ending say *why* you flinched: "The difference was your hands", or "You would let someone die as a side effect, but not use them to stop it."
+- **The loop is the experiment that pulls those two apart.** It keeps the body-as-brake and takes away the hands. Putting it third lets readers compare the two levers, then the two cases where a body stops the trolley.
 - The ward is the footbridge's shape in a different setting, with nothing already moving. It ends the *how* half at its coldest.
 - Beloved reuses the switch's exact geometry and nearly its exact words, so the only difference is who is on the side track.
 - The driver ends on the reader. This is the climax, and it hands straight over to chapter two: the one on the track could be you.
@@ -107,7 +107,7 @@ It describes, and the reader draws the conclusion. For a reader who has answered
 
 ### The return: the first junction, unchanged
 
-**This is where the piece ends.** Chapter one changes one thing at every junction and asks whether your answer changes. The return changes nothing and asks again, so if the answer moved, the scene is not what moved it.
+**This is where the piece ends.** Chapter one varies the circumstances and asks whether your answer changes. The return changes nothing and asks again, so if the answer moved, the scene is not what moved it.
 
 1. The first junction's drawing comes back alone. The trolley closes in silence (`MOTION.hush`), then the words arrive: `two.return.change` ("The first junction again, exactly. Nothing has changed.") over the switch's own text, word for word from `_prose.json`.
 2. The reader chooses. The picture and its one line hold, as at every junction.
@@ -143,7 +143,7 @@ Timings use the `MOTION` tokens in `_design.ts` as they stand now (`stagger 90`,
 |---|---|
 | `one.pageTitle`, `one.pageDescription` | `<title>`, meta description |
 | `one.begin.question` | **The most important line on the site.** The front door, under the name: the first thing a stranger reads. It states the case in one sentence and asks the question the whole piece is about in the next. It must stay true for someone who has answered nothing yet. |
-| `one.begin.sub` | the front door, under the question: what the reader is about to do and why each junction exists. Without it the ward reads as a different story. Hidden only on the smallest screens. |
+| `one.begin.sub` | Under the question, introduce the six choices and the chance to try another route at the end. Hidden on short or very narrow screens. |
 | `one.begin.meta` | under the Begin button: how long it takes, that nothing is scored |
 | `one.begin.yardLabel` | aria-label of the yard on the ending: six junctions, 64 routes |
 | `one.play.junction` | during play, "Junction {n} of 6" (`{n}` = 1–6) |
@@ -261,33 +261,9 @@ Let `S, F, L, W, B, P` = acted at switch, footbridge, loop, ward, beloved, passe
 | 2 how | the switch/footbridge/loop triple, then the ward measured against the tracks | `how[b(S)+b(F)+b(L)]` + " " + `ward[b(F‖L)+b(W)]` |
 | 3 who | beloved measured against the switch, then the driver measured against everything else | `beloved[b(S)+b(B)]` + " " + `self[key]`, where k = number acted among the other five; key = `b(P)` + (`k==0` ? `'none'` : `k==5` ? `'all'` : `''`) |
 
-Why these pairs: each compares two moments that differ by one variable, so a different answer means *that variable* moved the reader. The six moments form a connected tree of pairs (switch–loop–footbridge–ward, switch–beloved, switch–driver). So any reader whose answers were not all the same gets at least one sentence that names a difference. The record's `term` captions give the names.
+The tally covers the whole route. Each `how` line knows only the first three choices. For example, `010111` means the reader acted four times, once on the first three junctions and again at each of the last three. A claim such as “Your only yes” would contradict the tally. Keep each comparison within the choices it can see.
 
-Reference implementation (pure; paste into play.ts's script and call it from `ending()`):
-
-```js
-function composeEnding(log, E, M){          // E = story.one.ending, M = story.one.moments
-  var by={}; log.forEach(function(e){ by[e.id]=e; });
-  var acted=function(id){ return by[id] ? !by[id].diesMany : null; };
-  var b=function(x){ return x ? '1' : '0'; };
-  var nA=log.filter(function(e){return !e.diesMany;}).length, nS=log.length-nA;
-  var tally = nA===0 ? E.tally.none : nS===0 ? E.tally.all :
-    E.tally.some.replace('{acted}',E.numberWords[nA]).replace('{stayed}',E.numberWords[nS]);
-  var S=acted('switch'), F=acted('footbridge'), L=acted('loop'),
-      W=acted('ward'), B=acted('beloved'), P=acted('passenger');
-  var how=[E.how[b(S)+b(F)+b(L)], E.ward[b(F||L)+b(W)]].join(' ');
-  var others=log.filter(function(e){return e.id!=='passenger';}),
-      k=others.filter(function(e){return !e.diesMany;}).length;
-  var who=[E.beloved[b(S)+b(B)], E.self[b(P)+(k===0?'none':k===others.length?'all':'')]].join(' ');
-  var record=log.map(function(e){ var m=M[e.id];
-    return {title:m.title, answer:'You '+m.past[e.diesMany?0:1]+'.', term:m.term}; });
-  return {paragraphs:[tally,how,who], record:record};
-}
-```
-
-**Checked (2026-12-05, after the tone pass):** the function above, run against the real `_story.json` over all 64 routes, gave 0 undefined values, 0 unfilled `{}` and 0 double spaces. The ending runs 78 to 108 words. Example, route pull / nothing / pull / nothing / nothing / nothing: "…On the loop his body was the brake, just as on the bridge, so the one thing that changed your answer was your hands. In the ward, with nothing yet moving, you would not be the one to start it." Because readers now throw switches and reread it, this check belongs in a test (`test/story.test.ts`, not yet written).
-
-The old `means` count sentences and the `switchFootbridge` trio are superseded. Drop `COPY.ending.means` and `COPY.ending.switchFootbridge`.
+[`composeEnding` in `scripts/_modules/story.js`](scripts/_modules/story.js) composes the three paragraphs. [The story tests](test/story.test.ts) exercise all 64 routes, check the tally and the scope of the bridge comparison, and flip each junction to verify that its paragraph changes.
 
 ## 6b. Chapter two: which paragraph a life gets
 
