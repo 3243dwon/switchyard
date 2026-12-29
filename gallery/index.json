@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-29",
+    "seed": 20261229,
+    "title": "the swerve, and the reckless one",
+    "mechanism": "reroute",
+    "causation": "side_effect",
+    "ed": 1,
+    "split": "unanimous",
+    "generator": 2
+  },
+  {
     "date": "2026-12-28",
     "seed": 20261228,
     "title": "the uncertain ward, and someone you love",
