@@ -57,6 +57,24 @@ describe("chapter one ending", () => {
     assert.ok(Math.min(...words) >= 40, `shortest ending is ${Math.min(...words)} words`);
   });
 
+  test("the tally covers all six choices and the bridge comparison stays on the tracks", () => {
+    const times = ["", "once", "twice", "three times", "four times", "five times"];
+    for (const log of ROUTES) {
+      const route = log.map((e) => (e.diesMany ? "0" : "1")).join("");
+      const acted = log.filter((e) => !e.diesMany).length;
+      const [tally, how, who] = composeEnding(log, E);
+      if (acted === 0) assert.match(tally, /each time you let it stand/i, route);
+      else if (acted === 6) assert.match(tally, /you changed it every time/i, route);
+      else assert.ok(tally.includes(`changed it ${times[acted]} and let it stand ${times[6 - acted]}`), route);
+
+      // 010111 includes four interventions. Only the first three choices
+      // can be summarised as a single intervention on the bridge.
+      if (route.startsWith("010")) assert.match(how, /of the first three[^.]*bridge/i, route);
+      if (acted > 1) assert.doesNotMatch(how, /your only yes/i, route);
+      assert.equal(who.includes("the only time in six"), route === "000001", route);
+    }
+  });
+
   test("throwing a switch rewrites the paragraph about that junction", () => {
     // The tally ("you changed it twice…") moves on every throw, so it proves
     // nothing. The paragraph that reasons about the junction must move too:
@@ -170,15 +188,20 @@ describe("chapter two drawing", () => {
 
   test("before any rule the harvest is one pile, the ground is bare and the door is shut", () => {
     assert.deepEqual(chamberState({ harvest: null, floor: null, stranger: null }), {
-      sacks: { pile: 9, weakest: 0, average: 0, fortunate: 0, stranger: 0 }, floor: "none", door: "shut",
+      sacks: { pile: 9 }, floor: "none", door: "shut",
     });
   });
 
-  test("every way of dividing the harvest gives out the same nine sacks", () => {
+  test("all 27 societies keep the same nine sacks, even after admitting a stranger", () => {
     for (const harvest of leansOf("harvest")) {
-      const { sacks } = chamberState({ harvest, floor: null, stranger: null });
-      assert.equal(sacks.pile, 0, harvest);
-      assert.equal(sacks.weakest! + sacks.average! + sacks.fortunate!, 9, harvest);
+      const first = chamberState({ harvest, floor: null, stranger: null });
+      assert.equal(first.sacks.weakest! + first.sacks.average! + first.sacks.fortunate!, 9);
+      for (const floor of leansOf("floor")) for (const stranger of leansOf("stranger")) {
+        const { sacks, door } = chamberState({ harvest, floor, stranger });
+        assert.deepEqual(sacks, first.sacks);
+        assert.equal(Object.values(sacks).reduce((a,b) => a+b, 0), 9);
+        if (stranger === "equal") assert.equal(door, "open");
+      }
     }
   });
 

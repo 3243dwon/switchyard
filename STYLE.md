@@ -143,7 +143,8 @@ plays like a new level of the same game rather than another site.
   is yours to use (`HANDLE` in `play.ts`): the lever, the man at the rail, the
   instruments, the car. Pointing at it is considering that choice, and says so;
   pressing it is making it. A finger cannot point, so the first touch considers
-  and the second acts. Doing nothing has no handle, only words. Considering a
+  and the second acts. The row says “Tap again” so the drawing stays clear.
+  Doing nothing has no handle, only words. Considering a
   choice, from the picture or from its row, shows the line, a faint stroke under
   whoever it would reach, and the lever giving a little. The row and the picture
   always light together.

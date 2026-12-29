@@ -27,6 +27,7 @@
     "demo": "node examples/demo.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
+    "test:browser": "node scripts/play.ts && node scripts/veil.ts && node --test test/browser/*.test.ts",
     "gate:render": "node scripts/gate-render.ts",
     "gate:tone": "node scripts/gate-tone.ts"
   },
@@ -35,6 +36,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
+    "playwright-core": "^1.58.0",
     "typescript": "^5.8.0"
   }
 }

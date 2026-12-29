@@ -286,10 +286,9 @@ button{font:inherit;color:inherit}
   .cc{align-self:start}
   .cb{margin-top:var(--s6)}
   .cb:empty{display:none}
-  /* the choice is never below the fold: when the words run longer than the
-     room, they scroll behind it */
-  .cb.low{position:sticky;bottom:calc(-1 * var(--s5));z-index:1;padding:var(--s4) 0 var(--s3);
-    background:linear-gradient(rgba(251,251,253,0),var(--paper-2) var(--s4))}
+  /* A pinned choice would cover the facts in the same column. Keep them
+     together so a reader with larger type can scroll through both. */
+  .cb.low{margin-top:var(--s4)}
 }
 
 /* — type roles — */
@@ -396,6 +395,11 @@ export const CONTROLS = `
   .choice:hover .lbl{transform:translateX(16px)}
 }
 
+/* A touch preview belongs beside the action. Leave every figure in view. */
+.choice .confirm{display:none;font:500 var(--t-caption)/1.25 var(--sans);color:var(--ink-2);white-space:nowrap}
+.choices:not(.decided) .armed .confirm{display:block}
+.choices:not(.decided) .armed :is(.key,.chev){display:none}
+
 /* Pressed: the row gives under the finger. The rules do not move; the fill,
    the dot and the words do. */
 .choice:active::before{opacity:1;transform:none;background:var(--rule-soft)}
@@ -466,23 +470,31 @@ export const STAGE = `
   #stage:not([data-cover]):not([data-phase="end"]) #scene{aspect-ratio:2.25}
   .ch{padding-bottom:0;margin-bottom:var(--s3);border-bottom:0;gap:2px var(--s3)}
   .ch .change{line-height:1.35}
-  #stage[data-phase="choose"] .sit{font-size:var(--t-sub);margin-bottom:var(--s2)}
-  #stage[data-phase="choose"] .sit.lede{font-size:var(--t-lead);line-height:1.28}
-  #stage[data-phase="choose"] .choice{min-height:54px;padding-top:var(--s3);padding-bottom:var(--s3)}
+  #text:has(#choices) .sit{font-size:var(--t-sub);margin-bottom:var(--s2)}
+  #text:has(#choices) .sit.lede{font-size:var(--t-lead);line-height:1.28}
+  #text:has(#choices) .choice{min-height:54px;padding-top:var(--s3);padding-bottom:var(--s3)}
 }
 /* a shorter phone: nothing the reader needs may start out below the fold */
 @media (max-width:559px) and (max-height:740px){
   #stage:not([data-cover]):not([data-phase="end"]) #scene{aspect-ratio:2.6}
   #stage:not([data-cover]):not([data-phase="end"]) #room{gap:var(--s2)}
+  #stage #room:has(#choices){padding-bottom:var(--s1)}
+  .cb.low{margin-top:var(--s2)}
   .ch{margin-bottom:var(--s2)}
   .ch .change{font-size:13px;line-height:1.32}
-  #stage[data-phase="choose"] .sit{font-size:14.5px;line-height:1.38;margin-bottom:6px}
-  #stage[data-phase="choose"] .sit.lede{font-size:18.5px;line-height:1.25;margin-bottom:var(--s2)}
-  #stage[data-phase="choose"] .choice{min-height:46px;padding-top:var(--s2);padding-bottom:var(--s2)}
+  #text:has(#choices) .sit{font-size:14.5px;line-height:1.38;margin-bottom:6px}
+  #text:has(#choices) .sit.lede{font-size:18.5px;line-height:1.25;margin-bottom:var(--s2)}
+  #text:has(#choices) .choice{min-height:46px;padding-top:var(--s2);padding-bottom:var(--s2)}
 }
-@media (max-height:500px) and (min-width:560px){.ch .change{font-size:13px;line-height:1.35}.ch{padding-bottom:0;margin-bottom:var(--s2);border:0}#stage[data-phase="choose"] .sit{font-size:14px;line-height:1.4}#stage[data-phase="choose"] .sit.lede{font-size:17px}#stage[data-phase="choose"] .choice{min-height:42px;font-size:18px}}
+@media (max-width:559px) and (max-height:610px){
+  #stage{--rail-h:46px;--side:16px}
+  #stage:not([data-cover]):not([data-phase="end"]) #scene{aspect-ratio:3;max-height:19svh}
+  .ch,.stakes{margin-bottom:var(--s1)}
+  #text:has(#choices) .choice{min-height:44px}
+}
 #text:has(.ch){grid-template-areas:"h h" "a b" "c b";grid-template-rows:auto auto 1fr}
 .sit.lede{text-wrap:pretty}
+#text:has(#choices) .sit:last-child{margin-bottom:0}
 @media (max-width:899px){#text:has(.ch){grid-template-areas:"h" "a" "b" "c";grid-template-rows:none}}
 @media (min-width:560px) and (min-height:501px),(max-width:559px){
   #stage:not([data-cover]):not([data-phase="end"]) #room{margin:0 calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}
@@ -495,15 +507,62 @@ export const STAGE = `
   #stage{--band:308px}
   #stage:not([data-cover]):not([data-phase="end"]):not([data-phase="begin"]) #room{grid-row:1/3;padding-top:0;gap:var(--s4)}
   #stage:not([data-cover]):not([data-phase="end"]):not([data-phase="begin"]) .rail.top{position:relative;z-index:3}
-  #stage:not([data-cover]):not([data-phase="end"]):not([data-phase="begin"]) #scene{aspect-ratio:auto;max-height:none;height:max(260px,calc(100svh - var(--rail-h) - var(--band)));padding-top:26px}
+  #stage:not([data-cover]):not([data-phase="end"]):not([data-phase="begin"]) #scene{aspect-ratio:auto;max-height:none;height:max(160px,calc(100svh - var(--rail-h) - var(--band)));padding-top:26px}
   #stage[data-phase="choose"] #scene::before,#stage[data-phase="voices"] #scene::before{display:none}
   #stage[data-phase="voices"] #text:has(.voices2){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:var(--s8)}
-  #stage[data-phase="choose"] #text,#stage[data-return] #text{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:var(--s9)}
-  #stage[data-phase="choose"] .sit{font-size:var(--t-sub);line-height:1.5;margin-bottom:var(--s2);max-width:38em}
-  #stage[data-phase="choose"] .sit.lede{font-size:26px;line-height:1.3;margin-bottom:var(--s3);max-width:26em}
-  #stage[data-phase="choose"] .choice{min-height:58px;padding-top:var(--s3);padding-bottom:var(--s3)}
+  #text:has(#choices),#stage[data-return] #text{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:var(--s9)}
+  #text:has(#choices) .sit{font-size:var(--t-sub);line-height:1.5;margin-bottom:var(--s2);max-width:38em}
+  #text:has(#choices) .sit.lede{font-size:26px;line-height:1.3;margin-bottom:var(--s3);max-width:26em}
+  #text:has(#choices) .choice{min-height:58px;padding-top:var(--s3);padding-bottom:var(--s3)}
 }
-@media (min-width:1700px) and (min-height:900px){#stage{--band:370px}#stage[data-phase="choose"] .sit.lede{font-size:32px}}
+@media (min-width:1700px) and (min-height:900px){#stage{--band:370px}#text:has(#choices) .sit.lede{font-size:32px}}
+
+/* A short tablet still has room for the reading and the choices side by side.
+   Keep the drawing above both, at the same height through the answer. */
+@media (min-width:560px) and (max-width:899px) and (min-height:501px){
+  #stage:not([data-phase="begin"]):not([data-phase="end"]) #scene{max-height:clamp(116px,100svh - 426px,44svh)}
+  #text:has(#choices){grid-template-areas:"h h" "a b";grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+    grid-template-rows:auto 1fr;column-gap:var(--s5)}
+  .cb.low{margin-top:0}
+  #text:has(#choices) .choice{min-height:50px;font-size:19px;padding:var(--s2)}
+  #text:has(#choices) .sit{font-size:16px;line-height:1.4;margin-bottom:var(--s2)}
+  #text:has(#choices) .sit.lede{font-size:20px;line-height:1.28}
+}
+@media (min-width:560px) and (max-width:899px) and (min-height:501px) and (max-height:700px){
+  #stage:not([data-phase="begin"]):not([data-phase="end"]) #room{gap:var(--s3);padding-top:0}
+  .ch{border:0;margin-bottom:var(--s2);padding-bottom:0}
+  .ch .change{font-size:15px;line-height:1.32}
+}
+
+/* In landscape the title sits above the drawing. The right column belongs
+   to the question and its answers. The text layer lets taps reach the lever. */
+@media (max-height:500px) and (min-width:560px){
+  #stage:not([data-phase="begin"]):not([data-phase="end"]) #room{
+    grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:var(--s4);padding-top:var(--room-top)}
+  #stage:not([data-phase="begin"]):not([data-phase="end"]) #scene{
+    --head:96px;top:var(--head);margin-top:var(--head);
+    height:calc(100svh - 2 * var(--rail-h) - var(--room-top) - var(--head) - env(safe-area-inset-bottom,0px))}
+  #stage:not([data-phase="end"]) #text:has(.ch){display:grid;grid-column:1/-1;grid-row:1/-1;
+    grid-template-columns:subgrid;column-gap:normal;grid-template-rows:auto 1fr;grid-template-areas:"h a" "h b";pointer-events:none}
+  #text:has(.ch) .ch{display:block;align-self:start;border:0;margin:0;padding:0;pointer-events:auto}
+  #text:has(.ch) .change{font-size:14px;line-height:1.3;margin-top:var(--s1)}
+  #text:has(.ch) .ca{pointer-events:auto}
+  #stage #text:has(.ch) .cb.low{align-self:end;margin-top:var(--s2);pointer-events:auto}
+  #text:has(#choices) .sit{font-size:15px;line-height:1.28;margin-bottom:var(--s1)}
+  #text:has(#choices) .sit.lede{font-size:18px;line-height:1.24}
+  #text:has(#choices) .choice{min-height:44px;font-size:17px;line-height:1.18;padding:var(--s1) var(--s2);gap:var(--s2)}
+  .stakes{margin-bottom:var(--s1)}
+}
+@media (max-height:355px) and (min-width:560px), (max-height:390px) and (min-width:560px) and (max-width:639px){
+  #stage{--rail-h:46px;--side:14px;--room-top:6px}
+  #stage:not([data-phase="begin"]):not([data-phase="end"]) .frame{grid-template-rows:var(--rail-h) minmax(0,1fr) var(--s6)}
+  #stage #text:has(.ch) .cb.low{margin-top:var(--s1)}
+  #stage:not([data-phase="begin"]):not([data-phase="end"]) #room{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+  #text:has(#choices) .sit{font-size:14px}
+  #text:has(#choices) .sit.lede{font-size:16px}
+  #text:has(#choices) .choice{font-size:16px}
+  #text:has(.ch) .change{font-size:13px}
+}
 
 /* the drawing answers the hand. .tag names what the thing under the pointer
    does; .ring is drawn once, at the first junction, round the thing that can
@@ -544,13 +603,15 @@ export const FRONT = `
      which only chapter one sets. — */
 .f-name,.f-ask{font-family:var(--serif);color:var(--ink);font-optical-sizing:auto}
 .f-name{font-size:var(--f-name);line-height:1;letter-spacing:-.035em;margin-left:-.035em}
-.f-ask{font-size:var(--f-ask);line-height:1.28;letter-spacing:-.012em;max-width:25em;margin-top:.55em;text-wrap:balance}
-.f-sub{font:400 max(14px,calc(var(--f-ask)*.6))/1.5 var(--serif);color:var(--ink-2);margin-top:.75em;text-wrap:pretty}
+.f-ask{font-size:var(--f-ask);line-height:1.28;letter-spacing:-.012em;max-width:20em;margin-top:.55em;text-wrap:balance}
+.f-sub{font:400 max(14px,calc(var(--f-ask)*.6))/1.5 var(--serif);color:var(--ink-2);margin-top:.75em;text-wrap:balance}
 /* the cover is the question and nothing else: the place it happens in comes up
    round it as the words leave */
 #scene .env{transition:opacity 900ms var(--e-out)}
 #stage[data-cover] #scene .env{opacity:0}
-#stage{--f-name:128px;--f-ask:30px;--f-under:-118px}
+/* The name and the drawing share the height of a laptop. Leave a clear
+   strip of paper between the question and the roof as the trolley rolls in. */
+#stage{--f-name:clamp(76px,min(14svh,18vw),168px);--f-ask:clamp(23px,3.5svh,38px);--f-under:clamp(-116px,-11svh,-52px)}
 #stage[data-cover] .wordmark,#stage[data-cover] .chapters{visibility:hidden}
 .to-next{display:none}
 #stage[data-cover] .to-next{display:inline}
@@ -563,12 +624,13 @@ export const FRONT = `
 #stage[data-cover] .frame{max-width:none}
 #stage[data-cover] #lede{text-align:left;padding-top:var(--s4);position:relative;z-index:2;pointer-events:none}
 #stage[data-cover] #scene{flex:1 1 0;min-height:180px;aspect-ratio:auto;max-height:none;width:auto;
-  margin:-40px calc(50% - 50vw) var(--f-under);
+  margin:0 calc(50% - 50vw) var(--f-under);
   -webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
 /* back part-way: any of the six drawings, some of them tall, and two buttons.
    The drawing keeps to the space between the words and the way in. */
 #stage[data-cover="back"] #scene{margin-top:var(--s2);margin-bottom:-24px;
   -webkit-mask-image:linear-gradient(transparent,#000 12%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 86%,transparent)}
+#stage[data-cover="back"] .b-meta{display:none}
 /* it runs off the window, so its own edges do not fade */
 #stage[data-cover] #sy-world{mask:none}
 #stage[data-cover] #text{position:relative;z-index:2;pointer-events:none}
@@ -579,19 +641,25 @@ export const FRONT = `
 #stage[data-cover] .front .b-go .quiet{width:auto}
 .front .b-go .advance svg{width:16px;height:16px}
 @media (hover:hover){.front .b-go .advance:hover svg{transform:translateX(4px)}}
-.front .b-meta{margin-top:var(--s4)}
+.front .b-meta{margin-top:var(--s4);text-wrap:balance}
 /* Begin: the words leave, then the drawing comes down into the plate */
 #stage[data-leave] #lede,#stage[data-leave] .rail{opacity:0;transition:opacity 200ms var(--e-out)}
 #stage .rail{transition:opacity var(--d-3) var(--e-out)}
 #stage[data-settle] #scene{background:none!important;transform-origin:0 0}
 #stage[data-settle] #scene::before,#stage[data-settle] #scene::after{display:none}
 
-@media (min-width:1700px) and (min-height:900px){#stage{--f-name:168px;--f-ask:38px;--f-under:-128px}}
-@media (max-height:700px) and (min-width:900px){#stage{--f-name:96px;--f-ask:25px;--f-under:-140px}#stage[data-cover] #scene{margin-top:14px}.f-ask{max-width:none}}
-@media (min-width:701px) and (max-width:899px){#stage{--f-name:18vw;--f-ask:32px;--f-under:-40px}}
+@media (min-width:701px) and (max-width:899px){#stage{--f-name:min(18vw,14svh);--f-ask:min(32px,3.5svh);--f-under:-40px}}
+@media (min-width:701px) and (max-height:660px){
+  #stage{--f-name:13svh;--f-ask:22px;--f-under:-32px}
+  #stage[data-cover] #lede{padding-top:var(--s1)}
+  #stage[data-cover] #scene{min-height:120px}
+  #stage[data-cover] .front .b-go .advance:not(.quiet){min-height:48px;padding:0 var(--s7)}
+  .f-ask{max-width:none}
+  .front .b-meta{margin-top:var(--s2)}
+}
 /* a phone: the name is set to the width of the glass */
 @media (max-width:700px){
-  #stage{--f-name:calc((100vw - 2 * var(--side)) / 4.75);--f-ask:21px;--f-under:-8px}
+  #stage{--f-name:calc((100vw - 2 * var(--side)) / 4.75);--f-ask:clamp(21px,5.8vw,25px);--f-under:-8px}
   #stage[data-cover] #scene{min-height:150px;margin-top:0;margin-bottom:var(--f-under)}
   #stage[data-cover] .front .b-go{gap:var(--s2)}
   #stage[data-cover] .front .b-go .advance:not(.quiet){width:100%;justify-content:center;min-height:56px;padding:0 var(--s4);white-space:nowrap}
@@ -601,14 +669,14 @@ export const FRONT = `
 @media (max-width:360px){#stage{--f-ask:18px}.f-sub{display:none}#stage[data-cover] #scene{min-height:130px}#stage[data-cover] .colophon{gap:var(--s3)}}
 /* a phone held sideways: the same poster, cut low */
 @media (max-height:500px) and (min-width:560px){
-  #stage{--f-name:60px;--f-ask:17px;--f-under:-84px}
+  #stage{--f-name:min(60px,15svh);--f-ask:17px;--f-under:-28px}
   .f-sub{display:none}
   .f-ask{max-width:none}
-  #stage[data-cover] #room{display:flex;grid-row:1/4;padding-top:0;padding-bottom:calc(var(--rail-h) - var(--s1))}
-  #stage[data-cover] #lede{padding-top:var(--s1)}
+  #stage[data-cover] #room{display:flex;grid-row:1/4;padding-top:0;padding-bottom:var(--rail-h)}
+  #stage[data-cover] #lede{padding-top:var(--s2)}
   #stage[data-cover] #lede .f-ask{margin-top:var(--s1)}
-  #stage[data-cover] #scene{position:relative;height:auto;min-height:0;margin-top:-16px}
-  #stage[data-cover] .front .b-go .advance:not(.quiet){min-height:46px;padding:0 var(--s6)}
+  #stage[data-cover] #scene{position:relative;height:auto;min-height:0;margin-top:0}
+  #stage[data-cover] .front .b-go .advance:not(.quiet){width:auto;min-height:46px;padding:0 var(--s6)}
   #stage[data-cover="back"] #scene{margin-top:var(--s1);margin-bottom:-6px}
   .front .b-meta{display:none}
 }
@@ -705,14 +773,20 @@ export const CHROME = `
      place and only then does anything move. Driven by data-turn on #stage. — */
 #card{grid-row:2;grid-column:1;align-self:center;justify-self:center;z-index:2;
   display:flex;flex-direction:column;align-items:center;gap:var(--s3);text-align:center;
-  pointer-events:none;opacity:0;transform:translateY(8px);
-  transition:opacity 280ms var(--e-out),transform 280ms var(--e-out)}
+  max-height:100%;overflow:auto;visibility:hidden;pointer-events:none;opacity:0;transform:translateY(8px);
+  transition:opacity 280ms var(--e-out),transform 280ms var(--e-out),visibility 0s 280ms}
 #card .card-n{font:500 var(--t-caption)/1 var(--sans);color:var(--ink-2);font-variant-numeric:tabular-nums}
 #card .card-t{font:400 var(--t-display)/1.04 var(--serif);letter-spacing:var(--tr-display);color:var(--ink);text-wrap:balance}
 #card .card-b{font:400 clamp(17px,1.5vw,22px)/1.5 var(--serif);color:var(--ink-2);max-width:31em;margin-top:var(--s2);padding:0 var(--s5);text-wrap:balance}
 #card .card-b:empty{display:none}
-#stage[data-card] #card{opacity:1;transform:none;
+#stage[data-card] #card{visibility:visible;pointer-events:auto;opacity:1;transform:none;
   transition:opacity 480ms var(--e-enter),transform 640ms var(--e-enter)}
+#stage[data-card] #card .advance{visibility:visible;opacity:1}
+#card .advance:focus-visible{outline-offset:-2px}
+@media (max-height:400px){
+  #card{gap:var(--s1)}
+  #card .card-b{font-size:16px;line-height:1.35;padding:0 var(--s2)}
+}
 
 #stage[data-turn] #text,#stage[data-turn]:not([data-keep]) #scene{opacity:0}
 #stage[data-turn="out"] #text{transform:translateY(-6px);
@@ -779,7 +853,7 @@ export const CHROME = `
 @media (max-width:899px){
   .record{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s6) var(--s5)}
   .end-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "b"}
-  .end-grid .cb{margin-top:var(--s7)}
+  .end-grid .cb{margin-top:var(--s4)}
   .end-grid+.end-grid{margin-top:var(--s8)}
 }
 @media (max-width:700px){
@@ -1079,6 +1153,20 @@ export const EXPLORE = `
 .nlearn{font:400 var(--t-caption)/1.5 var(--sans);color:var(--ink-2);text-wrap:pretty}
 /* while the route is driven once more there is one thing to look at */
 #after[data-replay] .note{opacity:0}
+.lookback button{display:none}
+.explore .touch{display:none}
+@media (max-width:899px),(pointer:coarse){
+  .explore span:first-child{display:none}
+  .explore .touch{display:inline}
+  .lookback{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center}
+  .lookback button{display:grid;place-items:center;background:none;border:0;min-height:44px;
+    color:var(--ink-2);cursor:pointer;touch-action:manipulation;border-radius:var(--r-pill)}
+  .lookback button svg{width:18px;height:18px}
+  .lookback button:active{background:var(--paper-3);color:var(--ink)}
+  #previousScene svg{transform:rotate(180deg)}
+  #after[data-replay] .note{opacity:1}
+  #after[data-replay] .note :is(.nterm,.nlearn){visibility:hidden}
+}
 
 #after .shot{height:clamp(190px,34svh,440px);margin-top:calc(-1 * var(--s4))}
 .bay{position:relative;z-index:3}
@@ -1117,6 +1205,10 @@ export const EXPLORE = `
 .back:active{transform:scale(.97)}
 .r-paras .endline{font-size:var(--t-sub);line-height:1.55;margin-bottom:var(--s4)}
 .r-paras .endline:last-child{margin-bottom:0}
+.reading{display:block;text-wrap:pretty}
+.reading+.reading{margin-top:var(--s5);padding-top:var(--s5);border-top:var(--hair) solid var(--rule)}
+.reading .source{display:block;margin-bottom:var(--s1);color:var(--ink-2);font:500 var(--t-caption)/1.4 var(--sans)}
+.reading .wording{display:block;margin-bottom:var(--s2);font:italic 400 var(--t-body)/1.3 var(--serif)}
 .r-paras.three{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,4fr);column-gap:var(--s7);padding:0 var(--s3);margin-top:var(--s4)}
 .r-paras.three .endline{font-size:17px;margin:0}
 .r-paras.three .endline:first-child{font:400 var(--t-lead)/1.25 var(--serif);letter-spacing:var(--tr-lead);text-wrap:balance}
@@ -1133,14 +1225,20 @@ export const EXPLORE = `
 .five .last{max-width:none;margin:var(--s7) 0 0;font:400 var(--t-lead)/1.3 var(--serif);letter-spacing:var(--tr-lead)}
 .cv5{opacity:0;transform:translateY(10px);transition:opacity 420ms var(--e-out),transform 620ms var(--e-enter);cursor:default}
 .cv5.in{opacity:1;transform:none}
-.cvoice>*{transition:opacity var(--d-3) var(--e-out)}
 .five[data-on] .cv5:not(.on){opacity:.22}
-.five[data-on] .cvoice:not(.on)>*{opacity:.35}
+.cvoice.on .clabel{text-decoration:underline;text-underline-offset:.25em}
 
 .onward .shot{height:clamp(200px,42svh,460px)}
 .onward .end-grid{margin-top:var(--s5);column-gap:var(--s8)}
 .endline.big{font:400 var(--t-lead)/1.38 var(--serif);letter-spacing:var(--tr-lead);text-wrap:pretty}
-.onward .navrow{flex-direction:row;align-items:center;gap:var(--s5);margin-top:var(--s5)}
+.onward .navrow{flex-direction:row;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s5);margin-top:var(--s5)}
+.onward .advance{flex:none;max-width:100%;line-height:1.25;text-wrap:balance}
+.jump{display:inline-flex;gap:var(--s2);align-items:center;min-height:44px;cursor:pointer;
+  background:none;border:0;color:var(--ink);font:500 var(--t-caption)/1.3 var(--sans)}
+.jump svg{transform:rotate(90deg);color:var(--signal-ink)}
+.jump:hover,.jump:focus-visible{text-decoration:underline;text-underline-offset:.22em}
+#personal,#lastScene{scroll-margin-top:var(--s4)}
+#personal .endline.quiet{margin-bottom:var(--s2)}
 /* what waits behind the glass: four lives, not yet anyone's. It clears a
    little when you reach for the way in. */
 .veiled #sy-scene .friend path,.veiled #sy-scene .friend circle{fill:#A6A6B0;stroke:#A6A6B0}
@@ -1164,10 +1262,16 @@ export const EXPLORE = `
   .aft-head,.lives.two .lives-head{grid-template-columns:minmax(0,1fr);row-gap:var(--s4)}
   .lives.two .walk{grid-column:1}
   .aft-head{display:contents}
+  /* The status and undo button trade places without moving the switches. */
+  .aft-head .ystat{display:grid;grid-template-columns:minmax(0,1fr)}
+  .ystat .routes,.ystat .walk{grid-area:1/1;justify-self:start}
+  .ystat:has(.walk.on) .routes{visibility:hidden}
+  .ystat .walk{max-width:100%;gap:var(--s2);padding-left:var(--s3)}
+  .ystat .back{padding:0 var(--s3)}
   .play-end{display:flex;flex-direction:column}
   .aft-head>div:first-child{order:0}.play-end>.shot{order:1}.play-end>.bay{order:2}.aft-head .note{order:3}.play-end>.r-paras{order:5}
   #after .shot{margin-top:var(--s3);height:clamp(150px,27svh,300px)}
-  .note{min-height:0;padding:var(--s3) 0 0}
+  .note{min-height:0;padding:var(--s1) 0 0}
   .yb{align-items:center;padding-left:0;padding-right:0;min-height:72px}
   .yb .jt>span,.yb .jc{display:none}
   .yb.sel .jt i{color:var(--ink)}.yb.off .jt i{color:var(--signal-ink)}
@@ -1179,7 +1283,19 @@ export const EXPLORE = `
   .cvoice{display:block;padding:var(--s3) 0;border-top:var(--hair) solid var(--rule)}
   .cv5 .lead{display:none}
   .onward .shot{height:clamp(170px,28svh,320px)}
-  .onward .navrow{flex-wrap:wrap}
+  .onward .advance:not(.quiet){padding-inline:var(--s4)}
+  #lastScene .end-grid{margin-top:var(--s3)}
+  #lastScene .end-grid .cb{margin-top:0}
+  #lastScene .endline.big{margin-bottom:var(--s4)}
+  #lastScene .navrow{margin-top:var(--s3)}
+  #lastScene .shot{height:clamp(140px,26svh,300px)}
+}
+@media (max-height:500px) and (min-width:560px) and (max-width:899px){
+  #lastScene{scroll-margin-top:0}
+  #lastScene .shot{height:clamp(88px,26svh,130px)}
+  #lastScene .endline.big{font-size:17px;line-height:1.3;margin-bottom:var(--s2)}
+  #lastScene .navrow{margin-top:var(--s2)}
+  #lastScene .end-grid{margin-top:var(--s2)}
 }
 
 /* the wash: a changed sentence is set on a grey band that fades back into the
@@ -1245,7 +1361,12 @@ export const EXPLORE = `
 .nlead{grid-row:4;grid-column:1/-1;font:500 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);
   padding-top:var(--s5);border-top:var(--hair) solid var(--rule);margin-bottom:var(--s3)}
 .nlead-m{display:none}
-.lname .nm{font:italic 400 var(--t-lead)/1.2 var(--serif);letter-spacing:var(--tr-lead);color:var(--ink);text-wrap:balance}
+.connection{font:400 var(--t-body)/1.4 var(--serif);letter-spacing:var(--tr-body);text-wrap:pretty}
+.fact .connection{margin-top:var(--s3)}
+.lname summary{list-style:none}
+.lname summary::-webkit-details-marker{display:none}
+.lname details[open] .ask{color:var(--ink)}
+.lname details[open] .pv{transform:scaleY(0)}
 .lname .who{font:400 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-top:var(--s1)}
 .lname .who:empty{display:none}
 .lname .nl{font:400 var(--t-sub)/1.5 var(--serif);letter-spacing:var(--tr-sub);color:var(--ink-2);margin-top:var(--s2);text-wrap:pretty}
@@ -1270,14 +1391,25 @@ export const EXPLORE = `
   .lcol+.lcol{margin-top:var(--s7);padding-top:var(--s6);border-top:var(--hair) solid var(--rule)}
   .nlead{display:none}
   .nlead-m{display:block;font:500 var(--t-caption)/1.4 var(--sans);color:var(--ink-2);margin-bottom:var(--s2)}
-  /* One column: the third rule sits a long scroll below the header, so the way
-     back floats at the foot of the screen while it is showing. It is fixed
-     whether or not it shows, so it never takes or gives back room in the
-     column and the option under the finger never moves. */
-  .lives-head .walk{position:fixed;z-index:5;left:0;right:0;bottom:calc(var(--s4) + env(safe-area-inset-bottom,0px));
-    width:max-content;max-width:calc(100% - 2 * var(--s4));margin:0 auto;
-    box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.12)}
-  #text.ending{padding-bottom:calc(var(--s9) + env(safe-area-inset-bottom,0px))}
+  /* Keep undo reachable beside the footer links, or in its own row above
+     them on narrow screens. The top of the rule editor never moves. */
+  .lives-head .walk{position:fixed;z-index:5;right:max(var(--side),env(safe-area-inset-right));
+    bottom:calc((var(--rail-h) - 44px)/2 + env(safe-area-inset-bottom,0px));
+    width:max-content;max-width:calc(100% - 2 * var(--s4))}
+  .lives-head .walk .back{padding:0 var(--s3)}
+}
+@media (min-width:560px) and (max-width:700px){
+  .lives-head .walk .wtext{display:none}
+  .lives-head .walk{padding:var(--s1)}
+}
+@media (max-width:559px){
+  #stage #room:has(.lives-head .walk.on){margin-bottom:52px}
+  #stage:has(.lives-head .walk.on) .rail.bot::before{content:"";position:absolute;pointer-events:none;left:0;right:0;
+    bottom:calc(var(--rail-h) + 52px);height:16px;background:linear-gradient(transparent,var(--paper-2))}
+  .lives-head .walk{left:0;right:0;margin:0 auto;bottom:calc(var(--rail-h) + env(safe-area-inset-bottom,0px))}
+  .lives-head .walk .wtext{font-size:12px}
+  .lives-head .walk .back{padding:0 var(--s2)}
+  .rail.bot:has(.colophon) .colophon a{min-height:44px;display:inline-flex;align-items:center}
 }
 @media (max-width:700px){
   .lives-head{flex-direction:column;align-items:stretch}
@@ -1289,7 +1421,7 @@ export const EXPLORE = `
   #stage:not([data-phase="end"]) #scene{width:auto;margin:0 calc(-1 * var(--side))}
 }
 /* — a phone, held sideways: the drawing on the left for the whole height, the
-     words beside it, and the choice (or the way on) pinned under them. — */
+     words beside it, and the way on pinned under them. — */
 @media (max-height:500px) and (min-width:560px){
   :root{--rail-h:48px;--room-top:var(--s2);--side:20px;
     --t-display:30px;--t-title:26px;--t-lead:20px;--t-body:16px;--t-sub:15px}
@@ -1303,7 +1435,7 @@ export const EXPLORE = `
   #stage:not([data-phase="end"]) #text{grid-column:2;grid-row:2;min-width:0}
   #stage:not([data-phase="end"]) #text:not(.solo){display:flex;flex-direction:column;align-items:stretch}
   #stage:not([data-phase="end"]) #text .cb{margin-top:var(--s4)}
-  #stage:not([data-phase="end"]) #text .cb.low,#stage:not([data-phase="end"]) #text .cc{position:sticky;bottom:0;z-index:1;margin-top:auto;align-self:stretch;
+  #stage:not([data-phase="end"]) #text .cc{position:sticky;bottom:0;z-index:1;margin-top:auto;align-self:stretch;
     padding:var(--s4) 0 var(--s1);background:linear-gradient(rgba(251,251,253,0),var(--paper-2) var(--s4))}
   .choice{min-height:48px;padding:var(--s2)}
   .stakes{margin-bottom:var(--s2)}
@@ -1478,5 +1610,6 @@ export const MOTION = {
   hold: 260,      /* the chosen row holding before the words change */
   replay: 6400,   /* the ending drives your route once more: about a second a junction */
   bridge: 9000,   /* a card that explains the change of place: time to read it twice; any key or tap goes on */
+  road: 4500,     /* the last card is just one short sentence */
   card: 760,      /* the title card holding the white between moments */
 } as const;

@@ -47,7 +47,12 @@ No build step. Node 22.18+ runs it straight from TypeScript:
 node examples/demo.ts
 npm test            # node --test: the README's tables, the validator, the generator, the probe
 npm run typecheck   # tsc over src, scripts, examples and tests
+npm run test:browser # build the chapters and check them in a muted local Chrome
 ```
+
+The browser tests use Playwright Core and your installed Chrome. Set `CHROME_PATH` to
+use a different Chromium executable. The tests serve the HTML from `out/` inside
+an isolated browser session and make no requests to the live site.
 
 ---
 

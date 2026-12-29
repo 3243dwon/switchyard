@@ -273,25 +273,24 @@ const APP = `
     reach(false); wander(0); started=true; sceneEl.onclick=null;
     A.init(); A.setMood('cool');
     T.stepIn(ledeEl);
+    textEl.className='';  // a resumed rule skips the introduction, too
     if(RES){            // back into a saved run, or a linked ending
       RES.forEach(function(x,k){ var r=DATA.rounds[k], c=r.choices[x];
         picks.push({round:r.id,title:r.title,label:c.label,lean:c.lean,i:x}); });
-      var n=RES.length, life=LIFE, tr=TRY; RES=LIFE=TRY=null;
+      var n=RES.length, life=LIFE; RES=LIFE=null;
       if(n<LIM.length){ T.swap(function(){ round(n); },{out:${MOTION.base - 20}}); return; }
       if(!life){ lift(); return; }
       drawn={pos:life,round:lifeUnder(picks,life,DATA).round}; paintChamber();
       picks.forEach(function(p){ WROTE[p.round]=p.i; });
       settle(life); A.setMood('warm'); paintStrip();
-      T.swap(function(){ ending();
-        if(tr){ DATA.rounds.forEach(function(r,k){ SEL[r.id]=tr[k]; }); paintLives(); }
-        revealEnding(); },{out:${MOTION.base - 20}});
+      T.swap(function(){ ending(); revealEnding(); },{out:${MOTION.base - 20}});
       return;
     }
     T.swap(intro,{out:${MOTION.base - 20}});
   }
 
   function intro(){
-    clearTimers(); setPhase('intro'); textEl.className='';
+    clearTimers(); setPhase('intro');
     var L=DATA.intro;
     var h='<div class="ca"><h2 class="title line" id="mtitle" tabindex="-1">'+W.introTitle+'</h2>'+
       '<p class="line sit lede">'+L[0]+'</p></div><div class="cb">';
@@ -323,10 +322,10 @@ const APP = `
       var b=document.createElement('button'); b.className='choice'; b.type='button';
       b.innerHTML='<span class="dot" aria-hidden="true"></span><span class="lbl">'+c.label+'</span>'+
         '<kbd class="key" aria-hidden="true">'+(idx+1)+'</kbd><span class="chev" aria-hidden="true">'+CHEV+'</span>';
-      b.addEventListener('pointerenter',function(){ if(phase==='choose'){A.choiceHover(true,false);tryRule(r,c);}});
-      b.addEventListener('pointerleave',function(){ if(phase==='choose'){A.choiceHover(false,false);paintChamber();}});
-      b.addEventListener('focus',function(){ if(phase==='choose'){A.choiceHover(true,false);tryRule(r,c);}});
-      b.addEventListener('blur',function(){ if(phase==='choose'){A.choiceHover(false,false);paintChamber();}});
+      b.addEventListener('pointerenter',function(){ if(phase==='choose'){A.choiceHover(true);tryRule(r,c);}});
+      b.addEventListener('pointerleave',function(){ if(phase==='choose'){A.choiceHover(false);paintChamber();}});
+      b.addEventListener('focus',function(){ if(phase==='choose'){A.choiceHover(true);tryRule(r,c);}});
+      b.addEventListener('blur',function(){ if(phase==='choose'){A.choiceHover(false);paintChamber();}});
       b.onclick=function(){choose(c,idx,b,r);};
       cw.appendChild(b);
     });
@@ -350,14 +349,14 @@ const APP = `
     if(phase!=='choose')return;
     clearTimers(); setPhase('voices');
     picks.push({round:r.id,title:r.title,label:c.label,lean:c.lean,i:i}); savePicks();
-    A.choiceHover(false,false); A.voice(0,{});
+    A.choiceHover(false); A.voice(0,{});
     paintStrip(); paintChamber();
     var cw=$('choices');
     if(cw){ cw.classList.add('decided');
       Array.prototype.forEach.call(cw.children,function(b){b.classList.add(b===btn?'chosen':'declined');b.setAttribute('aria-disabled','true');}); }
     var last=ri===DATA.rounds.length-1;
     var go=function(){ A.whoosh(); if(last) lift(); else turnTo(function(){round(ri+1);}); };
-    var rendered=false, spoken=false;
+    var rendered=false, spoken=false, hurried=false;
     function speak(){ if(spoken)return; spoken=true;
       T.revealLines(textEl,{selector:'.rise',stagger:${MOTION.stagger},start:0}); showNext(go,false); }
     later(T.reduced?0:${MOTION.hold},function(){
@@ -366,18 +365,23 @@ const APP = `
         textEl.innerHTML='<div class="ca"><p class="title line">'+r.title+'</p>'+
           '<p class="did line" id="did" tabindex="-1">'+c.label+'</p>'+
           LEARN.replace('{body}',function(){ return '<p class="fterm">'+L.name+'</p>'+(L.who?'<p class="fwho">'+L.who+'</p>':'')+
-          '<p class="flearn">'+L.line+'</p>'; })+'</div>'+
+          '<p class="flearn">'+L.line+'</p><p class="connection">'+esc(c.connection)+'</p>'; })+'</div>'+
           '<div class="cb">'+VROW+'</div>'+nextBtn(last?W.lastRoundButton:UI.next);
         Array.prototype.forEach.call(textEl.querySelectorAll('.tok'),function(b){ b.onclick=function(){hear(b,c);}; });
         T.recompose($('speech'),''); T.disclose($('ask'),follow);
         T.revealLines(textEl,{selector:'.line',stagger:0,start:0});
         focusQuiet($('did')); rendered=true;
-        later(${MOTION.settle},speak);
+        if(hurried) skip(); else later(${MOTION.settle},speak);
         say(r.title+'. '+c.label);
       });
     });
-    skip=function(){ if(!rendered)return; clearTimers(); speak();
-      Array.prototype.forEach.call(textEl.querySelectorAll('.rise'),function(p){p.classList.add('show');}); };
+    var tabbing=false;
+    skip=function(toReply){
+      if(toReply) tabbing=true;
+      if(!rendered){ hurried=true; return; } clearTimers(); speak();
+      Array.prototype.forEach.call(textEl.querySelectorAll('.rise'),function(p){p.classList.add('show');});
+      if(tabbing){ tabbing=false; focusQuiet($('ask')); }
+    };
     room.onclick=function(e){if(e.target.closest&&e.target.closest('button,a'))return;if(skip)skip();};
   }
 
@@ -445,19 +449,36 @@ const APP = `
   /* ---- the ending: the three rules are switches again. Each column is one
      rule: its three choices, the lives it decides, and the name for the
      choice now set. Switching rewrites only what that rule decides. ------- */
+  // The personal paragraph speaks in the past tense. Keep it for the rule
+  // the reader wrote. An experiment compares the same life under both rules,
+  // even when the two choices happen to share an ending paragraph.
+  function readingOfLife(pk){
+    var id=drawn.round, pos=drawn.pos, trial=lifeUnder(pk,pos,DATA);
+    if(SEL[id]===WROTE[id]) return trial.ending;
+    var rule=DATA.rounds.find(function(r){return r.id===id;});
+    function reading(heading,index,life){
+      return '<span class="reading"><span class="source">'+esc(heading)+'</span> '+
+        '<span class="wording">'+esc(rule.choices[index].label)+'</span> '+esc(life.fate)+'</span>';
+    }
+    return reading(E.asWritten,WROTE[id],lifeUnder(picksOf(WROTE),pos,DATA))+' '+
+      reading(E.asTried,SEL[id],trial);
+  }
   function paintLives(){
     var pk=picksOf(SEL), n=0;
     DATA.rounds.forEach(function(r,k){
       Array.prototype.forEach.call(textEl.querySelectorAll('input[name="rule'+k+'"]'),function(inp){
         var on=+inp.value===SEL[r.id]; inp.checked=on; inp.parentNode.classList.toggle('on',on); });
-      var L=DATA.leans[pk[k].lean]||{};
-      T.recompose($('ln'+k),'<p class="nm">'+L.name+'</p><p class="who">'+(L.who||'')+'</p><p class="nl">'+L.line+'</p>');
+      var L=DATA.leans[pk[k].lean], choice=r.choices[SEL[r.id]];
+      T.recompose($('ln'+k),'<p class="connection">'+esc(choice.connection)+'</p>'+
+        '<details><summary class="ask">'+esc(L.name)+' '+${JSON.stringify(icon("plus"))}+'</summary>'+
+        (L.who?'<p class="who">'+esc(L.who)+'</p>':'')+'<p class="nl">'+esc(L.line)+'</p></details>');
       if(SEL[r.id]!==WROTE[r.id]) n++;
     });
     DATA.positions.forEach(function(p){ T.recompose($('lf-'+p.id),lifeUnder(pk,p,DATA).fate); });
     paintChamber(leansOf(SEL));
-    T.recompose($('dpara'),lifeUnder(pk,drawn.pos,DATA).ending);
-    // while the rules are not the ones written, say so: the paragraph still says "You wrote"
+    T.recompose($('dpara'),readingOfLife(pk),{wash:false});
+    $('toLife').querySelector('span').textContent=SEL[drawn.round]===WROTE[drawn.round]?E.toLife:E.toComparison;
+    // The drawing and the controls always reflect the rules on screen.
     $('walk').classList.toggle('on',n>0);
     $('wtext').textContent=fmt(E.walking,{n:n});
     // the address holds this ending: the rules written, the life drawn, and the rules on screen now
@@ -476,19 +497,26 @@ const APP = `
     var first=-1;
     DATA.rounds.forEach(function(r,k){ if(first<0&&SEL[r.id]!==WROTE[r.id]) first=k; });
     if(first<0)return;
+    // A reader comparing outcomes should see their own paragraph return
+    // without jumping several screens up to the rule editor.
+    var para=$('dpara'), b=para.getBoundingClientRect(), r=room.getBoundingClientRect();
+    var comparing=para.querySelector('.reading')&&b.top<r.bottom&&b.bottom>r.top;
     for(var id in WROTE) SEL[id]=WROTE[id];
     paintLives(); A.whoosh();
-    var inp=textEl.querySelector('input[name="rule'+first+'"]:checked'); if(inp) inp.focus({preventScroll:true});
+    var target=comparing?para:textEl.querySelector('input[name="rule'+first+'"]:checked');
+    if(target) target.focus({preventScroll:true});
   }
 
   function ending(){
     clearTimers(); setPhase('end'); room.onclick=null; skip=null;
-    SEL={}; for(var id in WROTE) SEL[id]=WROTE[id];
+    // Draw and announce the linked rules together, without changing WROTE.
+    DATA.rounds.forEach(function(r,k){ SEL[r.id]=TRY?TRY[k]:WROTE[r.id]; });
     // the plate as it was left: your life bracketed, the others empty
     var s=qs('#sy-scene'), plate=s?s.outerHTML:'';
     sceneEl.innerHTML=''; textEl.className='ending';
     var h='<div class="end"><section class="lives two" aria-labelledby="etitle"><div class="lives-head"><h2 class="end-title" id="etitle" tabindex="-1">'+E.title+'</h2><div class="lh rise">'+
-      '<h3 class="lives-lead" id="llead">'+E.livesLead+'</h3><p class="lives-hint">'+E.livesHint+'</p></div>'+
+      '<h3 class="lives-lead" id="llead">'+E.livesLead+'</h3><p class="lives-hint">'+E.livesHint+'</p>'+
+      '<button type="button" id="toLife" class="jump" aria-controls="personal"><span></span>'+CHEV+'</button></div>'+
       '<div class="walk" id="walk"><span class="wtext" id="wtext"></span>'+
       '<button class="back" type="button" id="back">'+BACK+'<span>'+E.back+'</span></button></div></div>'+
       '<div class="chamber rise" aria-hidden="true">'+plate+'</div><div class="lgrid rise">';
@@ -511,11 +539,12 @@ const APP = `
       h+='</ul><p class="nlead-m">'+E.namesLead+'</p><div class="lname" id="ln'+k+'"></div></div>';
     });
     h+='<p class="nlead">'+E.namesLead+'</p></div><p class="vh" id="wrote">'+E.wrote+'</p></section>'+
-      '<div class="end-grid rise"><div class="ca"><p class="did show">'+fmt(W.born,{label:drawn.pos.label})+'</p></div>'+
-      '<div class="cb r-paras" aria-live="polite"><p class="endline" id="dpara"></p><p class="endline quiet">'+DATA.ending.close+'</p></div></div>'+
+      '<div class="end-grid rise" id="personal"><div class="ca"><p class="did show" id="lifeHeading" tabindex="-1">'+fmt(W.born,{label:drawn.pos.label})+'</p></div>'+
+      '<div class="cb r-paras"><p class="endline" id="dpara" tabindex="-1" aria-live="polite"></p><p class="endline quiet">'+DATA.ending.close+'</p>'+
+      '<button type="button" id="toTracks" class="jump" aria-controls="lastScene">'+E.toTracks+' '+CHEV+'</button></div></div>'+
       councilHTML(E.councilLead,V,'')+
-      '<section class="onward"><div class="shot" id="onward" aria-hidden="true"></div>'+
-      '<div class="end-grid"><div class="ca"><p class="endline big">'+E.final[0]+'</p></div>'+
+      '<section class="onward" id="lastScene"><div class="shot" id="onward" aria-hidden="true"></div>'+
+      '<div class="end-grid"><div class="ca"><p class="endline big" id="atLever" tabindex="-1">'+E.final[0]+'</p></div>'+
       '<div class="cb"><p class="endline big quiet">'+E.final[1]+'</p><div class="navrow"><a class="advance show" href="'+(BEEN?'./#return=1':'./')+'">'+(BEEN?E.toReturn:E.home)+' '+CHEV+'</a>'+
       '<button class="advance quiet show" type="button" id="again">'+E.again+'</button></div></div></div></section>'+
       ENDCOLOPHON+'</div>';
@@ -525,6 +554,16 @@ const APP = `
       inp.addEventListener('change',function(){ if(inp.checked) setRule(k,+inp.value); });
     });
     fitChamber();
+    // The URL belongs to the rules. A shortcut moves the reading position
+    // and keyboard focus together, without replacing the linked ending.
+    function jump(button,heading){
+      button.onclick=function(){
+        $(button.getAttribute('aria-controls')).scrollIntoView({block:'start'});
+        heading.focus({preventScroll:true});
+      };
+    }
+    jump($('toLife'),$('lifeHeading'));
+    jump($('toTracks'),$('atLever'));
     $('back').onclick=goBack;
     $('again').onclick=function(){ PROG.clear(); writeHash({}); location.reload(); };
     paintLives(); paintStrip(); drawEnd();
@@ -549,9 +588,7 @@ const APP = `
     T.revealOnView(textEl.querySelectorAll('.onward .endline,.onward .shot'));
   }
 
-  soundEl.onclick=function(){A.toggleMute();
-    soundEl.setAttribute('aria-pressed',A.muted?'false':'true');
-    soundEl.querySelector('.slabel').textContent=A.muted?soundEl.getAttribute('data-off'):soundEl.getAttribute('data-on');};
+  bindSound(soundEl,A);
 
   /* Enter and Space are left alone whenever a control has focus, so the
      chapter links, the sound toggle and the rule switches still do what they say. */
@@ -569,6 +606,7 @@ const APP = `
       if(n>=1&&n<=cs.length){e.preventDefault();cs[n-1].click();}
     } else if(phase==='voices'||phase==='intro'){
       var w=$('next');
+      T.tabToReply(e,skip);
       if(k==='Escape'){ e.preventDefault(); if(skip)skip(); }
       else if(k==='ArrowRight'){ e.preventDefault(); if(w&&w.classList.contains('show'))w.click(); else if(skip)skip(); }
     } else if(phase==='end'&&k==='Escape'){ goBack(); }
@@ -626,7 +664,7 @@ const PAGE_CSS = `
 #sy-scene:has(~#veil:not(.open)) .friend path,#sy-scene:has(~#veil:not(.open)) .friend circle{fill:#9C9CA8;stroke:#9C9CA8}
 #sy-scene:has(~#veil:not(.open)) .friend .fn,#sy-scene:has(~#veil:not(.open)) .friend .fs2{fill:none}
 /* the bracket only closes around the life you actually drew */
-#sy-scene .brk path{stroke:${C.signal};stroke-width:1.75}
+#sy-scene .life.lit .brk path{stroke:${C.signal};stroke-width:1.75}
 #sy-scene .brk{opacity:0;transition:opacity var(--d-3) var(--e-out) 300ms}
 #sy-scene .life.lit .brk{opacity:1}
 

@@ -6,8 +6,8 @@
    the test run one copy of the logic. No DOM, no globals beyond the function.
 
    composeEnding: chapter one's three paragraphs for any of the 64 routes.
-   STORY.md §6: each paragraph compares moments that differ by one variable,
-   so a different answer names the variable that moved it.
+   STORY.md §6: the tally covers the whole route. Each comparison describes
+   only the choices at the junctions it considers.
      log  — [{id, diesMany}] in the order the moments were met
      E    — COPY.ending (one.ending in _story.json)
 
@@ -63,8 +63,8 @@ function chamberState(leans){
           worstoff: {weakest:4, average:3, fortunate:2},
           desert:   {weakest:0, average:3, fortunate:6} }[leans.harvest];
   return {
-    sacks:{ pile:h?0:9, weakest:h?h.weakest:0, average:h?h.average:0, fortunate:h?h.fortunate:0,
-            stranger:leans.stranger==='equal'?3:0 },
+    // This year's harvest is already divided. The door shows who belongs.
+    sacks:h || {pile:9},
     floor:leans.floor||'none',
     door:{ equal:'open', worstoff:'bed', desert:'ajar' }[leans.stranger]||'shut'
   };

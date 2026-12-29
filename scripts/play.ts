@@ -4,10 +4,8 @@
  *
  * A switchyard is a set of junctions, and so is this chapter: six moments, two
  * ways through each, sixty-four routes. The cover is the first junction drawn
- * large, the trolley idling far back on its run-up, with the yard as a route map
- * under it. Holding the pointer on Begin or on the drawing lets the trolley
- * creep; pressing either steps into the picture: the title leaves, the drawing
- * stays, and the first moment starts from where the trolley stopped.
+ * large, or the next scene in a saved run. Holding the pointer on Begin or
+ * on the drawing lets the trolley creep. Press either to enter the picture.
  *
  * Each moment is one junction. The strip on the bottom rail is the route so far,
  * and choosing throws that junction there as the trolley takes the line on the
@@ -167,7 +165,11 @@ const APP = `
     var h=UI.hints[p]; hintEl.innerHTML=h?fmt(h,{n:n||2}):'';
   }
   function vname(k){ return V.label[k]+'<span class="vs">\\u00a0· '+V.school[k]+'</span>'; }
-  function focusQuiet(el){ if(el&&(!document.activeElement||document.activeElement===document.body||!document.contains(document.activeElement)||textEl.contains(document.activeElement))) el.focus({preventScroll:true}); }
+  function focusQuiet(el){
+    var active=document.activeElement;
+    if(el&&(!active||active===document.body||active===$('cardNext')||!document.contains(active)||textEl.contains(active)))
+      el.focus({preventScroll:true});
+  }
 
   /* ---- the yard. One geometry everywhere; a route is one boolean per
      junction (true: the loop, the act). ---------------------------------- */
@@ -274,9 +276,20 @@ const APP = `
   }
 
   /* ---- the cover ------------------------------------------------------- */
+  function coverMoment(){
+    return DATA[RES&&RES.length<DATA.length?RES.length:0];
+  }
+  function coverWords(){
+    ledeEl.innerHTML=LEDE;
+    if(RES){
+      var d=coverMoment(), complete=RES.length===DATA.length;
+      ledeEl.querySelector('.f-ask').textContent=complete?E.cover:d.title;
+      ledeEl.querySelector('.f-sub').textContent=complete?E.coverHint:d.stakes;
+    }
+  }
   function cover(){
     setPhase('begin'); stage.setAttribute('data-cover',RES?'back':'');
-    ledeEl.hidden=false; ledeEl.innerHTML=LEDE;
+    ledeEl.hidden=false; coverWords();
     textEl.className='solo'; textEl.innerHTML=BEGIN;
     var b=$('beginBtn');
     if(RES){
@@ -284,7 +297,8 @@ const APP = `
       var fr=document.createElement('button'); fr.type='button'; fr.id='freshBtn'; fr.className='advance quiet show';
       fr.textContent=${JSON.stringify(SITE.ui.fresh)}; b.parentNode.appendChild(fr);
       fr.onclick=function(){ RES=TRY=null; PROG.clear(); writeHash({}); stage.setAttribute('data-cover',''); fr.parentNode.removeChild(fr);
-        b.innerHTML=${JSON.stringify(SITE.ui.begin)}+' '+CHEV; drawCover(); b.focus({preventScroll:true}); };
+        b.innerHTML=${JSON.stringify(SITE.ui.begin)}+' '+CHEV;
+        coverWords(); T.revealLines(ledeEl); drawCover(); b.focus({preventScroll:true}); };
     }
     drawCover();
     T.revealLines(room,{selector:'.line',stagger:${MOTION.stagger},start:120});
@@ -315,7 +329,7 @@ const APP = `
      for a new window, so it stands where it had got to. */
   function drawCover(at){
     creep=null;
-    renderScene(DATA[RES&&RES.length<DATA.length?RES.length:0]);
+    renderScene(coverMoment());
     var s=sc(), g=geo(s), tro=s&&s.querySelector('#sy-trolley'), tr=s&&s.querySelector('#sy-trail');
     if(!tro||!g.ap) return;
     var move=!g.still&&OFFSET_OK, f=at||(move?inView(tro,g):0);
@@ -397,7 +411,7 @@ const APP = `
       var was=where();
       stage.removeAttribute('data-cover'); stage.removeAttribute('data-leave');
       ledeEl.hidden=true; ledeEl.innerHTML=''; room.scrollTop=0;
-      if(end){ ending(); if(TRY){ ROUTE=TRY.map(Boolean); TRY=null; paintYard(); recomposeParas(); } revealEnding(); return; }
+      if(end){ ending(); revealEnding(); return; }
       var f=crept0; late=T.reduced?0:${YM.settle - 420}; arrive(); renderScene(DATA[i],f); settle(was);
     },{out:${MOTION.base - 20}});
   }
@@ -443,9 +457,10 @@ const APP = `
       var b=document.createElement('button');
       b.className='choice'; b.type='button';
       b.innerHTML='<span class="dot" aria-hidden="true"></span><span class="lbl">'+c.label+'</span>'+
-        '<kbd class="key" aria-hidden="true">'+(n+1)+'</kbd><span class="chev" aria-hidden="true">'+CHEV+'</span>';
-      function on(){ if(phase!=='choose')return; A.choiceHover(true,c.lingers); aim(c); }
-      function off(){ if(phase!=='choose')return; A.choiceHover(false,c.lingers); aim(null); }
+        '<kbd class="key" aria-hidden="true">'+(n+1)+'</kbd><span class="chev" aria-hidden="true">'+CHEV+'</span>'+
+        '<span class="confirm" aria-hidden="true">'+P.tapAgain+'</span>';
+      function on(){ if(phase!=='choose')return; A.choiceHover(true); aim(c); }
+      function off(){ if(phase!=='choose')return; A.choiceHover(false); aim(null); }
       b.addEventListener('pointerenter',on); b.addEventListener('pointerleave',off);
       b.addEventListener('focus',on); b.addEventListener('blur',off);
       b.onclick=function(){choose(c,b);};
@@ -472,11 +487,11 @@ const APP = `
     var cs=textEl.querySelectorAll('.choice'), d=DATA[i];
     if(n===lit) return; lit=n;
     for(var k=0;k<cs.length;k++) cs[k].classList.toggle('lit',k===n);
-    A.choiceHover(n!=null,n!=null&&d.choices[n].lingers); aim(n==null?null:d.choices[n]);
+    A.choiceHover(n!=null); aim(n==null?null:d.choices[n]);
   }
   function tag(b,s){
+    if(!b){ if(tagEl) tagEl.classList.remove('on'); return; }
     if(!tagEl||!sceneEl.contains(tagEl)){ tagEl=document.createElement('div'); tagEl.className='tag'; tagEl.setAttribute('aria-hidden','true'); sceneEl.appendChild(tagEl); }
-    if(!b){ tagEl.classList.remove('on'); return; }
     var r=sceneEl.getBoundingClientRect(); tagEl.textContent=s;
     var w=tagEl.offsetWidth, head=b.t-r.top-tagEl.offsetHeight-4<34, x=Math.max(8,Math.min(r.width-w-8,(b.l+b.r)/2-r.left-w/2)), y=Math.max(8,b.t-r.top-tagEl.offsetHeight-4);
     if(head&&b.r-r.left+w+8<r.width){ x=b.r-r.left+2; y=(b.t+b.b)/2-r.top-tagEl.offsetHeight/2; }   // no room above it: beside
@@ -484,22 +499,36 @@ const APP = `
   }
   function hands(d){
     var q=HANDLE[d.id]||'.lev', act=d.choices.length-1; lit=null; tagEl=null;
+    var action=textEl.querySelectorAll('.choice')[act], finger=false;
     function find(e){
       var h=boxOf(q,18); if(within(h,e)) return {n:act,h:h};
       var o=over(e); return o?{n:o.diesMany?0:act}:null;
     }
-    function leave(){ sceneEl.classList.remove('can'); tag(null); light(null); }
+    function leave(){ action.classList.remove('armed'); sceneEl.classList.remove('can'); tag(null); light(null); }
+    room.onclick=function(e){ if(!sceneEl.contains(e.target)) leave(); };
+    // Remember the pointer in case the browser delivers a plain MouseEvent
+    // for the following click. A tap on a person is never confirmation.
+    sceneEl.onpointerdown=function(e){ finger=e.pointerType==='touch'; };
     sceneEl.onpointermove=function(e){
       if(phase!=='choose'||e.pointerType==='touch') return;
       var f=find(e); sceneEl.classList.toggle('can',!!(f&&f.h));
-      tag(f&&f.h,d.choices[act].label); light(f?f.n:null);
+      action.classList.remove('armed');
+      tag(f&&f.h&&sceneEl.clientWidth>=600?f.h:null,d.choices[act].label); light(f?f.n:null);
     };
     sceneEl.onpointerleave=function(e){ if(phase==='choose'&&e.pointerType!=='touch') leave(); };
     sceneEl.onclick=function(e){
       if(phase!=='choose') return;
-      var f=find(e), touch=e.pointerType==='touch'; if(!f){ leave(); return; }
-      if(f.h&&(!touch||(lit===act&&tagEl&&tagEl.classList.contains('on')))){ sceneEl.classList.remove('can'); tag(null); textEl.querySelectorAll('.choice')[act].click(); return; }
-      if(touch){ tag(f.h,d.choices[act].label); light(f.n); }
+      var f=find(e), touch=finger||e.pointerType==='touch'; finger=false;
+      if(!f){ leave(); return; }
+      if(f.h&&(!touch||action.classList.contains('armed'))){
+        e.stopPropagation();  // this press chose the action, it did not skip the consequence
+        action.click(); return;
+      }
+      if(touch){
+        tag(null);
+        action.classList.toggle('armed',!!f.h);
+        light(f.n);
+      }
     };
     // once, where it is first possible: a ring drawn round the thing you can use
     if(i===0&&!RET&&!T.reduced&&sceneEl.animate) later(2400,function(){
@@ -549,7 +578,7 @@ const APP = `
     // doctrine (you acted, and the act needed the body), derived, never stored.
     if(RET){ A.init(); hintEl.innerHTML=''; writeHash({'return':1,now:c.diesMany?0:1}); }
     else { log.push(entry(d,c)); PROG.save(code(log.map(function(e){return !e.diesMany;}))); }
-    A.choiceHover(false,c.lingers);
+    A.choiceHover(false);
 
     // the hand: the row you chose holds, the other leaves the sheet
     var cw=$('choices');
@@ -577,7 +606,7 @@ const APP = `
       if(tr2&&!trailAnim) tr2.style.strokeDashoffset='0';
     }
 
-    var arrived=false, rendered=false, landed=false, spoken=false;
+    var arrived=false, rendered=false, landed=false, spoken=false, hurried=false;
     function land(){
       if(landed||!arrived||!rendered)return; landed=true;
       A.impact(c.lingers); T.flashImpact();
@@ -607,18 +636,21 @@ const APP = `
         if(!RET){ T.recompose($('speech'),''); T.disclose($('ask'),follow); }
         T.revealLines(textEl,{selector:'.line',stagger:0,start:0});
         focusQuiet($('did'));
-        rendered=true; land();
+        rendered=true; land(); if(hurried) skip();
       });
     });
 
     // Impatience, for the keyboard as well as the mouse, and in one press.
-    skip=function(){
+    var tabbing=false;
+    skip=function(toReply){
+      if(toReply) tabbing=true;
       if(troAnim){try{troAnim.finish();}catch(e){}}
       if(trailAnim){try{trailAnim.finish();}catch(e){}}
       arrived=true;
-      if(!rendered) return;     // the words are still changing; the next press lands
+      if(!rendered){ hurried=true; return; }   // honour a press while the words change
       land(); clearTimers(); speak();
       Array.prototype.forEach.call(textEl.querySelectorAll('.rise'),function(p){p.classList.add('show');});
+      if(tabbing && !RET){ tabbing=false; focusQuiet($('ask')); }
     };
     room.onclick=function(e){ if(e.target.closest&&e.target.closest('button,a'))return; if(skip)skip(); };
   }
@@ -713,14 +745,16 @@ const APP = `
     else if(n<DATA.length){
       // off the line and into another place: that is a page, not a journey
       var d=DATA[n];
-      turning=T.turn({ card:{n:fmt(P.junction,{n:n+1}),t:d.title,b:d.bridge||''}, hold:d.bridge?${MOTION.bridge}:${MOTION.card},
+      var hold=d.id==='passenger'?${MOTION.road}:${MOTION.bridge};
+      turning=T.turn({ card:{n:fmt(P.junction,{n:n+1}),t:d.title,b:d.bridge||''}, hold:d.bridge?hold:${MOTION.card},
         swap:function(){ look(null); i=n; renderScene(d); textEl.innerHTML=''; paintStrip(); if(d.bridge) say(d.title+'. '+d.bridge); },
         done:function(){ turning=null; arrive(); } });
     } else {
       turning=T.turn({ swap:function(){ i=n; ending(); }, done:function(){ turning=null; revealEnding(); } });
     }
   }
-  // the turn can always be hurried: a click anywhere that is not a control
+  // The title card offers the same shortcut as pressing the sheet or →.
+  $('cardNext').onclick=function(){ if(phase==='turn'&&turning)turning.hurry(); };
   stage.addEventListener('click',function(e){
     if(phase!=='turn'||!turning)return;
     if(e.target.closest&&e.target.closest('a,button'))return;
@@ -728,10 +762,7 @@ const APP = `
   });
 
   /* ---- after ------------------------------------------------------------
-     STORY.md §6, verbatim: each paragraph compares two moments that differ by
-     one variable, so a different answer names the variable that moved you.
-     Checked by the story agent against all 64 paths, which is what lets the
-     ending yard drive any of them. */
+     The tally and comparisons in STORY.md §6 follow the route on the yard. */
   /* composeEnding(log, E) lives in _modules/story.js, so test/story.test.ts runs the same copy. */
 
   var ORIG=[], ROUTE=[], SEEN={}, SEL=0, ySvg=null, LEN=null;
@@ -813,6 +844,12 @@ const APP = `
     Array.prototype.forEach.call(textEl.querySelectorAll('.yb'),function(b,j){ b.classList.toggle('sel',j===k); });
     Array.prototype.forEach.call(ySvg.querySelectorAll('.yseg'),function(g,j){ g.classList.toggle('sel',j===k); });
   }
+  // A phone has no hover. Looking back never throws a switch or changes the link.
+  function browse(step){
+    endReplay();
+    select((SEL+step+DATA.length)%DATA.length);
+    say($('nrc').textContent+' '+$('nterm').textContent+'. '+$('nlearn').textContent);
+  }
   function recomposeParas(){
     composeEnding(routeLog(ROUTE),E).forEach(function(p,k){ T.recompose($('ep'+k),p); });
   }
@@ -823,7 +860,7 @@ const APP = `
     if(!replay) return; replay.forEach(clearTimeout); replay=null;
     $('after').removeAttribute('data-replay');
     Array.prototype.forEach.call(textEl.querySelectorAll('.yb'),function(b){ b.classList.add('seen'); });
-    var t=ySvg.querySelector('.ytro'); if(t&&t._a){ try{t._a.cancel();}catch(e){} t._a=null; }
+    roll(ySvg,routeD(ROUTE),'100%','100%',0);
   }
   function playBack(){
     var ms=${MOTION.replay}, bs=textEl.querySelectorAll('.yb'), at=runRoute(0,ms);
@@ -851,17 +888,24 @@ const APP = `
     sceneEl.innerHTML=''; sceneEl.removeAttribute('data-id');
     textEl.className='ending';
     A.setMood('warm');
-    ORIG=log.map(function(e){return !e.diesMany;}); ROUTE=ORIG.slice(); SEEN={}; SEEN[rkey(ROUTE)]=1; SEL=DATA.length-1; LEN=null;
-    var paras=composeEnding(log,E), btns='';
+    // A shared alternative is the first frame, even without a replay. Keep
+    // the actual run separate for Back, the hash and the final comparison.
+    ORIG=log.map(function(e){return !e.diesMany;});
+    ROUTE=TRY?TRY.map(Boolean):ORIG.slice();
+    SEEN={}; SEEN[rkey(ORIG)]=SEEN[rkey(ROUTE)]=1; SEL=DATA.length-1; LEN=null;
+    var paras=composeEnding(routeLog(ROUTE),E), btns='';
     DATA.forEach(function(d,k){
       btns+='<button type="button" class="yb" aria-pressed="false"><span class="jt"><i>'+(k+1)+'</i> <span>'+d.title+'</span></span><span class="jc"></span></button>';
     });
     var h='<div class="end"><section class="play-end" id="after" aria-labelledby="etitle">'+
       '<div class="aft-head"><div><h2 class="end-title" id="etitle" tabindex="-1">'+E.title+'</h2>'+
-      '<p class="endline explore">'+E.explore+'</p>'+
+      '<p class="endline explore"><span>'+E.explore+'</span><span class="touch">'+E.exploreTouch+'</span></p>'+
       '<div class="ystat rise"><p class="routes" id="routes"></p><div class="walk" id="walk"><span class="wtext" id="wtext"></span>'+
       '<button class="back" type="button" id="back">'+BACK+'<span>'+E.back+'</span></button></div></div>'+'</div>'+
-      '<div class="note rise" id="note"><p class="nrc" id="nrc"></p><p class="nterm" id="nterm"></p><p class="nlearn" id="nlearn"></p></div></div>'+
+      '<div class="note rise" id="note"><div class="lookback"><p class="nrc" id="nrc"></p>'+
+      '<button type="button" id="previousScene" aria-label="'+esc(E.previousScene)+'">'+CHEV+'</button>'+
+      '<button type="button" id="nextScene" aria-label="'+esc(E.nextScene)+'">'+CHEV+'</button></div>'+
+      '<p class="nterm" id="nterm"></p><p class="nlearn" id="nlearn"></p></div></div>'+
       '<div class="shot rise" id="shot" aria-hidden="true"></div>'+
       '<div class="bay rise"><div class="ybox">'+YARD_END+'<div class="yj" role="group" aria-label="'+esc(COPY.yardLabel)+'">'+btns+'</div></div></div>'+
       '<div class="r-paras three" id="paras" aria-live="polite">';
@@ -875,16 +919,23 @@ const APP = `
     textEl.innerHTML=h;
     ySvg=textEl.querySelector('.bay .yard');
     paras.forEach(function(s,k){ T.recompose($('ep'+k),s); });
-    var wait=0;
     Array.prototype.forEach.call(textEl.querySelectorAll('.yb'),function(b,k){
       var seg=ySvg.querySelectorAll('.yseg')[k], hl=function(on){ return function(){ seg.classList.toggle('hl',on); }; };
-      b.onclick=function(){ clearTimeout(wait); throwJ(k); };
-      // resting on a junction brings its picture up; only a click throws the switch
-      b.addEventListener('pointerenter',function(e){ hl(true)(); if(e.pointerType!=='mouse') return;
-        clearTimeout(wait); wait=setTimeout(function(){ endReplay(); select(k); },110); });
-      b.addEventListener('pointerleave',function(){ hl(false)(); clearTimeout(wait); });
+      var wait=0;
+      function cancelPreview(){ clearTimeout(wait); wait=0; }
+      b.onclick=function(){ cancelPreview(); throwJ(k); };
+      // The yard can appear under a stationary mouse after Begin. Only an
+      // actual movement onto a switch should interrupt the replay.
+      b.addEventListener('pointermove',function(e){
+        if(e.pointerType!=='mouse'||wait) return;
+        hl(true)();
+        wait=setTimeout(function(){ endReplay(); select(k); },110);
+      });
+      b.addEventListener('pointerleave',function(){ hl(false)(); cancelPreview(); });
       b.addEventListener('focus',function(){ hl(true)(); if(b.matches(':focus-visible')){ endReplay(); select(k); } }); b.addEventListener('blur',hl(false));
     });
+    $('previousScene').onclick=function(){ browse(-1); };
+    $('nextScene').onclick=function(){ browse(1); };
     $('back').onclick=goBack;
     $('again').onclick=function(){ PROG.clear(); writeHash({}); location.reload(); };
     var on2=$('on2'), ow=$('onward');
@@ -913,18 +964,14 @@ const APP = `
     if(!T.reduced) $('after').setAttribute('data-replay','');
     T.revealLines($('after'),{selector:'.endline,.rise',stagger:70,start:T.reduced?0:120});
     focusQuiet($('etitle'));
-    if(T.reduced){ replay=[]; endReplay(); roll(ySvg,routeD(ROUTE),'100%','100%',0); }
-    else { SEL=-1; replay=[]; later(620,playBack); }
+    if(T.reduced){ replay=[]; endReplay(); }
+    else replay=[setTimeout(playBack,620)];
     revealCouncil(textEl,T,function(idx){ A.voice(idx,{ending:true}); });
     T.revealOnView(textEl.querySelectorAll('.onward .endline,.onward .shot'));
   }
 
   /* ---- chrome ----------------------------------------------------------- */
-  soundEl.onclick=function(){
-    A.toggleMute();
-    soundEl.setAttribute('aria-pressed',A.muted?'false':'true');
-    soundEl.querySelector('.slabel').textContent=A.muted?soundEl.getAttribute('data-off'):soundEl.getAttribute('data-on');
-  };
+  bindSound(soundEl,A);
 
   /* ---- keyboard. Enter and Space are left alone whenever a control has
      focus, so the chapter links and the sound toggle still do what they say. */
@@ -939,9 +986,11 @@ const APP = `
     }
     if(phase==='choose'){
       var cs=document.querySelectorAll('.choice'), n=parseInt(k,10);
+      if(k==='Escape'){ cs[cs.length-1].classList.remove('armed'); tag(null); light(null); }
       if(n>=1&&n<=cs.length){e.preventDefault();cs[n-1].click();}
     } else if(phase==='voices'){
       var w=$('next');
+      if(!RET) T.tabToReply(e,skip);
       if(k==='Escape'){ e.preventDefault(); if(skip)skip(); }
       else if(k==='ArrowRight'){ e.preventDefault(); if(w&&w.classList.contains('show'))advance(); else if(skip)skip(); }
     } else if(phase==='end'&&k==='Escape'){ goBack(); }
@@ -976,7 +1025,10 @@ const BODY = `
       <div id="scene"></div>
       <div id="text"></div>
     </main>
-    <div id="card" aria-hidden="true"><p class="card-n"></p><p class="card-t"></p><p class="card-b"></p></div>
+    <div id="card">
+      <p class="card-n"></p><p class="card-t"></p><p class="card-b"></p>
+      <button class="advance quiet" id="cardNext" type="button">${SITE.ui.next} ${icon("chevron")}</button>
+    </div>
     ${railBottom(ONE.progressLabel, `<span class="ystrip">${yard()}</span><span id="snote" aria-hidden="true"></span>`, NEXT)}
   </div>
   <p class="vh" id="live" aria-live="polite" role="status"></p>

@@ -61,3 +61,31 @@ function writeHash(o){
   if (h === (location.hash || '')) return;
   try { history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) {}
 }
+
+/* Sound belongs to the reading, across both pages, but never to a shared link. */
+function bindSound(button, audio){
+  var pref = createProgress('switchyard.muted');
+  function paint(){
+    var on = audio.enabled;
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    button.disabled = !audio.available;
+    if (button.disabled) button.setAttribute('aria-label', 'Sound unavailable');
+    button.querySelector('.slabel').textContent = button.disabled ? 'Sound unavailable' :
+      button.getAttribute(on ? 'data-on' : 'data-off');
+  }
+  function restore(){
+    var value = pref.load();
+    if (value != null && (value === '1') !== audio.muted) audio.toggleMute();
+    paint();
+  }
+  button.onclick = function(){
+    // An interrupted context can be silent even though the reader wants
+    // sound. Retry on that first click without changing the preference.
+    if (!audio.muted && !audio.enabled) audio.init();
+    else pref.save(audio.toggleMute() ? '1' : '0');
+    paint();
+  };
+  audio.onStateChange(paint);
+  restore();
+  window.addEventListener('pageshow', function(e){ if (e.persisted) restore(); });
+}

@@ -1557,7 +1557,6 @@ function buildScene(id, mood, counts, aspect){
     var g = P(dx, -0.1, 0);
     s += '<g id="sy-guest">' + life('stranger', ringOn(dx, -0.1, 0, 0.36, 0.22, 'shd') +
       friend('stranger', g), figBox(dx, -0.1, 0, 1.19, 18)) + '</g>';
-    s += sacks('stranger', dx + 0.9, 0.1, 3, 2);
 
     // an ordinary life, at work
     s += life('average', ringOn(X.average, 0, 0, 0.36, 0.22, 'shd') + friend('average', P(X.average, 0, 0)), figBox(X.average, 0, 0, 1.19, 19));

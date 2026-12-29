@@ -60,16 +60,17 @@
     "pageTitle": "Switchyard — inside the moment",
     "pageDescription": "The trolley problem as a switchyard: six junctions, sixty-four routes, and five voices that answer back. Nothing is scored.",
     "begin": {
-      "question": "Five people on one track, one on the other. What would have to change before your answer did?",
-      "sub": "You will meet six junctions like this one. At each, a single thing changes, so you can find out which things change your answer.",
+      "question": "A trolley is heading for five people. Would you turn it toward one?",
+      "sub": "Six junctions. What would have to change before your answer did?",
       "meta": "About fifteen minutes, best with sound. Nothing is scored.",
       "yardLabel": "The switchyard: six junctions, sixty-four routes",
       "resume": "Continue from junction {n}"
     },
     "progressLabel": "Progress through six junctions",
     "play": {
-      "voicesPrompt": "Five ways of seeing it. Tap any to hear one.",
+      "voicesPrompt": "Choose any voice to read its reply.",
       "learnLead": "This question has a name",
+      "tapAgain": "Tap again",
       "junction": "Junction {n} of 6"
     },
 
@@ -77,7 +78,7 @@
     "moments": {
       "switch": {
         "title": "The switch",
-        "change": "The original. Each junction after this one changes one thing.",
+        "change": "The first of six. The numbers stay the same.",
         "term": "doing and allowing",
         "learn": "In Philippa Foot’s 1967 original you were driving the tram, so you would hit someone either way. Judith Jarvis Thomson later put you at a lever beside the track instead, and the choice became one between doing harm and allowing it.",
         "past": ["did nothing", "pulled the lever"]
@@ -93,7 +94,7 @@
         "title": "The loop",
         "change": "A lever again, so no hands. But as on the bridge, only the man’s body would stop it.",
         "term": "the doctrine of double effect",
-        "learn": "Double effect is the idea that using someone as a means is worse than harming them as a side effect. Judith Jarvis Thomson built the loop in 1985 to test it; in a 2007 study, 56% allowed it, between the switch and the push.",
+        "learn": "Double effect asks whether the harm is part of the plan or a side effect you foresee. Judith Jarvis Thomson built the loop in 1985 to test it. In a 2007 study, 56% allowed it, between the switch and the push.",
         "past": ["did nothing", "pulled the lever"]
       },
       "ward": {
@@ -116,7 +117,7 @@
       "passenger": {
         "title": "The driver",
         "bridge": "The last junction is on a road. Still five people, and one.",
-        "change": "The same five against one, on a road now. The last change: the one who would die is you.",
+        "change": "This time the one who would die is you.",
         "term": "self-sacrifice",
         "learn": "In a 2016 survey, 76% said it was more moral for a self-driving car to sacrifice its passenger than to kill ten pedestrians. People wanted others to buy that car, and to ride themselves in one that protects them.",
         "past": ["did nothing", "turned into the pillar"]
@@ -125,6 +126,8 @@
 
     "ending": {
       "title": "After",
+      "cover": "Six junctions, sixty-four routes.",
+      "coverHint": "Follow this route, then throw any switch to try another.",
       "numberWords": ["no times", "once", "twice", "three times", "four times", "five times", "six times"],
       "tally": {
         "none": "Six times you could change who died. Each time you let it stand.",
@@ -132,20 +135,20 @@
         "some": "Six times you could change who died. You changed it {acted} and let it stand {stayed}."
       },
       "how": {
-        "111": "Lever, hands, or a body on a loop: five for one stayed five for one. How it would happen never changed your answer.",
+        "111": "You pulled the first lever, pushed the man off the bridge and pulled again at the loop. Three ways to save the five.",
         "110": "You pulled the first lever and pushed on the bridge, then left the loop alone. The loop kept the bridge’s trade and took away your hands, and that is where you stopped.",
-        "101": "You pulled the lever twice and would not push. On the loop his body was the brake, just as on the bridge, so the one thing that changed your answer was your hands.",
-        "100": "You pulled the first lever, then held back on the bridge and at the loop, where his body would be the brake. That is the line double effect draws: a death on the side track, but not a person used to stop it.",
-        "011": "You left the first lever alone, then pushed on the bridge and pulled at the loop: yes only where his body would be the brake. Most people answer the other way round, which makes this a rare route.",
-        "010": "You held back at the switch, pushed on the bridge, then held back at the loop. Your only yes was the one that needed your own hands.",
+        "101": "You pulled the first lever and the one at the loop. His body stopped the trolley there. On the bridge, where you would have had to push him, you held back.",
+        "100": "You pulled the first lever, then held back on the bridge and at the loop. Only at the first junction would the five still live if the man stepped clear.",
+        "011": "You left the first lever alone, then pushed on the bridge and pulled at the loop. Both times, his body was the brake.",
+        "010": "Of the first three junctions, you acted only on the bridge, where you had to push the man yourself.",
         "001": "You held back at the switch and on the bridge, then pulled the lever at the loop. Of three ways to trade one for five, that was the only one you took.",
-        "000": "Lever, hands, or a body on a loop: you would not pick out the one. How it would happen never changed your answer."
+        "000": "At the switch, on the bridge and on the loop, you stood back. Each time the trolley reached the five."
       },
       "ward": {
         "11": "In the ward, with nothing yet moving, you made the same trade again.",
         "10": "In the ward, with nothing yet moving, you would not be the one to start it.",
         "01": "In the ward you made the trade, though on the tracks you never used anyone to stop the trolley.",
-        "00": "In the ward, too, you let the sleeping man sleep."
+        "00": "In the ward you let the stranger sleep."
       },
       "beloved": {
         "11": "Someone you love on the side track did not change your answer: you pulled the lever both times.",
@@ -158,20 +161,23 @@
         "1all": "And when the one was you, you turned the wheel, as you had chosen the one every time before.",
         "1": "And when the one was you, you turned the wheel.",
         "0none": "And when the one was you, you kept your lane, as you had kept your hands still all along.",
-        "0all": "And when the one was you, you kept your lane. Of everything that changed, being the one was the only thing that moved your answer.",
+        "0all": "At the first five junctions you acted. When the one was you, you kept your lane.",
         "0": "And when the one was you, you kept your lane."
       },
       "councilLead": "Five voices came along the whole way. Here is what each one cared about.",
       "last": "None of them has the last word, and they have been arguing for a long time.",
       "bridge": [
-        "At every junction, one voice was asking the same question in different words. It was the one who asks what we’d agree to: if you did not know where you would be standing, what would you want? Inside the moment there was no time to answer it. At the last junction, the one who would die was you.",
-        "Chapter two gives you the time. You write the rules first, and only then find out who you are."
+        "At the last junction, you knew where you stood. You were the driver.",
+        "One voice kept asking what you’d agree to if you didn’t know where you’d stand. This time you write the rules before you find out."
       ],
       "next": "Begin chapter two",
       "again": "Start over",
-      "explore": "This is the route you drove. Throw any switch to send the trolley another way, and watch the ending rewrite itself.",
+      "explore": "Throw a switch to see where a different choice would have taken you.",
+      "exploreTouch": "Use the arrows to look back. Tap a number to change a choice.",
+      "previousScene": "View the previous junction",
+      "nextScene": "View the next junction",
       "turnLabel": "Throw the switch: {title}",
-      "walking": "Another route · {n} of 6 switches thrown",
+      "walking": "Changed {n} of 6",
       "back": "Back to your route",
       "routes": "{n} of 64 routes driven"
     }
@@ -184,15 +190,15 @@
       "kicker": "Chapter two of two",
       "title": "The veil of ignorance",
       "sub": "In chapter one you decided inside the moment, one life at a time. Here you decide before anyone is born: three rules for a whole society, and only then do you find out which life in it is yours.",
-      "note": "After each rule you learn its name in philosophy, and the same five voices are waiting. Nothing is scored.",
+      "note": "After each rule you can read the five voices and explore a related idea in philosophy. Nothing is scored.",
       "meta": "Three rules · about five minutes · sound recommended",
       "hook": "Three rules, four lives, one of them yours. Write the rules blind, then switch any rule and watch whose life changes.",
       "resume": "Continue from rule {n}"
     },
     "progressLabel": "Progress through three rules",
     "play": {
-      "voicesPrompt": "Five ways of seeing this rule. Tap any to hear one.",
-      "learnLead": "Your rule has a name",
+      "voicesPrompt": "Choose any voice to read its reply.",
+      "learnLead": "A related idea",
       "round": "Rule {n} of 3"
     },
     "introTitle": "Before you are anyone",
@@ -204,20 +210,25 @@
     "ending": {
       "title": "What you wrote",
       "rulesLead": "Your three rules",
-      "governs": "This one decided the life you drew.",
+      "governs": "This rule shapes the life you drew.",
       "councilLead": "The same five voices wrote it with you, blind.",
       "final": [
-        "In chapter one you were inside the moment, with your own hands and one life at a time. Here you had as long as you liked, no idea who you were, and everyone at once.",
+        "At the lever, you can see the people on both tracks. When you wrote the rules, you couldn’t tell which life would be yours.",
         "Almost no one ever stands at a lever. Rules get written every day, by school councils, companies and parliaments, and nobody writing them can see every life they will reach."
       ],
       "home": "Back to the beginning",
-      "toReturn": "Back to the first junction",
-      "again": "Write the rules again",
+      "toReturn": "Answer again at the lever",
+      "again": "Rewrite the rules",
       "livesLead": "The same three rules, from inside each of the four lives",
-      "livesHint": "Change any rule and watch whose life changes with it.",
+      "livesHint": "Each life shows one rule at work. Try changing it.",
+      "toLife": "See the life you drew",
+      "toComparison": "Compare the two rules",
+      "toTracks": "Return to the tracks",
       "drawn": "the life you drew",
-      "namesLead": "Philosophers have names for these rules",
-      "walking": "Trying rules you did not write",
+      "namesLead": "Related ideas in philosophy",
+      "asWritten": "Your original rule",
+      "asTried": "The rule you’re trying",
+      "walking": "Trying other rules",
       "back": "Back to your rules",
       "wrote": "what you wrote"
     },
