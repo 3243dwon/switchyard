@@ -1,6 +1,14 @@
 # Switchyard — daily dilemma gallery
 
-One algorithmically-composed moral dilemma a day, rendered by the [engine](../). Each is seeded by its date, so every frame is reproducible. 197 dilemmas and counting.
+One algorithmically-composed moral dilemma a day, rendered by the [engine](../). Each is seeded by its date, so every frame is reproducible. 198 dilemmas and counting.
+
+---
+
+### 2027-01-01 — *the saboteur, on an uncertain side track*
+
+<img src="2027-01-01.risograph.svg" width="420" alt="the saboteur, on an uncertain side track, risograph"> <img src="2027-01-01.inkwash.svg" width="280" alt="the saboteur, on an uncertain side track, ink wash">
+
+`reroute` · `side_effect` · **contested** · E[deaths]=1 — also [editorial](2027-01-01.editorial.svg) · [animated](2027-01-01.animated.svg) · `node scripts/gallery.ts 2027-01-01`
 
 ---
 

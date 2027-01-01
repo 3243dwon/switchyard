@@ -1,5 +1,15 @@
 [
   {
+    "date": "2027-01-01",
+    "seed": 20270101,
+    "title": "the saboteur, on an uncertain side track",
+    "mechanism": "reroute",
+    "causation": "side_effect",
+    "ed": 1,
+    "split": "contested",
+    "generator": 2
+  },
+  {
     "date": "2026-12-31",
     "seed": 20261231,
     "title": "the directive, and the one to blame",
