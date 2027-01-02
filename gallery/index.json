@@ -1,5 +1,15 @@
 [
   {
+    "date": "2027-01-02",
+    "seed": 20270102,
+    "title": "the lifeboat, two or three you love",
+    "mechanism": "withhold",
+    "causation": "side_effect",
+    "ed": 3,
+    "split": "contested",
+    "generator": 2
+  },
+  {
     "date": "2027-01-01",
     "seed": 20270101,
     "title": "the saboteur, on an uncertain side track",
